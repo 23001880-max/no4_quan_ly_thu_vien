@@ -1,46 +1,20 @@
 import { createRouter, createWebHistory } from "vue-router";
 
-// Auth Pages
-import Login from "../pages/auth/Login.vue";
-import ResetPassword from "../pages/auth/ResetPassword.vue";
-
-// Home Page
-import Home from "../pages/home/Home.vue";
-
-// Books Pages
-import BookSearch from "../pages/books/BookSearch.vue";
-import BookCreate from "../pages/books/BookCreate.vue";
-import BookEdit from "../pages/books/BookEdit.vue";
-import BookBorrowHistory from "../pages/books/BookBorrowHistory.vue";
-
-// Users Pages
-import UserSearch from "../pages/users/UserSearch.vue";
-import UserCreate from "../pages/users/UserCreate.vue";
-import UserEdit from "../pages/users/UserEdit.vue";
-import UserBorrowHistory from "../pages/users/UserBorrowHistory.vue";
-
-// Ledger Pages
-import LedgerList from "../pages/ledger/LedgerList.vue";
-import LedgerAdvanced from "../pages/ledger/LedgerAdvanced.vue";
-
-// Borrow Page
-import BorrowBook from "../pages/borrow/BorrowBook.vue";
-
-// Statistics Page
-import Statistics from "../pages/statistics/Statistics.vue";
+// Router tạm thời - chưa import các component
+// Sẽ cập nhật sau khi các file Vue đã được hoàn thành
 
 const routes = [
   // Auth Routes
   {
     path: "/login",
     name: "Login",
-    component: Login,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: false },
   },
   {
     path: "/reset-password",
     name: "ResetPassword",
-    component: ResetPassword,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: false },
   },
 
@@ -48,7 +22,7 @@ const routes = [
   {
     path: "/",
     name: "Home",
-    component: Home,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: true },
   },
 
@@ -56,25 +30,25 @@ const routes = [
   {
     path: "/books",
     name: "BookSearch",
-    component: BookSearch,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: true },
   },
   {
     path: "/books/create",
     name: "BookCreate",
-    component: BookCreate,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: true },
   },
   {
     path: "/books/edit/:id",
     name: "BookEdit",
-    component: BookEdit,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: true },
   },
   {
     path: "/books/borrow-history",
     name: "BookBorrowHistory",
-    component: BookBorrowHistory,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: true },
   },
 
@@ -82,25 +56,25 @@ const routes = [
   {
     path: "/users",
     name: "UserSearch",
-    component: UserSearch,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: true },
   },
   {
     path: "/users/create",
     name: "UserCreate",
-    component: UserCreate,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: true },
   },
   {
     path: "/users/edit/:id",
     name: "UserEdit",
-    component: UserEdit,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: true },
   },
   {
     path: "/users/borrow-history",
     name: "UserBorrowHistory",
-    component: UserBorrowHistory,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: true },
   },
 
@@ -108,13 +82,13 @@ const routes = [
   {
     path: "/ledger",
     name: "LedgerList",
-    component: LedgerList,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: true },
   },
   {
     path: "/ledger/advanced",
     name: "LedgerAdvanced",
-    component: LedgerAdvanced,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: true },
   },
 
@@ -122,7 +96,7 @@ const routes = [
   {
     path: "/borrow",
     name: "BorrowBook",
-    component: BorrowBook,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: true },
   },
 
@@ -130,7 +104,7 @@ const routes = [
   {
     path: "/statistics",
     name: "Statistics",
-    component: Statistics,
+    component: null, // Sẽ cập nhật sau
     meta: { requiresAuth: true },
   },
 
