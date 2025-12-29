@@ -1,0 +1,9 @@
+# Bỏ qua các file rác của hệ điều hành
+.DS_Store
+Thumbs.db
+
+# Bỏ qua folder cài đặt của VS Code
+.vscode/
+
+# Bỏ qua các file log và cache
+*.log
