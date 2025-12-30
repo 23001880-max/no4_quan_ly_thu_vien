@@ -45,27 +45,42 @@
 
     Cấm: Tuyệt đối không sửa hoặc xóa hàm của người khác trong file Model.
 
-## 🤖 4. QUY TRÌNH PHÁT TRIỂN & GIT
+## 🤖 4. QUY TRÌNH PHÁT TRIỂN
 
-    Branching: Mỗi người tạo 1 branch riêng: feature-no[X].
+### Common Files: Cấm tự ý sửa db.php và define.php. Mọi thay đổi phải thông báo len nhom
 
-    Common Files: Cấm tự ý sửa db.php và define.php. Mọi thay đổi phải thông báo Trưởng nhóm.
-
-    Database:
+### Database:
 
         Dùng chung file database.sql ở thư mục gốc.
 
         Nếu ai sửa DB (thêm cột, đổi kiểu dữ liệu), phải cập nhật file .sql và thông báo ngay cho 13 người còn lại.
 
-    API Format: Tất cả Controller phải trả về dữ liệu dạng JSON.
+### API Format: Tất cả Controller phải trả về dữ liệu dạng JSON. Sử dụng hàm sendResponse() trong file helper.php đã viết.
+
     code JSON
+        {
+        "status": 200,
+        "message": "Thành công",
+        "data": [...]
+        }
 
+### Thống nhất về Password (Bảo mật)
 
-    {
-      "status": 200,
-      "message": "Thành công",
-      "data": [...]
-    }
+    Luật: Tuyệt đối không lưu mật khẩu dạng chữ thuần (plain text) hoặc MD5.
+
+    Cách làm:
+
+        Khi Đăng ký/Reset: Dùng hàm password_hash($password, PASSWORD_DEFAULT).
+
+        Khi Đăng nhập: Dùng hàm password_verify($password, $hash_tu_db).
+
+### Thống nhất về Định dạng Ngày tháng (Database)
+
+    MySQL rất khắt khe với kiểu dữ liệu DATE và DATETIME.
+
+    Luật: Luôn luôn dùng định dạng YYYY-MM-DD (Ví dụ: 2025-12-30) khi gửi dữ liệu lên Server và lưu vào Database.
+
+    Lưu ý: Nếu Frontend dùng các bộ chọn ngày (Datepicker) hiển thị kiểu DD/MM/YYYY, thì trước khi gửi API, người làm Frontend phải format lại về YYYY-MM-DD.
 
 ## ⚠️ 5. LƯU Ý VỀ DEADLINE
 

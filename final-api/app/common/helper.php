@@ -1,26 +1,80 @@
 <?php
 /**
- * Hàm trả về JSON chuẩn cho toàn nhóm
+ * File: helper.php
+ * Mục đích: Cung cấp các hàm tiện ích dùng chung cho toàn bộ 14 thành viên.
  */
-function sendResponse($status, $message, $data = []) {
+
+// Đảm bảo đã nhúng define.php để lấy các hằng số
+require_once __DIR__ . '/define.php';
+
+/**
+ * 1. Hàm trả về JSON chuẩn (Bắt buộc 14 người phải dùng)
+ * Giúp Frontend Vue.js luôn nhận được cấu trúc dữ liệu đồng nhất.
+ */
+function sendResponse($status = 200, $message = "Success", $data = []) {
+    // Thiết lập Header trả về JSON
     header('Content-Type: application/json; charset=utf-8');
+    
+    // Trả về mã trạng thái HTTP tương ứng
+    http_response_code($status);
+
     echo json_encode([
         "status" => $status,
         "message" => $message,
         "data" => $data
-    ]);
-    exit;
+    ], JSON_UNESCAPED_UNICODE);
+    
+    exit; // Dừng chương trình ngay sau khi trả về
 }
 
 /**
- * Hàm hỗ trợ tính toán ngày quá hạn
+ * 2. Hàm làm sạch dữ liệu đầu vào (Chống hack XSS)
+ * Dùng cho mọi dữ liệu lấy từ $_POST hoặc $_GET
  */
-function calculateOverdueDays($plan_date) {
-    $today = new DateTime();
-    $plan = new DateTime($plan_date);
-    if ($today > $plan) {
-        $diff = $today->diff($plan);
-        return $diff->days;
+function inputClean($data) {
+    if (is_array($data)) {
+        return array_map('inputClean', $data);
     }
-    return 0;
+    $data = trim($data);
+    $data = stripslashes($data);
+    $data = htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
+    return $data;
+}
+
+/**
+ * 3. Hàm chuyển đổi ngày tháng sang chuẩn MySQL (YYYY-MM-DD)
+ * Giúp thống nhất dữ liệu trước khi lưu vào Database.
+ */
+function toMySQLDate($dateStr) {
+    if (empty($dateStr)) return null;
+    $date = strtotime(str_replace('/', '-', $dateStr));
+    return date('Y-m-d', $date);
+}
+
+/**
+ * 4. Hàm hiển thị ngày tháng ra Giao diện (DD/MM/YYYY)
+ */
+function toUIDate($dateStr) {
+    if (empty($dateStr)) return "";
+    $date = strtotime($dateStr);
+    return date('d/m/Y', $date);
+}
+
+/**
+ * 5. Hàm lấy URL đầy đủ của ảnh (Sử dụng BASE_URL từ define.php)
+ * Giúp 14 người không bị lỗi đường dẫn ảnh khi hiển thị.
+ */
+function getImageUrl($imageName) {
+    if (empty($imageName)) return BASE_URL . "web/image/avatar/default.png";
+    return BASE_URL . "web/image/avatar/" . $imageName;
+}
+
+/**
+ * 6. Hàm kiểm tra quyền Admin (Sơ khai)
+ */
+function isAdminLoggedIn() {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    return isset($_SESSION['admin_id']);
 }
