@@ -1,5 +1,7 @@
 # Phân Chia Vai Trò (Role Assignment)
 
+## Pages (Vue Components)
+
 ```
 src/
 └── pages/
@@ -32,3 +34,29 @@ src/
     └── statistics/
         └── Statistics.vue            # No14
 ```
+
+## API Services
+
+| Người | File API               |
+| ----- | ---------------------- |
+| No1   | `authService.js`       |
+| No2   | `authService.js`       |
+| No3   | `bookService.js`       |
+| No4   | `bookService.js`       |
+| No5   | `bookService.js`       |
+| No6   | `userService.js`       |
+| No7   | `userService.js`       |
+| No8   | `userService.js`       |
+| No9   | `ledgerService.js`     |
+| No10  | `ledgerService.js`     |
+| No11  | `borrowService.js`     |
+| No12  | `bookService.js`       |
+| No13  | `userService.js`       |
+| No14  | `statisticsService.js` |
+
+## Router
+
+**Tất cả mọi người** cần cập nhật `src/routes/routes.js`:
+
+- Thêm import component của mình
+- Thay `component: null` → `component: () => import('../pages/.../TenFile.vue')`
