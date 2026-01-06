@@ -8,13 +8,13 @@ const routes = [
   {
     path: "/login",
     name: "Login",
-    component: null, // Sẽ cập nhật sau
+    component: () => import('../pages/auth/Login.vue'),
     meta: { requiresAuth: false },
   },
   {
     path: "/reset-password",
     name: "ResetPassword",
-    component: null, // Sẽ cập nhật sau
+    component: () => import('../pages/auth/ResetPassword.vue'),
     meta: { requiresAuth: false },
   },
 
@@ -22,7 +22,7 @@ const routes = [
   {
     path: "/",
     name: "Home",
-    component: null, // Sẽ cập nhật sau
+    component: () => import('../pages/home/Home.vue'),
     meta: { requiresAuth: true },
   },
 
