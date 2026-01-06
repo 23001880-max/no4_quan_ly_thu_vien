@@ -62,13 +62,19 @@ const routes = [
   {
     path: "/users/create",
     name: "UserCreate",
-    component: null, // Sẽ cập nhật sau
+    component: () => import("../pages/users/UserCreate.vue"),
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/complete",
+    name: "Complete",
+    component: () => import("../pages/Complete.vue"),
     meta: { requiresAuth: true },
   },
   {
     path: "/users/edit/:id",
     name: "UserEdit",
-    component: null, // Sẽ cập nhật sau
+    component: () => import("../pages/users/UserEdit.vue"),
     meta: { requiresAuth: true },
   },
   {
