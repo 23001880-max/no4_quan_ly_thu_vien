@@ -1,0 +1,77 @@
+import apiClient from "./axios";
+
+/**
+ * User Service
+ * API calls for user-related operations
+ * Used by: No 6 (Search), No 7 (Create), No 8 (Edit), No 13 (History)
+ */
+
+const userService = {
+  /**
+   * No 7: Create new user
+   * @param {Object} userData - User data object
+   * @param {File} avatarFile - Avatar image file
+   * @returns {Promise} API response
+   */
+  async createUser(userData, avatarFile) {
+    try {
+      // Create FormData to handle file upload
+      const formData = new FormData();
+      formData.append("type", userData.type);
+      formData.append("name", userData.name);
+      formData.append("user_code", userData.user_code);
+      formData.append("description", userData.description);
+
+      if (avatarFile) {
+        formData.append("avatar", avatarFile);
+      }
+
+      // Send POST request
+      const response = await apiClient.post(
+        "users.php?action=create",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      // Re-throw error with message from server if available
+      if (error.response && error.response.data) {
+        throw new Error(
+          error.response.data.message || "Lỗi khi tạo người dùng"
+        );
+      }
+      throw new Error("Không thể kết nối đến server");
+    }
+  },
+
+  /**
+   * No 6: Search users (to be implemented)
+   */
+  async searchUsers(searchParams) {
+    // To be implemented by No 6
+    throw new Error("Search function not implemented yet");
+  },
+
+  /**
+   * No 8: Update user (to be implemented)
+   */
+  async updateUser(userId, userData) {
+    // To be implemented by No 8
+    throw new Error("Update function not implemented yet");
+  },
+
+  /**
+   * No 13: Get user borrow history (to be implemented)
+   */
+  async getUserBorrowHistory(userId) {
+    // To be implemented by No 13
+    throw new Error("Borrow history function not implemented yet");
+  },
+};
+
+export default userService;
