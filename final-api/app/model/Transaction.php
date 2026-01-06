@@ -83,4 +83,43 @@ class Transaction {
         $today = date('Y-m-d');
         return ($today > $this->return_plan_date) ? "Quá hạn" : "Đang mượn";
     }
+
+    // =========================================================================
+    // KHU VỰC CỦA NO9 - LEDGER LIST
+    // =========================================================================
+    public function no9_getAllTransactions() {
+        // Join 3 bảng để lấy tên Sách và tên Người dùng
+        $query = "SELECT 
+                    t.id, 
+                    t.book_id, 
+                    t.user_id, 
+                    t.borrowed_date, 
+                    t.return_plan_date, 
+                    t.return_actual_date, 
+                    t.description,
+                    b.name as book_name,
+                    u.name as user_name
+                  FROM " . $this->table_name . " t
+                  LEFT JOIN books b ON t.book_id = b.id
+                  LEFT JOIN users u ON t.user_id = u.id
+                  ORDER BY t.id DESC";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute();
+
+        $transactions = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            // Tự fill data vào object để dùng lại hàm calculateStatus
+            $this->fill($row);
+            
+            // Format lại data trả về cho FE
+            $item = $this->toArray();
+            $item['book_name'] = $row['book_name']; // Bổ sung thêm tên sách
+            $item['user_name'] = $row['user_name']; // Bổ sung thêm tên user
+            
+            $transactions[] = $item;
+        }
+
+        return $transactions;
+    }
 }
