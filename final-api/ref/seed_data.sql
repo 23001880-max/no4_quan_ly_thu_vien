@@ -1,10 +1,10 @@
 
-SET FOREIGN_KEY_CHECKS = 0;
-TRUNCATE TABLE book_transactions;
-TRUNCATE TABLE books;
-TRUNCATE TABLE users;
-TRUNCATE TABLE admins;
-SET FOREIGN_KEY_CHECKS = 1;
+-- SET FOREIGN_KEY_CHECKS = 0;
+-- TRUNCATE TABLE book_transactions;
+-- TRUNCATE TABLE books;
+-- TRUNCATE TABLE users;
+-- TRUNCATE TABLE admins;
+-- SET FOREIGN_KEY_CHECKS = 1;
 
 -- 1. DỮ LIỆU ADMIN (Password mẫu: '123456' - đã hash giả định hoặc để text tùy code login)
 INSERT INTO admins (login_id, password) VALUES 

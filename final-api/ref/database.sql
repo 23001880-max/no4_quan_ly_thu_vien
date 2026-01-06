@@ -1,6 +1,6 @@
 -- database.sql
 
-SET FOREIGN_KEY_CHECKS = 0; -- Tắt kiểm tra khóa ngoại để xóa bảng cho dễ
+-- SET FOREIGN_KEY_CHECKS = 0; -- Tắt kiểm tra khóa ngoại để xóa bảng cho dễ
 
 -- 1. Bảng quản trị
 DROP TABLE IF EXISTS admins;
@@ -55,4 +55,4 @@ CREATE TABLE book_transactions (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-SET FOREIGN_KEY_CHECKS = 1; -- Bật lại kiểm tra khóa ngoại
+-- SET FOREIGN_KEY_CHECKS = 1; -- Bật lại kiểm tra khóa ngoại
