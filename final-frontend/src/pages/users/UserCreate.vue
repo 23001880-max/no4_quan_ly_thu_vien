@@ -396,7 +396,10 @@ export default {
 
         // Redirect to complete screen after 2 seconds
         setTimeout(() => {
-          this.$router.push("/complete");
+          this.$router.push({
+            path: "/complete",
+            query: { message: "Bạn đã đăng ký thành công người dùng." },
+          });
         }, 2000);
       } catch (error) {
         // Show error message

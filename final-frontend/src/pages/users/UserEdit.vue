@@ -1,15 +1,17 @@
 <template>
   <div class="user-edit-container">
     <div class="form-wrapper">
-      <h2 class="form-title">1) INPUT</h2>
+      <h2 class="form-title">
+        {{ currentStep === "input" ? "1) INPUT" : "1) CONFIRM" }}
+      </h2>
 
       <!-- Loading State -->
       <div v-if="isLoading" class="loading-message">Đang tải dữ liệu...</div>
 
-      <!-- Edit Form -->
+      <!-- STEP 1: INPUT FORM -->
       <form
-        v-else-if="!isLoading && userData"
-        @submit.prevent="handleSubmit"
+        v-else-if="!isLoading && userData && currentStep === 'input'"
+        @submit.prevent="goToConfirm"
         class="user-form"
       >
         <!-- Họ và Tên -->
@@ -124,14 +126,87 @@
 
         <!-- Submit Button -->
         <div class="form-actions">
-          <button type="submit" class="submit-button" :disabled="isSubmitting">
-            {{ isSubmitting ? "Đang xử lý..." : "Xác Nhận" }}
-          </button>
+          <button type="submit" class="submit-button">Xác Nhận</button>
         </div>
       </form>
 
+      <!-- STEP 2: CONFIRM DISPLAY -->
+      <div v-if="currentStep === 'confirm'" class="confirm-view">
+        <p class="confirm-note">Hiển thị các giá trị đã nhập ở form INPUT</p>
+
+        <!-- Họ và Tên -->
+        <div class="confirm-group">
+          <label class="confirm-label">Họ và Tên</label>
+          <div class="confirm-value">{{ formData.name }}</div>
+        </div>
+
+        <!-- Phân loại -->
+        <div class="confirm-group">
+          <label class="confirm-label">Phân loại</label>
+          <div class="confirm-value">
+            {{ formData.type === "1" ? "Sinh viên" : "Giáo viên" }}
+          </div>
+        </div>
+
+        <!-- ID -->
+        <div class="confirm-group">
+          <label class="confirm-label">ID</label>
+          <div class="confirm-value">{{ formData.user_code }}</div>
+        </div>
+
+        <!-- Avatar -->
+        <div class="confirm-group">
+          <label class="confirm-label">Avatar</label>
+          <div class="confirm-avatar">
+            <div class="avatar-box">
+              <img v-if="avatarPreview" :src="avatarPreview" alt="Avatar" />
+              <span v-else>IMAGE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mô tả thêm -->
+        <div class="confirm-group">
+          <label class="confirm-label">Mô tả thêm</label>
+          <div class="confirm-value confirm-description">
+            {{ formData.description }}
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="confirm-actions">
+          <button @click="goBackToEdit" class="action-button edit-button">
+            Sửa lại
+          </button>
+          <button
+            @click="handleFinalSubmit"
+            class="action-button register-button"
+            :disabled="isSubmitting"
+          >
+            {{ isSubmitting ? "Đang xử lý..." : "Đăng ký" }}
+          </button>
+        </div>
+
+        <!-- Database Update Note -->
+        <p class="db-note">
+          Tiến hành UPDATE vào DB các giá trị đã nhập; sau khi insert DB xong tự
+          động redirect sang màn hình COMPLETE
+        </p>
+        <p class="db-note-detail">
+          <strong>Rule update:</strong><br />
+          No | table | field | value<br />
+          1 | users | name | giá trị của item "Họ và Tên"<br />
+          2 | users | category | giá trị của item "Phân loại"<br />
+          3 | users | ID | giá trị của item "ID"<br />
+          4 | users | description | giá trị của item "Mô tả chi tiết"<br />
+          5 | users | avatar | giá trị của item "Avatar"<br />
+          <br />
+          File avatar được lưu ở folder web/avatar
+        </p>
+      </div>
+
       <!-- Error State -->
-      <div v-else-if="loadError" class="error-state">
+      <div v-if="loadError" class="error-state">
         <p>{{ loadError }}</p>
         <button @click="$router.push('/users')" class="back-button">
           Quay lại danh sách
@@ -154,6 +229,7 @@ export default {
 
   data() {
     return {
+      currentStep: "input", // 'input' or 'confirm'
       userId: null,
       userData: null,
       formData: {
@@ -308,9 +384,9 @@ export default {
     },
 
     /**
-     * Handle form submission
+     * Go to confirmation step
      */
-    async handleSubmit() {
+    goToConfirm() {
       // Clear previous messages
       this.successMessage = "";
 
@@ -319,6 +395,25 @@ export default {
         return;
       }
 
+      // Move to confirm step
+      this.currentStep = "confirm";
+
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+
+    /**
+     * Go back to edit form
+     */
+    goBackToEdit() {
+      this.currentStep = "input";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+
+    /**
+     * Handle final submission (from confirm screen)
+     */
+    async handleFinalSubmit() {
       this.isSubmitting = true;
 
       try {
@@ -335,7 +430,14 @@ export default {
 
         // Redirect to complete screen after 2 seconds
         setTimeout(() => {
-          this.$router.push("/complete");
+          // Determine user type text
+          const userType =
+            this.formData.type === "2" ? "giáo viên" : "học sinh";
+
+          this.$router.push({
+            path: "/complete",
+            query: { message: `Bạn đã sửa thành công ${userType}.` },
+          });
         }, 2000);
       } catch (error) {
         // Show error message
@@ -344,6 +446,8 @@ export default {
 
         // Check if it's a validation error from server
         if (errorMessage.includes("tồn tại")) {
+          // Go back to input form to show error
+          this.currentStep = "input";
           this.errors.user_code = errorMessage;
         } else {
           alert(errorMessage);
@@ -407,7 +511,7 @@ export default {
   background-color: #5a6268;
 }
 
-/* FORM STYLES */
+/* INPUT FORM STYLES */
 .user-form {
   display: flex;
   flex-direction: column;
@@ -581,6 +685,114 @@ export default {
 .submit-button:disabled {
   background-color: #999;
   cursor: not-allowed;
+}
+
+/* CONFIRM VIEW STYLES */
+.confirm-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.confirm-note {
+  font-size: 13px;
+  color: #666;
+  font-style: italic;
+  margin-bottom: 10px;
+}
+
+.confirm-group {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 15px;
+  align-items: start;
+}
+
+.confirm-label {
+  font-weight: 500;
+  color: #333;
+  padding-top: 8px;
+}
+
+.confirm-value {
+  padding: 8px 12px;
+  background-color: #e8f4f8;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+}
+
+.confirm-description {
+  min-height: 120px;
+  align-items: flex-start;
+  white-space: pre-wrap;
+}
+
+.confirm-avatar {
+  display: flex;
+  align-items: center;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.action-button {
+  padding: 12px 40px;
+  border: none;
+  border-radius: 25px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.edit-button {
+  background-color: #2d6a7a;
+  color: white;
+}
+
+.edit-button:hover {
+  background-color: #1d5a6a;
+}
+
+.register-button {
+  background-color: #2d6a7a;
+  color: white;
+}
+
+.register-button:hover:not(:disabled) {
+  background-color: #1d5a6a;
+}
+
+.register-button:disabled {
+  background-color: #999;
+  cursor: not-allowed;
+}
+
+.db-note {
+  font-size: 12px;
+  color: #666;
+  margin-top: 20px;
+  padding: 10px;
+  background-color: #f8f9fa;
+  border-left: 3px solid #4a90a4;
+}
+
+.db-note-detail {
+  font-size: 11px;
+  color: #666;
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #f8f9fa;
+  border: 1px solid #ddd;
+  white-space: pre-line;
+  line-height: 1.6;
 }
 
 .success-message {

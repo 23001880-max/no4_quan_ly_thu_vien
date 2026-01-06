@@ -4,7 +4,9 @@
       <h2 class="complete-title">1(3) COMPLETE</h2>
 
       <div class="complete-content">
-        <p class="success-message">Bạn đã đăng ký thành công người dùng.</p>
+        <p class="success-message">
+          {{ displayMessage }}
+        </p>
 
         <router-link to="/" class="home-link"> Trở về trang chủ </router-link>
       </div>
@@ -15,6 +17,15 @@
 <script>
 export default {
   name: "Complete",
+
+  computed: {
+    displayMessage() {
+      // Get message from query params, or use default
+      return (
+        this.$route.query.message || "Bạn đã đăng ký thành công người dùng."
+      );
+    },
+  },
 
   mounted() {
     // Optional: Auto redirect after some time
