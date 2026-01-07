@@ -1,10 +1,12 @@
-import axios from 'axios';
+import axios from "axios";
 
 const api = axios.create({
-	baseURL: 'http://localhost/final-api/', // Đổi lại nếu backend chạy port khác
-	headers: {
-		'Content-Type': 'application/json',
-	},
+  baseURL: import.meta.env.VITE_API_BASE_URL,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
+
+console.log("Backend URL:", import.meta.env.VITE_API_BASE_URL);
 
 export default api;
