@@ -14,7 +14,7 @@ class UserController {
     private $db;
     private $userModel;
     
-    // Sửa constructor để nhận $db từ Router truyền vào (Giống BookController)
+    // Giữ nguyên Constructor nhận $db từ Router (Chuẩn của Trưởng nhóm)
     public function __construct($db) {
         $this->db = $db;
         $this->userModel = new User($this->db);
@@ -23,78 +23,121 @@ class UserController {
     // ========================================
     // NO 7: CREATE USER
     // ========================================
-    
     public function create() {
         try {
-            // 1. Lấy và làm sạch dữ liệu (Dùng identity_code thay cho user_code)
-            $type = $_POST['type'] ?? null;
-            $name = inputClean($_POST['name'] ?? '');
-            $identity_code = inputClean($_POST['identity_code'] ?? ''); 
-            $description = inputClean($_POST['description'] ?? '');
+            $data = $this->extractPostData();
+            $this->validateUserData($data);
             
-            // 2. Validation (Tuân thủ đúng Spec của thầy)
-            if (empty($name) || strlen($name) > 100) {
-                sendResponse(400, 'Hãy nhập họ và tên (Không quá 100 ký tự)');
-            }
-            
-            if (empty($type) || !in_array($type, ['1', '2'])) {
-                sendResponse(400, 'Hãy chọn phân loại (Sinh viên/Giáo viên)');
-            }
-            
-            // Validate identity_code (Mã định danh)
-            if (empty($identity_code) || strlen($identity_code) > 10) {
-                sendResponse(400, 'Mã định danh (ID) không quá 10 ký tự');
-            }
-            
-            if (!preg_match('/^[a-zA-Z0-9]+$/', $identity_code)) {
-                sendResponse(400, 'ID chỉ được chứa chữ cái và số');
-            }
-            
-            // 3. Kiểm tra trùng lặp (Gọi hàm đã sửa tên trong Model)
-            if ($this->userModel->no7_checkIdentityCodeExists($identity_code)) {
+            // Kiểm tra trùng mã ID
+            if ($this->userModel->no7_checkIdentityCodeExists($data['identity_code'])) {
                 sendResponse(409, 'Mã người dùng (ID) này đã tồn tại');
             }
             
-            // 4. Xử lý upload ảnh
-            $avatarName = null;
-            if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
-                $avatarName = $this->handleAvatarUpload($_FILES['avatar']);
-                if (!$avatarName) {
-                    sendResponse(400, 'Lỗi khi lưu file ảnh');
-                }
-            } else {
+            // Xử lý upload ảnh (Bắt buộc cho No7)
+            if (!isset($_FILES['avatar']) || $_FILES['avatar']['error'] === UPLOAD_ERR_NO_FILE) {
                 sendResponse(400, 'Hãy chọn avatar');
             }
             
-            // 5. Chuẩn bị mảng data để insert
-            $data = [
-                'type' => (int)$type,
-                'name' => $name,
-                'identity_code' => $identity_code,
-                'avatar' => $avatarName,
-                'description' => $description
-            ];
+            $data['avatar'] = $this->handleAvatarUpload($_FILES['avatar']);
+            if (!$data['avatar']) sendResponse(400, 'Lỗi khi lưu file ảnh');
             
-            // 6. Thực thi thông qua Model
             $userId = $this->userModel->no7_insertUser($data);
-            
-            if ($userId) {
-                sendResponse(200, 'Thêm người dùng thành công', ['id' => $userId]);
-            } else {
-                sendResponse(500, 'Lỗi khi lưu vào Database');
-            }
+            if ($userId) sendResponse(200, 'Thêm người dùng thành công', ['id' => $userId]);
+            else sendResponse(500, 'Lỗi khi lưu vào Database');
             
         } catch (Exception $e) {
             sendResponse(500, 'Lỗi server: ' . $e->getMessage());
         }
     }
+
+    // ========================================
+    // NO 8: EDIT USER
+    // ========================================
     
     /**
-     * Hàm phụ xử lý upload (Dùng chung cho No 7 và No 8)
+     * Lấy thông tin chi tiết để hiện lên Form sửa
      */
+    public function getDetail($id) {
+        try {
+            if (empty($id)) sendResponse(400, 'Thiếu ID người dùng');
+            
+            $row = $this->userModel->getUserById($id);
+            if (!$row) sendResponse(404, 'Không tìm thấy người dùng');
+            
+            $userObj = new User($this->db);
+            $userObj->fill($row);
+            sendResponse(200, 'OK', $userObj->toArray());
+        } catch (Exception $e) {
+            sendResponse(500, 'Lỗi: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Thực hiện cập nhật thông tin
+     */
+    public function update() {
+        try {
+            $id = $_POST['id'] ?? null;
+            if (empty($id)) sendResponse(400, 'Thiếu ID người dùng');
+
+            $data = $this->extractPostData();
+            $this->validateUserData($data);
+
+            $oldUser = $this->userModel->getUserById($id);
+            if (!$oldUser) sendResponse(404, 'Người dùng không tồn tại');
+
+            // Kiểm tra trùng ID nếu có thay đổi ID
+            if ($data['identity_code'] !== $oldUser['identity_code']) {
+                if ($this->userModel->no7_checkIdentityCodeExists($data['identity_code'])) {
+                    sendResponse(409, 'Mã người dùng (ID) này đã được người khác sử dụng');
+                }
+            }
+
+            // Xử lý ảnh: Giữ cũ nếu không chọn mới
+            $data['avatar'] = $oldUser['avatar'];
+            if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
+                $newAvatar = $this->handleAvatarUpload($_FILES['avatar']);
+                if ($newAvatar) $data['avatar'] = $newAvatar;
+            }
+
+            if ($this->userModel->no8_updateUser($id, $data)) {
+                sendResponse(200, 'Cập nhật thành công', $data);
+            } else {
+                sendResponse(500, 'Lỗi khi cập nhật DB');
+            }
+        } catch (Exception $e) {
+            sendResponse(500, 'Lỗi: ' . $e->getMessage());
+        }
+    }
+
+    // ========================================
+    // CÁC HÀM PHỤ DÙNG CHUNG (Tối ưu hóa)
+    // ========================================
+
+    private function extractPostData() {
+        return [
+            'type' => (int)($_POST['type'] ?? 1),
+            'name' => inputClean($_POST['name'] ?? ''),
+            'identity_code' => inputClean($_POST['identity_code'] ?? ''), // Đã đổi từ user_code
+            'description' => inputClean($_POST['description'] ?? '')
+        ];
+    }
+
+    private function validateUserData($data) {
+        if (empty($data['name']) || strlen($data['name']) > 100) {
+            throw new Exception('Hãy nhập họ và tên (Không quá 100 ký tự)');
+        }
+        if (empty($data['identity_code']) || strlen($data['identity_code']) > 10 || !preg_match('/^[a-zA-Z0-9]+$/', $data['identity_code'])) {
+            throw new Exception('ID không hợp lệ (Chỉ chứa chữ và số, tối đa 10 ký tự)');
+        }
+        if (empty($data['description']) || strlen($data['description']) > 1000) {
+            throw new Exception('Hãy nhập mô tả (Tối đa 1000 ký tự)');
+        }
+    }
+
     private function handleAvatarUpload($file) {
-        $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
-        if ($file['size'] > 2 * 1024 * 1024) return false; // Max 2MB
+        $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+        if ($file['size'] > 2 * 1024 * 1024) return false;
 
         $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
         $filename = 'user_' . time() . '_' . uniqid() . '.' . $extension;
@@ -106,6 +149,4 @@ class UserController {
         }
         return false;
     }
-
-    // Các hàm search (No 6), edit (No 8) sẽ được thêm vào dưới đây...
 }

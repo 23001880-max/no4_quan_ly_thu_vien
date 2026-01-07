@@ -75,7 +75,7 @@ const routes = [
   {
     path: "/users/edit/:id",
     name: "UserEdit",
-    component: null, // Sẽ cập nhật sau
+    component: () => import("../pages/users/UserEdit.vue"),
     meta: { requiresAuth: true },
   },
   {
