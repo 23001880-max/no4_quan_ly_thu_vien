@@ -13,14 +13,14 @@ class AuthController
     }
 
     /**
-     * No2 - Gửi yêu cầu reset password
+     * No2 - Request reset password
      * Body: login_id (required, min 4, must exist)
-     * Lưu reset_password_token = microtime hiện tại.
+     * Sets reset_password_token = microtime(true).
      */
     public function no2_requestResetPassword(array $payload)
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            sendResponse(405, 'Phương thức không được hỗ trợ. Dùng POST.');
+            sendResponse(405, 'Phương thức không được hỗ trợ. Sử dụng POST.');
         }
 
         $loginId = inputClean($payload['login_id'] ?? '');
@@ -49,8 +49,7 @@ class AuthController
                 ':id' => $admin['id']
             ]);
 
-            // Không trả token ra ngoài (admin sẽ xem danh sách pending reset).
-            sendResponse(200, 'Gửi yêu cầu reset password thành công.', [
+            sendResponse(200, 'Gửi yêu cầu reset mật khẩu thành công.', [
                 'login_id' => $loginId
             ]);
         } catch (Exception $e) {
@@ -59,13 +58,13 @@ class AuthController
     }
 
     /**
-     * No2 - Reset Password
+     * No2 - Reset password
      * Body: login_id (required, min 4), token (required), new_password (required, min 6)
      */
     public function no2_resetPassword(array $payload)
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            sendResponse(405, 'Phương thức không được hỗ trợ. Dùng POST.');
+            sendResponse(405, 'Phương thức không được hỗ trợ. Sử dụng POST.');
         }
 
         $loginId = inputClean($payload['login_id'] ?? '');
@@ -81,7 +80,7 @@ class AuthController
         }
 
         if ($token === '') {
-            sendResponse(400, 'Token đặt lại mật khẩu bắt buộc.');
+            sendResponse(400, 'Token bắt buộc.');
         }
 
         if ($newPassword === '') {
@@ -89,7 +88,7 @@ class AuthController
         }
 
         if (strlen($newPassword) < 6) {
-            sendResponse(400, 'Hãy nhập mật khẩu có tối thiểu 6 ký tự');
+            sendResponse(400, 'Hãy nhập mật khẩu tối thiểu 6 ký tự');
         }
 
         try {
@@ -102,7 +101,7 @@ class AuthController
             }
 
             if ($token !== $adminData['reset_password_token']) {
-                sendResponse(400, 'Token đặt lại mật khẩu không hợp lệ.');
+                sendResponse(400, 'Token không hợp lệ.');
             }
 
             $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);

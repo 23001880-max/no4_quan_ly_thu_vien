@@ -1,5 +1,10 @@
 <?php
 
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type");
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { exit; }
+
 require_once __DIR__ . '/app/common/helper.php';
 require_once __DIR__ . '/app/common/db.php';
 require_once __DIR__ . '/app/controller/AuthController.php';
@@ -28,5 +33,5 @@ switch ($action) {
         $authController->no2_resetPassword($payload);
         break;
     default:
-        sendResponse(400, 'Action không được hỗ trợ.');
+        sendResponse(400, 'Action khong duoc ho tro.');
 }
