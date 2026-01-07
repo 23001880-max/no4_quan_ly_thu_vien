@@ -8,13 +8,13 @@ const routes = [
   {
     path: "/login",
     name: "Login",
-    component: () => import('../pages/auth/Login.vue'),
+    component: () => import("../pages/auth/Login.vue"),
     meta: { requiresAuth: false },
   },
   {
     path: "/reset-password",
     name: "ResetPassword",
-    component: () => import('../pages/auth/ResetPassword.vue'),
+    component: () => import("../pages/auth/ResetPassword.vue"),
     meta: { requiresAuth: false },
   },
 
@@ -22,7 +22,7 @@ const routes = [
   {
     path: "/",
     name: "Home",
-    component: () => import('../pages/home/Home.vue'),
+    component: () => import("../pages/home/Home.vue"),
     meta: { requiresAuth: true },
   },
 
@@ -36,7 +36,8 @@ const routes = [
   {
     path: "/books/create",
     name: "BookCreate",
-    component: null, // Sẽ cập nhật sau
+    // Chỉnh lại đường dẫn import đúng với thư mục thực tế của bạn
+    component: () => import("../pages/books/BookCreate.vue"),
     meta: { requiresAuth: true },
   },
   {
