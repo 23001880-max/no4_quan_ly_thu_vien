@@ -43,7 +43,7 @@ const routes = [
   {
     path: "/books/edit/:id",
     name: "BookEdit",
-    component: () => import('../pages/books/BookEdit.vue'),
+    component: () => import("../pages/books/BookEdit.vue"),
     meta: { requiresAuth: true },
   },
   {
@@ -69,7 +69,7 @@ const routes = [
   {
     path: "/complete",
     name: "Complete",
-    component: () => import("../pages/complete.vue"),
+    component: () => import("../pages/Complete.vue"),
     meta: { requiresAuth: true },
   },
   {
