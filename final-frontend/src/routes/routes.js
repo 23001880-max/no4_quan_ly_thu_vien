@@ -1,10 +1,8 @@
 import { createRouter, createWebHistory } from "vue-router";
 
-// Router tạm thời - chưa import các component
-// Sẽ cập nhật sau khi các file Vue đã được hoàn thành
-
+// Định nghĩa các Routes
 const routes = [
-  // Auth Routes
+  // --- AUTH MODULE (No1, No2) ---
   {
     path: "/login",
     name: "Login",
@@ -18,7 +16,7 @@ const routes = [
     meta: { requiresAuth: false },
   },
 
-  // Home Route
+  // --- DASHBOARD (HOME) ---
   {
     path: "/",
     name: "Home",
@@ -26,99 +24,88 @@ const routes = [
     meta: { requiresAuth: true },
   },
 
-  // Books Routes
+  // --- BOOKS MODULE (No3, No4, No5, No12) ---
   {
     path: "/books",
-    name: "BookSearch",
-    component: null, // Sẽ cập nhật sau
+    name: "BookSearch", // Chức năng của No3
+    component: () => import("../pages/books/BookSearch.vue"),
     meta: { requiresAuth: true },
   },
   {
     path: "/books/create",
-    name: "BookCreate",
-    // Chỉnh lại đường dẫn import đúng với thư mục thực tế của bạn
+    name: "BookCreate", // Chức năng của No4
     component: () => import("../pages/books/BookCreate.vue"),
     meta: { requiresAuth: true },
   },
   {
     path: "/books/edit/:id",
-    name: "BookEdit",
+    name: "BookEdit", // Chức năng của No5
     component: () => import("../pages/books/BookEdit.vue"),
     meta: { requiresAuth: true },
   },
   {
     path: "/books/borrow-history",
     name: "BookBorrowHistory",
-    component: null, // Sẽ cập nhật sau
+    component: null, // No12 cập nhật sau
     meta: { requiresAuth: true },
   },
 
-  // Users Routes
+  // --- USERS MODULE (No6, No7, No8, No13) ---
   {
     path: "/users",
-    name: "UserSearch",
-    component: null, // Sẽ cập nhật sau
+    name: "UserSearch", // No6 cập nhật sau
+    component: null,
     meta: { requiresAuth: true },
   },
   {
     path: "/users/create",
-    name: "UserCreate",
+    name: "UserCreate", // Chức năng của No7
     component: () => import("../pages/users/UserCreate.vue"),
     meta: { requiresAuth: true },
   },
   {
-    path: "/complete",
-    name: "Complete",
-    component: () => import("../pages/Complete.vue"),
-    meta: { requiresAuth: true },
-  },
-  {
     path: "/users/edit/:id",
-    name: "UserEdit",
+    name: "UserEdit", // Chức năng của No8
     component: () => import("../pages/users/UserEdit.vue"),
     meta: { requiresAuth: true },
   },
   {
-    path: "/users/borrow-history",
-    name: "UserBorrowHistory",
-    component: null, // Sẽ cập nhật sau
+    path: "/complete", // Trang thông báo thành công chung (nếu cần)
+    name: "Complete",
+    component: () => import("../pages/Complete.vue"),
     meta: { requiresAuth: true },
   },
 
-  // Ledger Routes
+  // --- LEDGER & STATS (No9, 10, 14) ---
   {
     path: "/ledger",
     name: "LedgerList",
-    component: null, // Sẽ cập nhật sau
+    component: null, // No9 cập nhật sau
     meta: { requiresAuth: true },
   },
   {
     path: "/ledger/advanced",
-    name: "LedgerAdvanced",
-    component: null, // Sẽ cập nhật sau
+    name: "LedgerAdvanced", // PHẦN CỦA BẠN (No10)
+    component: null,
     meta: { requiresAuth: true },
   },
-
-  // Borrow Route
   {
     path: "/borrow",
-    name: "BorrowBook",
-    component: null, // Sẽ cập nhật sau
+    name: "BorrowBook", // No11 cập nhật sau
+    component: null,
     meta: { requiresAuth: true },
   },
-
-  // Statistics Route
   {
     path: "/statistics",
-    name: "Statistics",
-    component: null, // Sẽ cập nhật sau
+    name: "Statistics", // No14 cập nhật sau
+    component: null,
     meta: { requiresAuth: true },
   },
 
-  // Redirect to login if route not found
+  // --- CATCH ALL ---
   {
     path: "/:pathMatch(.*)*",
-    redirect: "/login",
+    redirect: "/login", // Mặc định đẩy về Login nếu sai đường dẫn
   },
 ];
 
@@ -127,15 +114,13 @@ const router = createRouter({
   routes,
 });
 
-// Navigation guard for authentication
+// Navigation Guard: Kiểm tra đăng nhập
 router.beforeEach((to, from, next) => {
-  const isAuthenticated = localStorage.getItem("token"); // Kiểm tra token trong localStorage
+  const isAuthenticated = localStorage.getItem("token");
 
   if (to.meta.requiresAuth && !isAuthenticated) {
-    // Nếu route yêu cầu auth nhưng chưa đăng nhập, chuyển đến login
     next({ name: "Login" });
   } else if (to.name === "Login" && isAuthenticated) {
-    // Nếu đã đăng nhập mà vào trang login, chuyển về home
     next({ name: "Home" });
   } else {
     next();
