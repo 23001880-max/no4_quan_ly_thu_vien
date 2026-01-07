@@ -9,7 +9,7 @@ TRUNCATE TABLE admins;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- 1. DỮ LIỆU ADMIN (Password: 123456)
-INSERT INTO admins (login_id, password, actived_flag) VALUES 
+INSERT INTO admins (login_id, password, actived_flag) VALUES
 ('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1),
 ('manager', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1);
 
