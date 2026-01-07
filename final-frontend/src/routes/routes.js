@@ -43,7 +43,7 @@ const routes = [
   {
     path: "/books/edit/:id",
     name: "BookEdit",
-    component: null, // Sẽ cập nhật sau
+    component: () => import('../pages/books/BookEdit.vue'),
     meta: { requiresAuth: true },
   },
   {

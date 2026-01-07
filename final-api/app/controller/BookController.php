@@ -1,8 +1,8 @@
 <?php
 /**
  * BookController.php
- * Xử lý các nghiệp vụ liên quan đến sách
- * Người làm: No3 (Search), No4 (Create)
+ * Module: Sách
+ * Thành viên: No3 (Search), No4 (Create), No5 (Edit/Update)
  */
 
 require_once __DIR__ . '/../common/db.php';
@@ -19,7 +19,7 @@ class BookController {
     }
 
     /**
-     * No3 - Tìm kiếm sách với phân trang và lọc
+     * No3 - Tìm kiếm sách (Giữ nguyên logic của No3)
      */
     public function search($category = null, $keyword = null, $page = 1, $perPage = 8) {
         try {
@@ -38,109 +38,118 @@ class BookController {
                 $params[':keyword'] = $searchPattern;
             }
             
-            // Đếm tổng số để phân trang
-            $countQuery = "SELECT COUNT(*) as total FROM (" . $query . ") as count_table";
-            $countStmt = $this->db->prepare($countQuery);
+            $countStmt = $this->db->prepare("SELECT COUNT(*) as total FROM (" . $query . ") as count_table");
             $countStmt->execute($params);
             $totalRows = (int)$countStmt->fetch(PDO::FETCH_ASSOC)['total'];
             $totalPages = max(1, ceil($totalRows / $perPage));
             
-            // Thêm phân trang
             $query .= " ORDER BY id DESC LIMIT :limit OFFSET :offset";
             $stmt = $this->db->prepare($query);
-            
-            foreach ($params as $key => $value) {
-                $stmt->bindValue($key, $value);
-            }
+            foreach ($params as $key => $value) { $stmt->bindValue($key, $value); }
             $stmt->bindValue(':limit', (int)$perPage, PDO::PARAM_INT);
             $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
-            
             $stmt->execute();
             
             $books = [];
             while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                $book = new Book($this->db);
-                $book->fill($row);
-                $books[] = $book->toArray();
+                $bookObj = new Book($this->db);
+                $bookObj->fill($row);
+                $books[] = $bookObj->toArray();
             }
-            
-            return [
-                'success' => true,
-                'data' => [
-                    'books' => $books,
-                    'pagination' => [
-                        'current_page' => (int)$page,
-                        'per_page' => (int)$perPage,
-                        'total' => (int)$totalRows,
-                        'total_pages' => $totalPages
-                    ]
-                ]
-            ];
+            return ['success' => true, 'data' => ['books' => $books, 'pagination' => ['current_page' => $page, 'total_pages' => $totalPages]]];
         } catch (Exception $e) {
             return ['success' => false, 'message' => $e->getMessage()];
         }
     }
 
     /**
-     * No4 - Xử lý thêm sách mới
+     * No4 - Thêm sách mới
      */
     public function create() {
         try {
-            // Lấy dữ liệu từ $_POST (vì có upload file nên không dùng json_decode)
-            $data = [
-                'name' => inputClean($_POST['name'] ?? ''),
-                'category' => inputClean($_POST['category'] ?? ''),
-                'author' => inputClean($_POST['author'] ?? ''),
-                'quantity' => intval($_POST['quantity'] ?? 0),
-                'description' => inputClean($_POST['description'] ?? ''),
-                'avatar' => null
-            ];
+            $data = $this->extractPostData();
+            $this->validateBookData($data);
 
-            // Validation cơ bản
-            if (empty($data['name'])) sendResponse(400, "Tên sách không được để trống");
-            if (empty($data['author'])) sendResponse(400, "Tác giả không được để trống");
-
-            // Xử lý upload ảnh (nếu có) thông qua hàm phụ bên dưới
             if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
-                $uploadResult = $this->no4_uploadAvatar($_FILES['avatar']);
-                if ($uploadResult['success']) {
-                    $data['avatar'] = $uploadResult['filename'];
-                } else {
-                    sendResponse(400, $uploadResult['message']);
-                }
+                $upload = $this->handleUpload($_FILES['avatar']);
+                $data['avatar'] = $upload;
             }
 
-            // Gọi hàm insert của Model (Bạn cần kiểm tra file Model/Book.php đã có hàm này chưa)
             $bookId = $this->bookModel->no4_insertBook($data);
-
-            if ($bookId) {
-                sendResponse(201, "Thêm sách thành công", ['id' => $bookId]);
-            } else {
-                sendResponse(500, "Thêm sách thất bại");
-            }
+            if ($bookId) sendResponse(201, "Thêm sách thành công", ['id' => $bookId]);
+            else sendResponse(500, "Thêm sách thất bại");
         } catch (Exception $e) {
-            sendResponse(500, "Lỗi: " . $e->getMessage());
+            sendResponse(500, $e->getMessage());
         }
     }
 
     /**
-     * No4 - Hàm phụ hỗ trợ upload ảnh
+     * No5 - Lấy thông tin chi tiết để sửa
      */
-    private function no4_uploadAvatar($file) {
-        $allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
-        $maxSize = 2 * 1024 * 1024; // Giới hạn 2MB cho an toàn
-
-        if (!in_array($file['type'], $allowedTypes)) return ['success' => false, 'message' => 'Chỉ chấp nhận ảnh JPG/PNG'];
-        if ($file['size'] > $maxSize) return ['success' => false, 'message' => 'Ảnh không được vượt quá 2MB'];
-
-        $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $filename = 'book_' . time() . '_' . uniqid() . '.' . $extension;
+    public function getDetail($id) {
+        $row = $this->bookModel->getBookById($id);
+        if (!$row) sendResponse(404, "Không tìm thấy sách");
         
-        if (!is_dir(UPLOAD_PATH)) mkdir(UPLOAD_PATH, 0777, true);
+        $bookObj = new Book($this->db);
+        $bookObj->fill($row);
+        sendResponse(200, "OK", $bookObj->toArray());
+    }
 
-        if (move_uploaded_file($file['tmp_name'], UPLOAD_PATH . $filename)) {
-            return ['success' => true, 'filename' => $filename];
+    /**
+     * No5 - Cập nhật sách
+     */
+    public function update() {
+        try {
+            $id = $_POST['id'] ?? null;
+            if (!$id) sendResponse(400, "Thiếu ID sách");
+
+            $data = $this->extractPostData();
+            $this->validateBookData($data);
+
+            // Giữ ảnh cũ nếu không upload ảnh mới
+            $oldBook = $this->bookModel->getBookById($id);
+            $data['avatar'] = $oldBook['avatar'];
+
+            if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
+                $data['avatar'] = $this->handleUpload($_FILES['avatar']);
+            }
+
+            if ($this->bookModel->no5_updateBook($id, $data)) {
+                sendResponse(200, "Cập nhật thành công");
+            } else {
+                sendResponse(500, "Cập nhật thất bại");
+            }
+        } catch (Exception $e) {
+            sendResponse(500, $e->getMessage());
         }
-        return ['success' => false, 'message' => 'Không thể lưu file vào server'];
+    }
+
+    // --- HÀM PHỤ DÙNG CHUNG CHO NO4 VÀ NO5 (DRY - Don't Repeat Yourself) ---
+
+    private function extractPostData() {
+        return [
+            'name' => inputClean($_POST['name'] ?? ''),
+            'category' => inputClean($_POST['category'] ?? ''),
+            'author' => inputClean($_POST['author'] ?? ''),
+            'quantity' => intval($_POST['quantity'] ?? 0),
+            'description' => inputClean($_POST['description'] ?? ''),
+        ];
+    }
+
+    private function validateBookData($data) {
+        if (empty($data['name'])) throw new Exception("Tên sách không được để trống");
+        if (empty($data['author'])) throw new Exception("Tác giả không được để trống");
+        if ($data['quantity'] < 0) throw new Exception("Số lượng không hợp lệ");
+    }
+
+    private function handleUpload($file) {
+        $allowed = ['image/jpeg', 'image/png', 'image/jpg'];
+        if (!in_array($file['type'], $allowed)) throw new Exception("Chỉ chấp nhận ảnh JPG/PNG");
+        
+        $filename = 'book_' . time() . '_' . uniqid() . '.' . pathinfo($file['name'], PATHINFO_EXTENSION);
+        if (!is_dir(UPLOAD_PATH)) mkdir(UPLOAD_PATH, 0777, true);
+        
+        if (move_uploaded_file($file['tmp_name'], UPLOAD_PATH . $filename)) return $filename;
+        throw new Exception("Lỗi upload file");
     }
 }

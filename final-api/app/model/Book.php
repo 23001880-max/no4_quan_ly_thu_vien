@@ -120,4 +120,42 @@ class Book {
         
         return $stmt->rowCount() > 0;
     }
+
+    /**
+     * No5 - Lấy chi tiết 1 cuốn sách theo ID
+     */
+    public function getBookById($id) {
+        $sql = "SELECT * FROM " . $this->table_name . " WHERE id = :id LIMIT 1";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        
+        return $stmt->fetch(PDO::FETCH_ASSOC); // Trả về mảng dữ liệu thô
+    }
+
+    /**
+     * No5 - Cập nhật thông tin sách
+     */
+    public function no5_updateBook($id, $data) {
+        $sql = "UPDATE " . $this->table_name . " SET 
+                    name = :name, 
+                    category = :category, 
+                    author = :author, 
+                    quantity = :quantity, 
+                    avatar = :avatar, 
+                    description = :description
+                WHERE id = :id";
+        
+        $stmt = $this->conn->prepare($sql);
+        
+        return $stmt->execute([
+            ':name' => $data['name'],
+            ':category' => $data['category'],
+            ':author' => $data['author'],
+            ':quantity' => $data['quantity'],
+            ':avatar' => $data['avatar'],
+            ':description' => $data['description'],
+            ':id' => $id
+        ]);
+    }
 }

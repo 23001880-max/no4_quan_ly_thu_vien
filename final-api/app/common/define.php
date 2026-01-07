@@ -2,7 +2,7 @@
 
 // 1. Cấu hình đường dẫn thư mục (Dùng cho lệnh require, include trong PHP)
 define('ROOT_PATH', dirname(__DIR__, 2)); 
-define('UPLOAD_PATH', ROOT_PATH . '/final-api/web/image/avatar/');
+define('UPLOAD_PATH', ROOT_PATH . './web/image/avatar/');
 
 
 // 2. Cấu hình URL (Dùng cho Frontend gọi API hoặc nhúng CSS/JS)
