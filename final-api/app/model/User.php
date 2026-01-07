@@ -114,4 +114,40 @@ class User {
         
         return false;
     }
+    /**
+     * No 6: Tìm kiếm người dùng
+     * - type: Filter chính xác (1 hoặc 2)
+     * - keyword: Filter gần đúng (name hoặc description)
+     */
+    public function no6_searchUsers($type, $keyword) {
+        $query = "SELECT * FROM " . $this->table_name . " WHERE 1=1";
+        
+        // 1. Điều kiện Type (Chính xác)
+        if (!empty($type) && in_array($type, [1, 2])) {
+            $query .= " AND type = :type";
+        }
+        
+        // Điều kiện Keyword (Gần đúng: name OR description)
+        if (!empty($keyword)) {
+            $query .= " AND (name LIKE :keyword OR description LIKE :keyword)";
+        }
+        
+        // Sắp xếp giảm dần theo ID
+        $query .= " ORDER BY id DESC";
+        
+        $stmt = $this->conn->prepare($query);
+        
+        if (!empty($type) && in_array($type, [1, 2])) {
+            $stmt->bindParam(':type', $type);
+        }
+        
+        if (!empty($keyword)) {
+            $keyword = "%{$keyword}%";
+            $stmt->bindParam(':keyword', $keyword);
+        }
+        
+        $stmt->execute();
+        
+        return $stmt;
+    }
 }
