@@ -149,4 +149,50 @@ class UserController {
         }
         return false;
     }
+
+    // Các hàm search (No 6), edit (No 8) sẽ được thêm vào dưới đây...
+
+    public function no6_userSearch() {
+        try {
+            // Lấy dữ liệu từ Request
+            $type = isset($_GET['type']) ? $_GET['type'] : null;
+            $keyword = isset($_GET['keyword']) ? $_GET['keyword'] : null;
+
+            if ($keyword) $keyword = inputClean($keyword);
+
+            // Gọi Model để tìm kiếm
+            $stmt = $this->userModel->no6_searchUsers($type, $keyword);
+            $num = $stmt->rowCount();
+
+            // Xử lý kết quả trả về
+            if ($num > 0) {
+                $users_arr = [];
+                
+                while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                    extract($row);
+                    
+                    // Format lại từng item theo nhu cầu hiển thị
+                    $user_item = [
+                        'id' => $id,
+                        'type' => $type, // 1: SV, 2: GV
+                        'name' => $name,
+                        'identity_code' => $identity_code,
+                        'description' => html_entity_decode($description),
+                        'avatar' => $avatar
+                    ];
+                    
+                    array_push($users_arr, $user_item);
+                }
+                
+                // Trả về 200 OK với danh sách
+                sendResponse(200, 'Tìm thấy ' . $num . ' kết quả', $users_arr);
+            } else {
+                // Không tìm thấy cũng trả về 200 nhưng mảng rỗng
+                sendResponse(200, 'Không tìm thấy kết quả nào', []);
+            }
+
+        } catch (Exception $e) {
+            sendResponse(500, 'Lỗi Server: ' . $e->getMessage());
+        }
+    }
 }

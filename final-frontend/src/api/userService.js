@@ -50,11 +50,28 @@ const userService = {
   },
 
   /**
-   * No 6: Search users (to be implemented)
+   * No 6: Search users
+   * @param {Object} params - { type, keyword }
+   * @returns {Promise} List of users
    */
-  async searchUsers(searchParams) {
-    // To be implemented by No 6
-    throw new Error("Search function not implemented yet");
+  async searchUsers(params) {
+    try {
+      const response = await apiClient.get("users.php", {
+        params: {
+          action: "search",
+          type: params.type,
+          keyword: params.keyword,
+        },
+      });
+      return response.data;
+    } catch (error) {
+      if (error.response && error.response.data) {
+        throw new Error(
+          error.response.data.message || "Lỗi khi tìm kiếm"
+        );
+      }
+      throw new Error("Không thể kết nối đến server");
+    }
   },
 
   /**

@@ -5,10 +5,12 @@
  * Used by: No 6 (Search), No 7 (Create), No 8 (Edit), No 13 (History)
  */
 
-// Include controller
+// Include dependencies
+require_once __DIR__ . '/app/common/db.php';
+require_once __DIR__ . '/app/common/helper.php';
 require_once __DIR__ . '/app/controller/UserController.php';
 
-// Set CORS headers (allow frontend to call API)
+// Set CORS headers
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, GET, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
@@ -20,10 +22,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-// Create controller instance and handle request
 try {
-    $controller = new UserController();
-    $controller->handleRequest();
+    $database = new Database();
+    $db = $database->getConnection();
+
+    $controller = new UserController($db);
+
+    $action = $_GET['action'] ?? '';
+
+    switch ($action) {
+        case 'search':
+            // No 6: Search Users
+            if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+                sendResponse(405, 'Method Not Allowed (Expected GET)');
+            }
+            $controller->no6_userSearch();
+            break;
+
+        case 'create':
+            // No 7: Create User
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                sendResponse(405, 'Method Not Allowed (Expected POST)');
+            }
+            $controller->create();
+            break;
+
+        case 'edit':
+            // No 8: Edit User
+            sendResponse(200, 'Edit function under construction');
+            break;
+
+        default:
+            sendResponse(400, 'Invalid or missing action param');
+            break;
+    }
+
 } catch (Exception $e) {
     http_response_code(500);
     echo json_encode([

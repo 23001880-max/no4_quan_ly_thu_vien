@@ -53,8 +53,8 @@ const routes = [
   // --- USERS MODULE (No6, No7, No8, No13) ---
   {
     path: "/users",
-    name: "UserSearch", // No6 cập nhật sau
-    component: null,
+    name: "UserSearch", // Chức năng của No6
+    component: () => import("../pages/users/UserSearch.vue"),
     meta: { requiresAuth: true },
   },
   {
@@ -116,8 +116,16 @@ const router = createRouter({
 
 // Navigation Guard: Kiểm tra đăng nhập
 router.beforeEach((to, from, next) => {
+  const isDev = import.meta.env.DEV;
   const isAuthenticated = localStorage.getItem("token");
 
+  // DEV Mode: bỏ qua Auth
+  if (isDev) {
+    next();
+    return;
+  }
+
+  // PROD Mode: kiểm tra Auth
   if (to.meta.requiresAuth && !isAuthenticated) {
     next({ name: "Login" });
   } else if (to.name === "Login" && isAuthenticated) {
