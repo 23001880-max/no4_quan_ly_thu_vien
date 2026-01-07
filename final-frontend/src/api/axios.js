@@ -6,12 +6,13 @@ import axios from "axios";
  */
 
 // 1. Khởi tạo instance với Base URL từ file .env (Chuẩn Vite)
+// Giữ tên biến 'api' để không làm hỏng các file bookService.js, userService.js đã merge trước đó.
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
-  timeout: 10000, // Ngắt kết nối sau 10 giây nếu server không phản hồi
+  timeout: 10000, // Thêm timeout 10 giây để tránh treo app
 });
 
 // Debug URL (Có thể xóa khi nộp bài)
@@ -22,7 +23,7 @@ api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
     if (token) {
-      // Đính kèm Token theo chuẩn Bearer (Backend của bạn sẽ nhận qua $_SERVER['HTTP_AUTHORIZATION'])
+      // Đính kèm Token theo chuẩn Bearer (Cần thiết cho bảo mật)
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
@@ -32,18 +33,18 @@ api.interceptors.request.use(
   }
 );
 
-// 3. Response Interceptor: Xử lý lỗi tập trung từ Server trả về
+// 3. Response Interceptor: Xử lý thành công và lỗi tập trung
 api.interceptors.response.use(
   (response) => {
+    // Trả về trực tiếp response để các service (No3, No4, No5...) xử lý dữ liệu
     return response;
   },
   (error) => {
     if (error.response) {
-      // Trường hợp Server trả về lỗi (4xx, 5xx)
-      console.error("Lỗi API:", error.response.data);
+      // Log lỗi ra console để dev dễ debug
+      console.error("Lỗi API:", error.response.status, error.response.data);
 
-      // Nếu lỗi 401 (Unauthorized) hoặc 403 (Forbidden)
-      // Tự động xóa dữ liệu cũ và bắt người dùng Login lại
+      // Nếu lỗi 401 (Hết hạn token) hoặc 403 (Không có quyền)
       if (error.response.status === 401 || error.response.status === 403) {
         localStorage.removeItem("token");
         localStorage.removeItem("username");
@@ -55,14 +56,23 @@ api.interceptors.response.use(
           window.location.href = "/login";
         }
       }
+
+      // Chuyển tiếp lỗi về cho Service xử lý tiếp nếu cần
+      return Promise.reject({
+        status: error.response.status,
+        message: error.response.data?.message || "Có lỗi xảy ra từ máy chủ",
+        data: error.response.data,
+      });
     } else if (error.request) {
-      // Trường hợp không kết nối được tới Server (Server chết hoặc sai URL)
-      console.error("Lỗi kết nối mạng:", error.request);
+      console.error("Lỗi kết nối mạng (Network Error):", error.request);
+      return Promise.reject({
+        status: 0,
+        message: "Không thể kết nối đến máy chủ",
+      });
     } else {
       console.error("Lỗi hệ thống:", error.message);
+      return Promise.reject({ status: -1, message: error.message });
     }
-
-    return Promise.reject(error);
   }
 );
 

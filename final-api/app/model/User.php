@@ -10,11 +10,11 @@ class User {
     private $conn;
     private $table_name = "users";
     
-    // Các thuộc tính Private bảo mật dữ liệu
+    // Thuộc tính Private theo chuẩn của Trưởng nhóm
     private $id;
     private $type;
     private $name;
-    private $identity_code; // Mã định danh (SV001, GV001...)
+    private $identity_code; 
     private $avatar;
     private $description;
     private $updated;
@@ -40,10 +40,7 @@ class User {
         $this->type = $val; 
     }
     public function setName($val) { $this->name = htmlspecialchars(strip_tags(trim($val))); }
-    public function setIdentityCode($val) { 
-        if (strlen($val) > 15) throw new Exception("Mã định danh quá dài.");
-        $this->identity_code = htmlspecialchars(strip_tags(trim($val))); 
-    }
+    public function setIdentityCode($val) { $this->identity_code = htmlspecialchars(strip_tags(trim($val))); }
     public function setAvatar($val) { $this->avatar = $val; }
     public function setDescription($val) { $this->description = htmlspecialchars($val); }
 
@@ -76,43 +73,76 @@ class User {
     // NO 7 FUNCTIONS - USER CREATE
     // ========================================
     
-    /**
-     * No 7: Kiểm tra xem identity_code đã tồn tại chưa
-     * (Đã sửa từ user_code thành identity_code cho khớp Schema)
-     */
     public function no7_checkIdentityCodeExists($identity_code) {
-        $query = "SELECT id FROM " . $this->table_name . " 
-                  WHERE identity_code = :identity_code LIMIT 1";
-        
+        $query = "SELECT id FROM " . $this->table_name . " WHERE identity_code = :identity_code LIMIT 1";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':identity_code', $identity_code);
         $stmt->execute();
-        
         return $stmt->rowCount() > 0;
     }
     
-    /**
-     * No 7: Thêm người dùng mới
-     */
     public function no7_insertUser($data) {
         $query = "INSERT INTO " . $this->table_name . "
                   (type, name, identity_code, avatar, description)
                   VALUES (:type, :name, :identity_code, :avatar, :description)";
-        
         $stmt = $this->conn->prepare($query);
-        
-        // Bind parameters (Khớp với mảng data từ Controller truyền vào)
-        $stmt->bindParam(':type', $data['type']);
-        $stmt->bindParam(':name', $data['name']);
-        $stmt->bindParam(':identity_code', $data['identity_code']);
-        $stmt->bindParam(':avatar', $data['avatar']);
-        $stmt->bindParam(':description', $data['description']);
-        
-        if ($stmt->execute()) {
-            return $this->conn->lastInsertId();
-        }
-        
-        return false;
+        return $stmt->execute([
+            ':type' => $data['type'],
+            ':name' => $data['name'],
+            ':identity_code' => $data['identity_code'],
+            ':avatar' => $data['avatar'],
+            ':description' => $data['description']
+        ]) ? $this->conn->lastInsertId() : false;
+    }
+
+    // ========================================
+    // NO 8 FUNCTIONS - USER EDIT
+    // ========================================
+    
+    /**
+     * No 8: Lấy dữ liệu thô để nạp vào Form sửa
+     */
+    public function getUserById($id) {
+        $query = "SELECT * FROM " . $this->table_name . " WHERE id = :id LIMIT 1";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':id', $id);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+    
+    /**
+     * No 8: Kiểm tra trùng ID nhưng bỏ qua chính mình (Dành cho chức năng Update)
+     */
+    public function no8_checkIdentityCodeExistsExcept($code, $except_id) {
+        $query = "SELECT id FROM " . $this->table_name . " 
+                  WHERE identity_code = :code AND id != :except_id LIMIT 1";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':code', $code);
+        $stmt->bindParam(':except_id', $except_id);
+        $stmt->execute();
+        return $stmt->rowCount() > 0;
+    }
+    
+    /**
+     * No 8: Thực thi Update SQL
+     */
+    public function no8_updateUser($id, $data) {
+        $query = "UPDATE " . $this->table_name . "
+                  SET type = :type,
+                      name = :name,
+                      identity_code = :identity_code,
+                      avatar = :avatar,
+                      description = :description
+                  WHERE id = :id";
+        $stmt = $this->conn->prepare($query);
+        return $stmt->execute([
+            ':id' => $id,
+            ':type' => $data['type'],
+            ':name' => $data['name'],
+            ':identity_code' => $data['identity_code'],
+            ':avatar' => $data['avatar'],
+            ':description' => $data['description']
+        ]);
     }
     /**
      * No 6: Tìm kiếm người dùng

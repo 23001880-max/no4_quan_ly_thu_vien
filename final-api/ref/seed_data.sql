@@ -1,12 +1,12 @@
 -- SEED DATA FOR LIBRARY MANAGEMENT
 -- Ngày cập nhật: 30/12/2025 (Khớp với Master Schema)
 
-SET FOREIGN_KEY_CHECKS = 0;
-TRUNCATE TABLE book_transactions;
-TRUNCATE TABLE books;
-TRUNCATE TABLE users;
-TRUNCATE TABLE admins;
-SET FOREIGN_KEY_CHECKS = 1;
+-- SET FOREIGN_KEY_CHECKS = 0;
+-- TRUNCATE TABLE book_transactions;
+-- TRUNCATE TABLE books;
+-- TRUNCATE TABLE users;
+-- TRUNCATE TABLE admins;
+-- SET FOREIGN_KEY_CHECKS = 1;
 
 -- 1. DỮ LIỆU ADMIN (Password: 123456)
 INSERT INTO admins (login_id, password, actived_flag) VALUES
