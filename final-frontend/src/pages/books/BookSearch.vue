@@ -1,67 +1,97 @@
 <template>
   <div class="book-search">
     <div class="search-header">
-      <h1>Search Books</h1>
+      <h1>Quản lý sách</h1>
       <div class="search-controls">
-        <div class="search-box">
-          <input
-            type="text"
-            v-model="searchKeyword"
-            placeholder="Search by title or description..."
-            @keyup.enter="performSearch"
-          />
-          <button @click="performSearch">
-            <i class="fas fa-search"></i> Search
-          </button>
-        </div>
-        
         <div class="filters">
-          <select v-model="selectedCategory">
-            <option value="">All Categories</option>
-            <option v-for="category in categories" :key="category.code" :value="category.code">
-              {{ category.name }}
-            </option>
-          </select>
+          <div class="form-group">
+            <label for="category">Thể loại</label>
+            <select id="category" v-model="selectedCategory" class="form-control">
+              <option value="">Tất cả</option>
+              <option v-for="category in categories" :key="category.code" :value="category.code">
+                {{ category.name }}
+              </option>
+            </select>
+          </div>
           
-          <button @click="resetFilters" class="reset-btn">
-            <i class="fas fa-redo"></i> Reset
+          <div class="form-group">
+            <label for="keyword">Từ khóa</label>
+            <input
+              id="keyword"
+              type="text"
+              v-model="searchKeyword"
+              class="form-control"
+              placeholder="Nhập từ khóa tìm kiếm..."
+              @keyup.enter="performSearch"
+            />
+          </div>
+          
+          <button @click="performSearch" class="btn btn-primary">
+            <i class="fas fa-search"></i> Tìm kiếm
+          </button>
+          
+          <button @click="resetFilters" class="btn btn-secondary">
+            <i class="fas fa-redo"></i> Đặt lại
           </button>
         </div>
       </div>
     </div>
 
     <div v-if="isLoading" class="loading">
-      <i class="fas fa-spinner fa-spin"></i> Loading books...
+      <i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu...
     </div>
     
-    <div v-else-if="error" class="error-message">
+    <div v-else-if="error" class="error-message alert alert-danger">
       <i class="fas fa-exclamation-circle"></i> {{ error }}
     </div>
     
-    <div v-else-if="!books || books.length === 0" class="no-results">
-      <i class="fas fa-book"></i> No books found. Try adjusting your search criteria.
-    </div>
-    
     <div v-else class="book-results">
-      <div class="book-grid">
-        <div v-for="book in books" :key="book.id || book.book_id || Math.random()" class="book-card">
-          <div class="book-info">
-            <h3>{{ book.name || book.title || 'Untitled Book' }}</h3>
-            <p class="author">{{ book.author || 'Unknown Author' }}</p>
-            <p class="category">{{ getCategoryName(book.category) || 'Uncategorized' }}</p>
-            <p class="quantity" :class="{ 'out-of-stock': !book.quantity || book.quantity === 0 }">
-              {{ (!book.quantity && book.quantity !== 0) ? 'Quantity not specified' : (book.quantity === 0 ? 'Out of Stock' : `${book.quantity} Available`) }}
-            </p>
-            <div class="actions">
-              <button 
-                class="btn btn-details"
-                @click="viewBookDetails(book)"
-              >
-                <i class="fas fa-eye"></i> View Details
-              </button>
-            </div>
-          </div>
-        </div>
+      <div class="search-summary" v-if="books && books.length > 0">
+        <p>Tìm thấy <strong>{{ books.length }}</strong> kết quả</p>
+      </div>
+      
+      <div v-if="!books || books.length === 0" class="no-results alert alert-info">
+        <i class="fas fa-book"></i> Không tìm thấy sách phù hợp.
+      </div>
+      
+      <div v-else class="table-responsive">
+        <table class="table table-striped table-hover">
+          <thead class="table-dark">
+            <tr>
+              <th>STT</th>
+              <th>Tên sách</th>
+              <th>Thể loại</th>
+              <th>Số lượng</th>
+              <th>Mô tả</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(book, index) in books" :key="book.id || book.book_id || index">
+              <td>{{ index + 1 }}</td>
+              <td>{{ book.name || book.title || 'Không có tên' }}</td>
+              <td>{{ getCategoryName(book.category) || 'Chưa phân loại' }}</td>
+              <td>{{ book.quantity || 0 }}</td>
+              <td class="description-cell">{{ book.description || 'Không có mô tả' }}</td>
+              <td class="action-buttons">
+                <router-link 
+                  :to="`/books/edit?id=${book.id || book.book_id}`" 
+                  class="btn btn-sm btn-warning me-1"
+                  title="Sửa"
+                >
+                  <i class="fas fa-edit me-1"></i> Sửa
+                </router-link>
+                <router-link 
+                  :to="`/books/delete?id=${book.id || book.book_id}`" 
+                  class="btn btn-sm btn-danger"
+                  title="Xóa"
+                >
+                  <i class="fas fa-trash me-1"></i> Xóa
+                </router-link>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
       
       <div v-if="pagination && pagination.totalPages > 1" class="pagination">
@@ -362,44 +392,26 @@ export default {
   padding: 20px;
   max-width: 1200px;
   margin: 0 auto;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .search-header {
   margin-bottom: 30px;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .search-header h1 {
   color: #2c3e50;
   margin-bottom: 20px;
+  font-size: 24px;
+  font-weight: 600;
 }
 
 .search-controls {
-  background: #f8f9fa;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.search-box {
-  display: flex;
-  margin-bottom: 15px;
-}
-
-.search-box input {
-  flex: 1;
-  padding: 10px 15px;
-  border: 1px solid #ddd;
-  border-radius: 4px 0 0 4px;
-  font-size: 16px;
-}
-
-.search-box button {
-  padding: 10px 20px;
-  background-color: #3498db;
-  color: white;
-  border: none;
-  border-radius: 0 4px 4px 0;
-  cursor: pointer;
+  margin-top: 20px;
   display: flex;
   align-items: center;
   gap: 5px;
