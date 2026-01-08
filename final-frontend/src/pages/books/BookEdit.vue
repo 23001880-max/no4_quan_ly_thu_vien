@@ -180,7 +180,7 @@
 </template>
 
 <script>
-import { no5_getBookById, no5_updateBook } from '../../api/bookService';
+import bookService from '../../api/bookService';
 
 export default {
   name: 'BookEdit',
@@ -213,7 +213,7 @@ export default {
   methods: {
     async loadBookData() {
       try {
-        const response = await no5_getBookById(this.bookId);
+        const response = await bookService.getBookDetail(this.bookId);
         if (response.status === 200 && response.data) {
           const book = response.data;
           this.formData = {
@@ -308,7 +308,7 @@ export default {
           formDataToSend.append('avatar', this.formData.avatar);
         }
         
-        const response = await no5_updateBook(formDataToSend);
+        const response = await bookService.updateBook(formDataToSend);
         
         if (response.status === 200) {
           this.currentStep = 'complete';

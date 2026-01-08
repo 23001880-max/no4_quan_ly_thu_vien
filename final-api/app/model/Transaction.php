@@ -83,4 +83,65 @@ class Transaction {
         $today = date('Y-m-d');
         return ($today > $this->return_plan_date) ? "Quá hạn" : "Đang mượn";
     }
+
+    // ========================================
+    // NO11 FUNCTIONS - MƯỢN SÁCH
+    // ========================================
+
+    /**
+     * No11 - Thêm giao dịch mượn sách mới
+     * @param array $data - book_id, user_id, borrowed_date, return_plan_date, description
+     * @return int|false - ID của transaction hoặc false
+     */
+    public function no11_insertTransaction($data) {
+        $query = "INSERT INTO " . $this->table_name . " 
+                  (book_id, user_id, borrowed_date, return_plan_date, description) 
+                  VALUES (:book_id, :user_id, :borrowed_date, :return_plan_date, :description)";
+        
+        $stmt = $this->conn->prepare($query);
+        $result = $stmt->execute([
+            ':book_id' => $data['book_id'],
+            ':user_id' => $data['user_id'],
+            ':borrowed_date' => $data['borrowed_date'],
+            ':return_plan_date' => $data['return_plan_date'],
+            ':description' => $data['description'] ?? ''
+        ]);
+        
+        return $result ? $this->conn->lastInsertId() : false;
+    }
+
+    /**
+     * No11 - Lấy danh sách user_id đang có sách quá hạn
+     * @return array - Mảng các user_id
+     */
+    public function no11_getOverdueUserIds() {
+        $today = date('Y-m-d');
+        $query = "SELECT DISTINCT user_id FROM " . $this->table_name . " 
+                  WHERE return_actual_date IS NULL 
+                  AND return_plan_date < :today";
+        
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute([':today' => $today]);
+        
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /**
+     * No11 - Kiểm tra user có đang quá hạn không
+     * @param int $userId
+     * @return bool
+     */
+    public function no11_isUserOverdue($userId) {
+        $today = date('Y-m-d');
+        $query = "SELECT COUNT(*) as count FROM " . $this->table_name . " 
+                  WHERE user_id = :user_id 
+                  AND return_actual_date IS NULL 
+                  AND return_plan_date < :today";
+        
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute([':user_id' => $userId, ':today' => $today]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        return $result['count'] > 0;
+    }
 }
