@@ -180,4 +180,14 @@ class User {
         
         return $stmt;
     }
+
+    /**
+     * Lya ra thong tin id, name cua toan bo User
+     */
+    public function getSearchList() {
+        $sql = "SELECT id, name FROM " . $this->table_name . " ORDER BY name ASC";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

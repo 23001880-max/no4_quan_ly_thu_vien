@@ -85,8 +85,8 @@ const routes = [
   },
   {
     path: "/ledger/advanced",
-    name: "LedgerAdvanced", // PHẦN CỦA BẠN (No10)
-    component: null,
+    name: "LedgerAdvanced", //  (No10)
+    component: () => import("../pages/ledger/LedgerAdvanced.vue"),
     meta: { requiresAuth: true },
   },
   {
