@@ -17,7 +17,12 @@ $action = $_GET['action'] ?? ($_POST['action'] ?? '');
 
 // Danh sách yêu cầu reset (cho admin): cho phép GET
 if ($action === 'list_pending') {
-    $stmt = $db->prepare("SELECT login_id, reset_password_token FROM admins WHERE reset_password_token IS NOT NULL AND reset_password_token <> ''");
+    $stmt = $db->prepare("
+        SELECT a.login_id, a.reset_password_token, u.name AS user_name
+        FROM admins a
+        LEFT JOIN users u ON a.login_id = u.identity_code
+        WHERE a.reset_password_token IS NOT NULL AND a.reset_password_token <> ''
+    ");
     $stmt->execute();
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
     sendResponse(200, 'Danh sách yêu cầu reset', $rows);

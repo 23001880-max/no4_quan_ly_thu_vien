@@ -30,7 +30,17 @@
             <td><router-link to="/books/create">Thêm mới</router-link></td>
             <td><router-link to="/borrow">Thêm mới</router-link></td>
           </tr>
-          <!-- Dòng dành cho bạn: Chức năng Số 10 -->
+          <tr>
+            <td></td>
+            <td>
+              <router-link to="/admin/reset-requests" style="color: #4a7fc1; font-weight: 600">
+                Reset mật khẩu (admin)
+              </router-link>
+            </td>
+            <td></td>
+            <td></td>
+          </tr>
+          <!-- Dành cho bạn: Chức năng Số 10 -->
           <tr>
             <td></td>
             <td></td>
@@ -76,7 +86,7 @@ onMounted(() => {
   max-width: 900px;
   margin: 50px auto;
   padding: 30px;
-  background: #23272f; /* Màu nền tối bạn đã chọn */
+  background: #23272f;
   border-radius: 12px;
   color: white;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
