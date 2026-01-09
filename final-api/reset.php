@@ -1,0 +1,51 @@
+<?php
+
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type");
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { exit; }
+
+require_once __DIR__ . '/app/common/helper.php';
+require_once __DIR__ . '/app/common/db.php';
+require_once __DIR__ . '/app/controller/AuthController.php';
+
+$database = new Database();
+$db = $database->getConnection();
+$authController = new AuthController($db);
+
+$action = $_GET['action'] ?? ($_POST['action'] ?? '');
+
+// Danh sách yêu cầu reset (cho admin): cho phép GET
+if ($action === 'list_pending') {
+    $stmt = $db->prepare("SELECT login_id, reset_password_token FROM admins WHERE reset_password_token IS NOT NULL AND reset_password_token <> ''");
+    $stmt->execute();
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    sendResponse(200, 'Danh sách yêu cầu reset', $rows);
+}
+
+// Các action còn lại yêu cầu POST
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    sendResponse(405, 'Chỉ hỗ trợ phương thức POST');
+}
+
+// Nhận payload: ưu tiên JSON, fallback form-data
+$rawBody = file_get_contents('php://input');
+$jsonPayload = [];
+if (!empty($rawBody) && stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== false) {
+    $decoded = json_decode($rawBody, true);
+    if (is_array($decoded)) {
+        $jsonPayload = $decoded;
+    }
+}
+$payload = array_merge($jsonPayload, $_POST);
+
+switch ($action) {
+    case 'request_reset_password':
+        $authController->no2_requestResetPassword($payload);
+        break;
+    case 'reset_password':
+        $authController->no2_resetPassword($payload);
+        break;
+    default:
+        sendResponse(400, 'Action không được hỗ trợ.');
+}
