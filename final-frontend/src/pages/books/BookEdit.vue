@@ -47,6 +47,7 @@
             class="form-control"
             :class="{ 'is-invalid': errors.author }"
             maxlength="250"
+            
           />
           <span v-if="errors.author" class="error-message">{{ errors.author }}</span>
         </div>
@@ -180,7 +181,7 @@
 </template>
 
 <script>
-import { no5_getBookById, no5_updateBook } from '../../api/bookService';
+import bookService  from '../../api/bookService';
 
 export default {
   name: 'BookEdit',
@@ -213,7 +214,8 @@ export default {
   methods: {
     async loadBookData() {
       try {
-        const response = await no5_getBookById(this.bookId);
+        const response = await bookService.getBookDetail(this.bookId);
+        console.log('DETAIL RESPONSE:', response);
         if (response.status === 200 && response.data) {
           const book = response.data;
           this.formData = {
@@ -264,7 +266,7 @@ export default {
         this.errors.author = 'Không nhập quá 250 ký tự';
       }
       
-      if (!this.formData.quantity || this.formData.quantity.trim() === '') {
+      if (this.formData.quantity === null ||this.formData.quantity === '' ||isNaN(this.formData.quantity) ||this.formData.quantity < 0) {
         this.errors.quantity = 'Hãy nhập số lượng';
       } else if (!/^\d{1,2}$/.test(this.formData.quantity)) {
         this.errors.quantity = 'Hãy nhập số lượng ít hơn hoặc bằng 2 chữ số';
@@ -308,7 +310,8 @@ export default {
           formDataToSend.append('avatar', this.formData.avatar);
         }
         
-        const response = await no5_updateBook(formDataToSend);
+        const response = await bookService.updateBook(formDataToSend);
+
         
         if (response.status === 200) {
           this.currentStep = 'complete';
@@ -332,6 +335,8 @@ export default {
     }
   }
 };
+
+
 </script>
 
 <style scoped>
@@ -357,7 +362,11 @@ export default {
 }
 
 .form-group {
-  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px ;
 }
 
 .form-group label {
