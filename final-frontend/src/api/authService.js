@@ -3,7 +3,7 @@ import api from "./axios";
 const authService = {
   login: async ({ username, password }) => {
     try {
-      const res = await api.post("/login.php", {
+      const res = await api.post("/login.php?action=login", {
         login_id: username,
         password,
       });
