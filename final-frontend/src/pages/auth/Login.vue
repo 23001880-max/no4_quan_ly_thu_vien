@@ -19,6 +19,9 @@
 				<div class="btn-row">
 					<button type="submit" :disabled="loading">Đăng nhập</button>
 				</div>
+				<div class="btn-row">
+					<button type="button" @click="goToRegister">Đăng ký</button>
+				</div>
 				<div v-if="errors.general" class="error-msg center">{{ errors.general }}</div>
 			</form>
 		</div>
@@ -45,14 +48,14 @@ const validate = () => {
 		errors.username = 'Hãy nhập login id';
 		valid = false;
 	} else if (username.value.length < 4) {
-		errors.username = 'Hãy nhạp login id tối thiểu 4 ký tự';
+		errors.username = 'Hãy nhập login id tối thiểu 4 ký tự';
 		valid = false;
 	}
 	if (!password.value) {
 		errors.password = 'Hãy nhập password';
 		valid = false;
 	} else if (password.value.length < 6) {
-		errors.password = 'Hãy nhạp login id tối thiểu 6 ký tự';
+		errors.password = 'Hãy nhập login id tối thiểu 6 ký tự';
 		valid = false;
 	}
 	return valid;
@@ -93,6 +96,10 @@ const handleLogin = async () => {
 
 const goToReset = () => {
 	router.push('/reset-password');
+};
+
+const goToRegister = () => {
+	router.push('/users/create');
 };
 </script>
 
