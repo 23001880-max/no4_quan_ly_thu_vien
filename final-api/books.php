@@ -63,6 +63,27 @@ try {
             sendResponse(200, 'Tính năng sửa đang phát triển');
             break;
 
+        case 'detail':
+            if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+                sendResponse(405, 'Phương thức không hợp lệ (Cần GET)');
+            }
+
+            $id = $_GET['id'] ?? null;
+            if (!$id) {
+                sendResponse(400, 'Thiếu ID sách');
+            }
+
+            // 🔥 SỬA DÒNG NÀY
+            $bookController->getDetail($id);
+            break;
+
+        case 'update':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                sendResponse(405, 'Phương thức không hợp lệ (Cần POST)');
+            }
+            $bookController->update();
+            break;
+
         default:
             sendResponse(400, 'Action không hợp lệ hoặc thiếu action');
             break;
