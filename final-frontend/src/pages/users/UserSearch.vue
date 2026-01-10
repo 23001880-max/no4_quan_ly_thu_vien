@@ -1,7 +1,6 @@
 <template>
   <div class="user-search-page container-fluid">
 
-    <!-- SEARCH -->
     <div class="card shadow-sm mb-4 search-card">
       <div class="card-body">
         <div class="login-style-form">
@@ -33,7 +32,7 @@
 
           <!-- Button -->
           <div class="search-btn-wrap">
-            <button class="btn btn-primary btn-lg btn-block login-btn" @click="handleSearch">
+            <button class="btn btn-primary btn-lg btn-block search-btn" @click="handleSearch">
               <span v-if="loading" class="spinner-border spinner-border-sm mr-2"></span>
               Tìm kiếm
             </button>
@@ -43,7 +42,6 @@
       </div>
     </div>
 
-    <!-- RESULT -->
     <div class="card shadow-sm result-card">
       <div class="card-body">
 
@@ -70,7 +68,7 @@
                 <td class="text-center font-weight-bold">{{ index + 1 }}</td>
                 <td class="text-center text-muted">{{ user.identity_code }}</td>
 
-                <td class="name-cell">{{ user.name }}</td>
+                <td class="text-center">{{ user.name }}</td>
 
                 <td class="text-center">
                   <span
@@ -86,7 +84,7 @@
                 <td class="text-center">
                   <div class="action-cell">
                     <button class="btn btn-outline-danger btn-sm" @click="confirmDelete(user)">
-                      Xóa
+                      Xoá
                     </button>
                     <button class="btn btn-success btn-sm" @click="goToEdit(user.id)">
                       Sửa
@@ -108,6 +106,18 @@
       </div>
     </div>
 
+    <!-- Success Notification -->
+    <div v-if="showSuccessModal" class="custom-modal-overlay">
+      <div class="custom-modal-content">
+        <div class="text-center mb-3">
+          <i class="fa fa-check-circle text-success fa-3x"></i>
+        </div>
+        <h4 class="text-center mb-3">Thành công!</h4>
+        <p class="text-center text-muted mb-4">Xóa người dùng thành công.</p>
+        <button class="btn btn-success btn-block" @click="closeModal">Đóng</button>
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -123,7 +133,8 @@ export default {
         keyword: ""
       },
       users: [],
-      loading: false
+      loading: false,
+      showSuccessModal: false
     };
   },
   mounted() {
@@ -143,8 +154,20 @@ export default {
     },
     confirmDelete(user) {
       if (confirm(`Bạn chắc chắn muốn xóa ${user.name}?`)) {
-        alert("Chưa có API delete");
+        this.deleteUser(user.id);
       }
+    },
+    async deleteUser(id) {
+      try {
+        await userService.deleteUser(id);
+        this.showSuccessModal = true;
+        this.handleSearch();
+      } catch (err) {
+        alert(err.message);
+      }
+    },
+    closeModal() {
+      this.showSuccessModal = false;
     },
     goToEdit(id) {
       this.$router.push({ name: "UserEdit", params: { id } });
@@ -154,26 +177,22 @@ export default {
 </script>
 
 <style scoped>
-/* PAGE */
 .user-search-page {
   background: #f4f6f9;
   min-height: 100vh;
   padding: 20px;
 }
 
-/* SEARCH CARD */
 .search-card {
   max-width: 620px;
   margin: 0 auto 24px;
   border-radius: 14px;
 }
 
-/* FORM */
 .login-style-form {
   padding: 6px;
 }
 
-/* ROW */
 .search-row {
   display: grid;
   grid-template-columns: 120px 1fr;
@@ -221,45 +240,37 @@ export default {
   box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.2);
 }
 
-/* BUTTON */
 .search-btn-wrap {
   margin-top: 10px;
+  display: flex;
+  justify-content: center;
 }
 
-.login-btn {
+.search-btn {
   border-radius: 999px;
   font-weight: 700;
   padding: 12px;
   box-shadow: 0 6px 14px rgba(0,0,0,0.12);
 }
 
-/* RESULT */
 .result-card {
   max-width: 95vw;
   margin: 0 auto;
   border-radius: 12px;
 }
 
-/* TABLE */
 .custom-table th {
   background: #343a40;
   color: #fff;
   white-space: nowrap;
 }
 
-/* COLUMNS */
 .col-no { width: 70px; }
 .col-id { width: 120px; }
 .col-type { width: 160px; }
 .col-action { width: 180px; }
 .col-name{ width: 28%; }
 .col-desc{ width: 40%; }
-
-.name-cell {
-  font-weight: 800;
-  font-size: 1.05rem;
-  color: #0d6efd;
-}
 
 .desc-cell {
   font-size: 1.02rem;
@@ -270,7 +281,34 @@ export default {
   gap: 10px;
 }
 
-/* MOBILE */
+.custom-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.custom-modal-content {
+  background: #fff;
+  padding: 30px;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 350px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (max-width: 576px) {
   .search-row {
     grid-template-columns: 1fr;
