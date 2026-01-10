@@ -3,7 +3,24 @@
 		<!-- Màn hình 1: INPUT -->
 		<div v-if="currentStep === 1" class="form-step">
 			<div class="step-header">
-				<h1>1) INPUT</h1>
+				<div class="stepper" aria-label="Tiến trình">
+					<div class="step" :class="{ current: currentStep === 1, done: currentStep > 1 }">
+						<div class="step-circle">1</div>
+						<div class="step-label">Nhập</div>
+					</div>
+					<div class="step-line" :class="{ done: currentStep > 1 }"></div>
+					<div class="step" :class="{ current: currentStep === 2, done: currentStep > 2 }">
+						<div class="step-circle">2</div>
+						<div class="step-label">Xác nhận</div>
+					</div>
+					<div class="step-line" :class="{ done: currentStep > 2 }"></div>
+					<div class="step" :class="{ current: currentStep === 3, done: currentStep > 3 }">
+						<div class="step-circle">3</div>
+						<div class="step-label">Hoàn tất</div>
+					</div>
+				</div>
+				<h1 class="step-title">Đăng ký sách</h1>
+				<p class="step-desc">Nhập thông tin và tải ảnh bìa (nếu có).</p>
 			</div>
 
 			<div class="form-content">
@@ -111,7 +128,24 @@
 		<!-- Màn hình 2: CONFIRM -->
 		<div v-if="currentStep === 2" class="form-step">
 			<div class="step-header">
-				<h1>2) CONFIRM</h1>
+				<div class="stepper" aria-label="Tiến trình">
+					<div class="step" :class="{ current: currentStep === 1, done: currentStep > 1 }">
+						<div class="step-circle">1</div>
+						<div class="step-label">Nhập</div>
+					</div>
+					<div class="step-line" :class="{ done: currentStep > 1 }"></div>
+					<div class="step" :class="{ current: currentStep === 2, done: currentStep > 2 }">
+						<div class="step-circle">2</div>
+						<div class="step-label">Xác nhận</div>
+					</div>
+					<div class="step-line" :class="{ done: currentStep > 2 }"></div>
+					<div class="step" :class="{ current: currentStep === 3, done: currentStep > 3 }">
+						<div class="step-circle">3</div>
+						<div class="step-label">Hoàn tất</div>
+					</div>
+				</div>
+				<h1 class="step-title">Xác nhận thông tin</h1>
+				<p class="step-desc">Kiểm tra lại dữ liệu trước khi đăng ký.</p>
 			</div>
 
 			<div class="form-content confirm-view">
@@ -161,7 +195,24 @@
 		<!-- Màn hình 3: COMPLETE -->
 		<div v-if="currentStep === 3" class="form-step">
 			<div class="step-header">
-				<h1>3) COMPLETE</h1>
+				<div class="stepper" aria-label="Tiến trình">
+					<div class="step" :class="{ current: currentStep === 1, done: currentStep > 1 }">
+						<div class="step-circle">1</div>
+						<div class="step-label">Nhập</div>
+					</div>
+					<div class="step-line" :class="{ done: currentStep > 1 }"></div>
+					<div class="step" :class="{ current: currentStep === 2, done: currentStep > 2 }">
+						<div class="step-circle">2</div>
+						<div class="step-label">Xác nhận</div>
+					</div>
+					<div class="step-line" :class="{ done: currentStep > 2 }"></div>
+					<div class="step" :class="{ current: currentStep === 3, done: currentStep > 3 }">
+						<div class="step-circle">3</div>
+						<div class="step-label">Hoàn tất</div>
+					</div>
+				</div>
+				<h1 class="step-title">Hoàn tất</h1>
+				<p class="step-desc">Sách đã được đăng ký thành công.</p>
 			</div>
 
 			<div class="form-content complete-view">
@@ -378,20 +429,11 @@ export default {
 </script>
 
 <style scoped>
-* {
-	margin: 0;
-	padding: 0;
-	box-sizing: border-box;
-}
-
 .book-create-container {
 	min-height: 100vh;
-	background: #ffffff;
-	background-image: 
-		linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px),
-		linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
-	background-size: 20px 20px;
-	padding: 40px 20px;
+	background: radial-gradient(1200px 600px at 20% 0%, rgba(66,133,244,0.12), transparent 60%),
+			linear-gradient(180deg, #f6f8fb, #ffffff);
+	padding: 48px 20px;
 	display: flex;
 	justify-content: center;
 	align-items: flex-start;
@@ -401,25 +443,100 @@ export default {
 	width: 100%;
 	max-width: 700px;
 	background: white;
-	border: 2px solid #e0e0e0;
-	box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+	border: 1px solid rgba(15, 23, 42, 0.10);
+	border-radius: 16px;
+	overflow: hidden;
+	box-shadow:
+		0 12px 30px rgba(15, 23, 42, 0.08),
+		0 2px 8px rgba(15, 23, 42, 0.06);
 }
 
 .step-header {
-	background: #f5f5f5;
-	padding: 20px 30px;
-	border-bottom: 2px solid #e0e0e0;
+	background: linear-gradient(180deg, #ffffff, #f8fafc);
+	padding: 22px 28px;
+	border-bottom: 1px solid rgba(15, 23, 42, 0.08);
 }
 
-.step-header h1 {
-	font-size: 24px;
-	font-weight: 600;
-	color: #333;
+.step-title {
+	font-size: 22px;
+	font-weight: 700;
+	color: #0f172a;
+	margin: 12px 0 6px;
+	letter-spacing: -0.01em;
+}
+
+.step-desc {
 	margin: 0;
+	color: #64748b;
+	font-size: 14px;
+}
+
+.stepper {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.step {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.step-circle {
+	width: 30px;
+	height: 30px;
+	border-radius: 999px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: 700;
+	font-size: 13px;
+	background: #e2e8f0;
+	color: #334155;
+	border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.step-label {
+	font-size: 12px;
+	font-weight: 600;
+	color: #64748b;
+}
+
+.step-line {
+	flex: 1;
+	height: 2px;
+	min-width: 22px;
+	background: rgba(15, 23, 42, 0.12);
+	border-radius: 999px;
+}
+
+.step.current .step-circle {
+	background: rgba(66, 133, 244, 0.12);
+	border-color: rgba(66, 133, 244, 0.35);
+	color: #1d4ed8;
+}
+
+.step.done .step-circle {
+	background: rgba(34, 197, 94, 0.12);
+	border-color: rgba(34, 197, 94, 0.35);
+	color: #15803d;
+}
+
+.step.current .step-label {
+	color: #1d4ed8;
+}
+
+.step.done .step-label {
+	color: #15803d;
+}
+
+.step-line.done {
+	background: rgba(34, 197, 94, 0.35);
 }
 
 .form-content {
-	padding: 30px;
+	padding: 28px;
 }
 
 .form-row {
@@ -432,7 +549,7 @@ export default {
 
 .form-row label {
 	font-weight: 500;
-	color: #333;
+	color: #0f172a;
 	padding-top: 10px;
 	text-align: left;
 }
@@ -446,24 +563,28 @@ export default {
 .form-row select,
 .form-row textarea {
 	width: 100%;
-	padding: 10px 15px;
-	border: 1px solid #d0d0d0;
-	background: #f8f8f8;
+	padding: 12px 14px;
+	border: 1px solid rgba(15, 23, 42, 0.14);
+	background: #f8fafc;
+	border-radius: 12px;
 	font-size: 14px;
-	color: #333;
+	color: #0f172a;
 	font-family: inherit;
+	transition: box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 .form-row input:focus,
 .form-row select:focus,
 .form-row textarea:focus {
 	outline: none;
-	border-color: #4285f4;
-	background: white;
+	border-color: rgba(66, 133, 244, 0.8);
+	background: #ffffff;
+	box-shadow: 0 0 0 4px rgba(66, 133, 244, 0.14);
 }
 
 .form-row input.error {
-	border-color: #d32f2f;
+	border-color: rgba(239, 68, 68, 0.9);
+	box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.10);
 }
 
 .input-small {
@@ -472,16 +593,28 @@ export default {
 
 .error-message {
 	display: block;
-	color: #d32f2f;
+	color: #ef4444;
 	font-size: 12px;
 	margin-top: 5px;
 }
 
 .form-row input[type="file"] {
-	padding: 8px;
-	background: white;
-	border: 1px solid #d0d0d0;
+	padding: 10px;
+	background: #ffffff;
+	border: 1px dashed rgba(15, 23, 42, 0.25);
+	border-radius: 12px;
 	max-width: 250px;
+}
+
+.form-row input[type="file"]::file-selector-button {
+	margin-right: 10px;
+	border: none;
+	background: rgba(66, 133, 244, 0.12);
+	color: #1d4ed8;
+	padding: 8px 12px;
+	border-radius: 10px;
+	font-weight: 600;
+	cursor: pointer;
 }
 
 .file-input-container {
@@ -506,8 +639,9 @@ export default {
 	width: 120px;
 	height: 120px;
 	object-fit: cover;
-	border: 2px solid #d0d0d0;
-	border-radius: 4px;
+	border: 1px solid rgba(15, 23, 42, 0.12);
+	border-radius: 14px;
+	box-shadow: 0 6px 14px rgba(15, 23, 42, 0.10);
 }
 
 .btn-remove-preview {
@@ -539,19 +673,21 @@ export default {
 }
 
 .btn-primary {
-	background: #4285f4;
+	background: linear-gradient(180deg, #4f8cff, #2f6fe5);
 	color: white;
 	border: none;
-	padding: 12px 50px;
+	padding: 12px 46px;
 	font-size: 16px;
 	font-weight: 500;
 	cursor: pointer;
-	border-radius: 2px;
-	transition: background 0.3s;
+	border-radius: 12px;
+	transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.3s;
+	box-shadow: 0 10px 18px rgba(66, 133, 244, 0.18);
 }
 
 .btn-primary:hover:not(:disabled) {
-	background: #3367d6;
+	transform: translateY(-1px);
+	box-shadow: 0 14px 22px rgba(66, 133, 244, 0.22);
 }
 
 .btn-primary:disabled {
@@ -560,20 +696,23 @@ export default {
 }
 
 .btn-secondary {
-	background: #757575;
+	background: #ffffff;
 	color: white;
-	border: none;
+	color: #334155;
+	border: 1px solid rgba(15, 23, 42, 0.14);
 	padding: 12px 50px;
 	font-size: 16px;
 	font-weight: 500;
 	cursor: pointer;
-	border-radius: 2px;
+	border-radius: 12px;
 	margin-right: 15px;
-	transition: background 0.3s;
+	transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.12s ease;
 }
 
 .btn-secondary:hover {
-	background: #616161;
+	background: #f8fafc;
+	transform: translateY(-1px);
+	box-shadow: 0 10px 18px rgba(15, 23, 42, 0.08);
 }
 
 /* CONFIRM VIEW */
@@ -623,7 +762,7 @@ export default {
 .success-icon {
 	width: 80px;
 	height: 80px;
-	background: #4caf50;
+	background: linear-gradient(180deg, #22c55e, #16a34a);
 	color: white;
 	border-radius: 50%;
 	display: flex;
@@ -642,7 +781,7 @@ export default {
 
 .book-name {
 	font-size: 18px;
-	color: #4285f4;
+	color: #1d4ed8;
 	font-weight: 500;
 	margin-bottom: 40px;
 }
@@ -656,16 +795,16 @@ export default {
 .btn-link {
 	display: inline-block;
 	padding: 12px 40px;
-	color: #4285f4;
+	color: #1d4ed8;
 	text-decoration: none;
-	border: 2px solid #4285f4;
-	border-radius: 2px;
+	border: 1px solid rgba(29, 78, 216, 0.40);
+	border-radius: 12px;
 	font-weight: 500;
 	transition: all 0.3s;
 }
 
 .btn-link:hover {
-	background: #4285f4;
+	background: rgba(29, 78, 216, 0.10);
 	color: white;
 }
 
@@ -692,6 +831,14 @@ export default {
 
 /* RESPONSIVE */
 @media (max-width: 768px) {
+	.stepper {
+		gap: 8px;
+	}
+
+	.step-label {
+		display: none;
+	}
+
 	.form-row,
 	.confirm-row {
 		grid-template-columns: 1fr;
