@@ -1,6 +1,7 @@
 <template>
   <div class="user-search-page container-fluid">
 
+    <!-- SEARCH -->
     <div class="card shadow-sm mb-4 search-card">
       <div class="card-body">
         <div class="login-style-form">
@@ -42,6 +43,7 @@
       </div>
     </div>
 
+    <!-- RESULT -->
     <div class="card shadow-sm result-card">
       <div class="card-body">
 
@@ -309,9 +311,47 @@ export default {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Mobile: giữ bảng giống desktop (không bóp cột), cho scroll ngang mượt */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Bắt buộc table giữ đúng độ rộng, không tự co lại */
+.custom-table {
+  min-width: 980px;        /* chỉnh số này theo layout desktop của bạn */
+  table-layout: fixed;     /* cố định layout giống desktop */
+}
+
+/* Không xuống dòng làm “vỡ” layout */
+.custom-table th,
+.custom-table td {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* Riêng mô tả cho phép xuống dòng để không quá dài (tuỳ bạn) */
+.desc-cell {
+  white-space: normal;     /* cho phép wrap */
+  word-break: break-word;
+}
+
+/* Tối ưu bấm trên mobile: nút không bị dính nhau */
+.action-cell {
+  flex-wrap: nowrap;
+}
+
+/* Mobile: giảm padding để giống desktop hơn mà vẫn gọn */
 @media (max-width: 576px) {
-  .search-row {
-    grid-template-columns: 1fr;
+  .user-search-page {
+    padding: 12px;
+  }
+
+  .custom-table th,
+  .custom-table td {
+    padding: 10px 12px;
+    font-size: 0.95rem;
   }
 }
+
 </style>
