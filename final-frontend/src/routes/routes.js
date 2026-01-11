@@ -80,7 +80,7 @@ const routes = [
   {
     path: "/ledger",
     name: "LedgerList",
-    component: null, // No9 cập nhật sau
+    component: () => import("../pages/ledger/LedgerList.vue"),
     meta: { requiresAuth: true },
   },
   {
