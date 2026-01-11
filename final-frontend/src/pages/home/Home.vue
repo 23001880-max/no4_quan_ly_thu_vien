@@ -22,7 +22,7 @@
             <td><router-link to="/rooms">Tìm kiếm</router-link></td>
             <td><router-link to="/users">Tìm kiếm</router-link></td>
             <td><router-link to="/books">Tìm kiếm</router-link></td>
-            <td><router-link to="/ledger">Tìm kiếm</router-link></td>
+            <td><router-link to="/ledger/advanced">Tìm kiếm</router-link></td>
           </tr>
           <tr>
             <td><a href="#">Thêm mới</a></td>

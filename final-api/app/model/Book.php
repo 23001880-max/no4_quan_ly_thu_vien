@@ -158,4 +158,14 @@ class Book {
             ':id' => $id
         ]);
     }
+
+    /**
+     * Lay ra thong tin ID, name cua toan bo sach
+     */
+    public function getSearchList() {
+        $sql = "SELECT id, name FROM " . $this->table_name . " ORDER BY name ASC";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

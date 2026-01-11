@@ -83,4 +83,84 @@ class Transaction {
         $today = date('Y-m-d');
         return ($today > $this->return_plan_date) ? "Quá hạn" : "Đang mượn";
     }
+
+    // Thêm vào class Transaction trong app/model/Transaction.php
+
+    public function no10_advancedSearch($filters, $page = 1, $perPage = 8) {
+        $offset = ($page - 1) * $perPage;
+        
+        // 1. Câu query cơ bản kèm tính toán trạng thái và ngày quá hạn
+        $sql = "SELECT bt.*, b.name as book_name, u.name as user_name,
+                DATEDIFF(CURRENT_DATE(), bt.return_plan_date) as overdue_days,
+                CASE 
+                    WHEN bt.return_actual_date IS NOT NULL THEN 'Đã trả'
+                    WHEN CURRENT_DATE() > bt.return_plan_date THEN 'Quá hạn'
+                    ELSE 'Đang mượn'
+                END as current_status
+                FROM " . $this->table_name . " bt
+                JOIN books b ON bt.book_id = b.id
+                JOIN users u ON bt.user_id = u.id
+                WHERE 1=1";
+
+        $params = [];
+
+        // 2. Xử lý các bộ lọc động
+        if (!empty($filters['book_id'])) {
+            $sql .= " AND bt.book_id = :book_id";
+            $params[':book_id'] = $filters['book_id'];
+        }
+        if (!empty($filters['user_id'])) {
+            $sql .= " AND bt.user_id = :user_id";
+            $params[':user_id'] = $filters['user_id'];
+        }
+        
+        // Lọc theo trạng thái
+        if (!empty($filters['status'])) {
+            if ($filters['status'] === 'Đã trả') {
+                $sql .= " AND bt.return_actual_date IS NOT NULL";
+            } elseif ($filters['status'] === 'Quá hạn') {
+                $sql .= " AND bt.return_actual_date IS NULL AND CURRENT_DATE() > bt.return_plan_date";
+            } elseif ($filters['status'] === 'Đang mượn') {
+                $sql .= " AND bt.return_actual_date IS NULL AND CURRENT_DATE() <= bt.return_plan_date";
+            }
+        }
+
+        // Lọc theo cấp độ quá hạn (Chỉ có tác dụng nếu chưa trả)
+        if (!empty($filters['overdue_level']) && $filters['status'] !== 'Đã trả') {
+            $sql .= " AND bt.return_actual_date IS NULL AND CURRENT_DATE() > bt.return_plan_date";
+            $diff = "DATEDIFF(CURRENT_DATE(), bt.return_plan_date)";
+            switch ($filters['overdue_level']) {
+                case 'Dưới 1 ngày': $sql .= " AND $diff <= 1"; break;
+                case 'Từ 2 - 5 ngày': $sql .= " AND $diff BETWEEN 2 AND 5"; break;
+                case 'Từ 6 - 10 ngày': $sql .= " AND $diff BETWEEN 6 AND 10"; break;
+                case 'Trên 10 ngày': $sql .= " AND $diff > 10"; break;
+            }
+        }
+
+        // 3. Đếm tổng số bản ghi (cho phân trang)
+        $countSql = "SELECT COUNT(*) FROM (" . $sql . ") as total_count";
+        $countStmt = $this->conn->prepare($countSql);
+        $countStmt->execute($params);
+        $totalRecords = $countStmt->fetchColumn();
+
+        // 4. Thêm Order và Phân trang
+        $sql .= " ORDER BY bt.id DESC LIMIT :limit OFFSET :offset";
+        
+        $stmt = $this->conn->prepare($sql);
+        foreach ($params as $key => $val) {
+            $stmt->bindValue($key, $val);
+        }
+        $stmt->bindValue(':limit', (int)$perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items' => $stmt->fetchAll(PDO::FETCH_ASSOC),
+            'pagination' => [
+                'total' => (int)$totalRecords,
+                'total_pages' => ceil($totalRecords / $perPage),
+                'current_page' => (int)$page
+            ]
+        ];
+    }
 }
