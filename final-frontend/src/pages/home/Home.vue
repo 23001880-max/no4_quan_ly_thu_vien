@@ -22,7 +22,11 @@
             <td><router-link to="/rooms">Tìm kiếm</router-link></td>
             <td><router-link to="/users">Tìm kiếm</router-link></td>
             <td><router-link to="/books">Tìm kiếm</router-link></td>
+            <<<<<<< HEAD
             <td><router-link to="/ledger/advanced">Tìm kiếm</router-link></td>
+            =======
+            <td><router-link to="/ledger">Tìm kiếm</router-link></td>
+            >>>>>>> feature-no1-login-home
           </tr>
           <tr>
             <td><a href="#">Thêm mới</a></td>
@@ -47,6 +51,7 @@
       </table>
     </div>
   </div>
+  <button class="logout-btn" @click="logout">Đăng xuất</button>
 </template>
 
 <script setup>
@@ -56,6 +61,13 @@ import { useRouter } from "vue-router";
 const router = useRouter();
 const username = ref(localStorage.getItem("username") || "Người dùng");
 const loginTime = ref(localStorage.getItem("loginTime") || "");
+
+const logout = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("username");
+  localStorage.removeItem("loginTime");
+  router.push("/login");
+};
 
 onMounted(() => {
   if (!localStorage.getItem("token")) {
@@ -108,5 +120,22 @@ a,
 }
 a:hover {
   text-decoration: underline;
+}
+
+.logout-btn {
+  position: absolute;
+  top: 18px;
+  right: 32px;
+  z-index: 10;
+  background: #d32f2f;
+  color: #fff;
+  padding: 0.5em 1.2em;
+  border-radius: 6px;
+  border: none;
+  font-size: 1em;
+  cursor: pointer;
+}
+.logout-btn:hover {
+  background: #b71c1c;
 }
 </style>
