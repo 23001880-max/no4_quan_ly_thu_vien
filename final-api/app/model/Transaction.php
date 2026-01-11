@@ -80,7 +80,7 @@ class Transaction {
             'return_plan_date' => $this->return_plan_date,
             'return_actual_date' => $this->return_actual_date,
             'description' => $this->description,
-            'current_status' => $this->calculateStatus() // Trả về trạng thái tính toán bằng PHP
+            'current_status' => $this->calculateStatus()
         ];
     }
 
@@ -91,7 +91,7 @@ class Transaction {
     }
 
     // =========================================================================
-    // KHU VỰC CỦA NO9 - LEDGER LIST (DANH SÁCH CƠ BẢN)
+    // KHU VỰC CỦA NO9 - LEDGER LIST
     // =========================================================================
     public function no9_getAllTransactions() {
         $query = "SELECT t.*, b.name as book_name, u.name as user_name
@@ -99,35 +99,24 @@ class Transaction {
                   JOIN books b ON t.book_id = b.id
                   JOIN users u ON t.user_id = u.id
                   ORDER BY t.id DESC";
-
         $stmt = $this->conn->prepare($query);
         $stmt->execute();
-
         $results = [];
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            // Sử dụng chính logic của Model để tính status
             $this->fill($row);
             $item = $this->toArray();
             $item['book_name'] = $row['book_name'];
             $item['user_name'] = $row['user_name'];
-            
-            // Tính số ngày quá hạn (nếu cần cho No9 hiển thị giống No10)
-            $today = new DateTime();
-            $plan = new DateTime($row['return_plan_date']);
-            $item['overdue_days'] = ($today > $plan && !$row['return_actual_date']) ? $today->diff($plan)->days : 0;
-            
             $results[] = $item;
         }
         return $results;
     }
 
     // =========================================================================
-    // KHU VỰC CỦA NO10 - ADVANCED SEARCH (TÌM KIẾM NÂNG CAO - TRƯỞNG NHÓM)
+    // KHU VỰC CỦA NO10 - ADVANCED SEARCH (PHẦN CỦA BẠN)
     // =========================================================================
     public function no10_advancedSearch($filters, $page = 1, $perPage = 8) {
         $offset = ($page - 1) * $perPage;
-        
-        // Query tối ưu tính toán Status và Overdue Days ngay trong SQL
         $sql = "SELECT bt.*, b.name as book_name, u.name as user_name,
                 DATEDIFF(CURRENT_DATE(), bt.return_plan_date) as overdue_days,
                 CASE 
@@ -139,28 +128,14 @@ class Transaction {
                 JOIN books b ON bt.book_id = b.id
                 JOIN users u ON bt.user_id = u.id
                 WHERE 1=1";
-
         $params = [];
-
-        if (!empty($filters['book_id'])) {
-            $sql .= " AND bt.book_id = :book_id";
-            $params[':book_id'] = $filters['book_id'];
-        }
-        if (!empty($filters['user_id'])) {
-            $sql .= " AND bt.user_id = :user_id";
-            $params[':user_id'] = $filters['user_id'];
-        }
-        
+        if (!empty($filters['book_id'])) { $sql .= " AND bt.book_id = :book_id"; $params[':book_id'] = $filters['book_id']; }
+        if (!empty($filters['user_id'])) { $sql .= " AND bt.user_id = :user_id"; $params[':user_id'] = $filters['user_id']; }
         if (!empty($filters['status'])) {
-            if ($filters['status'] === 'Đã trả') {
-                $sql .= " AND bt.return_actual_date IS NOT NULL";
-            } elseif ($filters['status'] === 'Quá hạn') {
-                $sql .= " AND bt.return_actual_date IS NULL AND CURRENT_DATE() > bt.return_plan_date";
-            } elseif ($filters['status'] === 'Đang mượn') {
-                $sql .= " AND bt.return_actual_date IS NULL AND CURRENT_DATE() <= bt.return_plan_date";
-            }
+            if ($filters['status'] === 'Đã trả') $sql .= " AND bt.return_actual_date IS NOT NULL";
+            elseif ($filters['status'] === 'Quá hạn') $sql .= " AND bt.return_actual_date IS NULL AND CURRENT_DATE() > bt.return_plan_date";
+            elseif ($filters['status'] === 'Đang mượn') $sql .= " AND bt.return_actual_date IS NULL AND CURRENT_DATE() <= bt.return_plan_date";
         }
-
         if (!empty($filters['overdue_level']) && $filters['status'] !== 'Đã trả') {
             $sql .= " AND bt.return_actual_date IS NULL AND CURRENT_DATE() > bt.return_plan_date";
             $diff = "DATEDIFF(CURRENT_DATE(), bt.return_plan_date)";
@@ -171,27 +146,58 @@ class Transaction {
                 case 'Trên 10 ngày': $sql .= " AND $diff > 10"; break;
             }
         }
-
-        // Đếm tổng để phân trang
         $countStmt = $this->conn->prepare("SELECT COUNT(*) FROM (" . $sql . ") as t");
         $countStmt->execute($params);
         $totalRecords = $countStmt->fetchColumn();
-
         $sql .= " ORDER BY bt.id DESC LIMIT :limit OFFSET :offset";
-        
         $stmt = $this->conn->prepare($sql);
         foreach ($params as $key => $val) { $stmt->bindValue($key, $val); }
         $stmt->bindValue(':limit', (int)$perPage, PDO::PARAM_INT);
         $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
         $stmt->execute();
-
         return [
             'items' => $stmt->fetchAll(PDO::FETCH_ASSOC),
-            'pagination' => [
-                'total' => (int)$totalRecords,
-                'total_pages' => ceil($totalRecords / $perPage),
-                'current_page' => (int)$page
-            ]
+            'pagination' => ['total' => (int)$totalRecords, 'total_pages' => ceil($totalRecords / $perPage), 'current_page' => (int)$page]
         ];
+    }
+
+    // ========================================
+    // NO11 FUNCTIONS - MƯỢN SÁCH
+    // ========================================
+
+    public function no11_insertTransaction($data) {
+        $query = "INSERT INTO " . $this->table_name . " 
+                  (book_id, user_id, borrowed_date, return_plan_date, description) 
+                  VALUES (:book_id, :user_id, :borrowed_date, :return_plan_date, :description)";
+        $stmt = $this->conn->prepare($query);
+        return $stmt->execute([
+            ':book_id' => $data['book_id'],
+            ':user_id' => $data['user_id'],
+            ':borrowed_date' => $data['borrowed_date'],
+            ':return_plan_date' => $data['return_plan_date'],
+            ':description' => $data['description'] ?? ''
+        ]) ? $this->conn->lastInsertId() : false;
+    }
+
+    public function no11_getOverdueUserIds() {
+        $today = date('Y-m-d');
+        $query = "SELECT DISTINCT user_id FROM " . $this->table_name . " 
+                  WHERE return_actual_date IS NULL 
+                  AND return_plan_date < :today";
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute([':today' => $today]);
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    public function no11_isUserOverdue($userId) {
+        $today = date('Y-m-d');
+        $query = "SELECT COUNT(*) as count FROM " . $this->table_name . " 
+                  WHERE user_id = :user_id 
+                  AND return_actual_date IS NULL 
+                  AND return_plan_date < :today";
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute([':user_id' => $userId, ':today' => $today]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $result['count'] > 0;
     }
 }

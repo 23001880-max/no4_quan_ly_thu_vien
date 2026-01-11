@@ -91,8 +91,8 @@ const routes = [
   },
   {
     path: "/borrow",
-    name: "BorrowBook", // No11 cập nhật sau
-    component: null,
+    name: "BorrowBook", // No11 - Mượn sách
+    component: () => import("../pages/borrow/BorrowBook.vue"),
     meta: { requiresAuth: true },
   },
   {
