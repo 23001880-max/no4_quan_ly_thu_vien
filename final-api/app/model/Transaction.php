@@ -200,4 +200,53 @@ class Transaction {
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
         return $result['count'] > 0;
     }
+
+    // ========================================
+    // NO12 FUNCTIONS - LỊCH SỬ MƯỢN SÁCH
+    // ========================================
+
+    public function no12_getBookHistory($bookId, $page = 1, $perPage = 10) {
+        $offset = ($page - 1) * $perPage;
+    
+        $sql = "SELECT bt.*, 
+                u.name as user_name, 
+                u.identity_code as user_code,
+                u.type as user_type,
+                CASE 
+                    WHEN bt.return_actual_date IS NOT NULL THEN 'Đã trả'
+                    WHEN CURRENT_DATE() > bt.return_plan_date THEN 'Quá hạn'
+                    ELSE 'Đang mượn'
+                END as current_status,
+                CASE 
+                    WHEN bt.return_actual_date IS NULL AND CURRENT_DATE() > bt.return_plan_date 
+                    THEN DATEDIFF(CURRENT_DATE(), bt.return_plan_date)
+                    ELSE 0
+                END as overdue_days
+                FROM " . $this->table_name . " bt
+                JOIN users u ON bt.user_id = u.id
+                WHERE bt.book_id = :book_id
+                ORDER BY bt.id DESC
+                LIMIT :limit OFFSET :offset";
+    
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindValue(':book_id', (int)$bookId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', (int)$perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+        $stmt->execute();
+    
+        // Count total
+        $countSql = "SELECT COUNT(*) FROM " . $this->table_name . " WHERE book_id = :book_id";
+        $countStmt = $this->conn->prepare($countSql);
+        $countStmt->execute([':book_id' => $bookId]);
+        $total = $countStmt->fetchColumn();
+    
+        return [
+            'items' => $stmt->fetchAll(PDO::FETCH_ASSOC),
+            'pagination' => [
+                'total' => (int)$total,
+                'total_pages' => ceil($total / $perPage),
+                'current_page' => (int)$page
+            ]
+        ];
+    }
 }

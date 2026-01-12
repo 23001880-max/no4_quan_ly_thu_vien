@@ -5,7 +5,7 @@
  */
 
 // Cho phép tất cả các nguồn truy cập (Hoặc thay * bằng http://localhost:5173 để bảo mật hơn)
-header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Origin: http://localhost:5173");
 // Cho phép các phương thức phổ biến
 header("Access-Control-Allow-Methods: POST, GET, OPTIONS, PUT, DELETE");
 // Cho phép các Header quan trọng, đặc biệt là Content-Type và Authorization

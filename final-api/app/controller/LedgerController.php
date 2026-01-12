@@ -74,4 +74,32 @@ class LedgerController {
             sendResponse(500, "Lỗi tìm kiếm: " . $e->getMessage());
         }
     }
+    /**
+    * No12: Lịch sử mượn trả theo sách
+    */
+    public function getBookHistory() {
+        try {
+            $bookId = $_GET['book_id'] ?? null;
+            $page = $_GET['page'] ?? 1;
+        
+            if (!$bookId) {
+                sendResponse(400, "Thiếu book_id");
+            }
+        
+            // Lấy thông tin sách
+            $bookModel = new Book($this->db);
+            $book = $bookModel->getBookById($bookId);
+        
+            if (!$book) {
+                sendResponse(404, "Không tìm thấy sách");
+            }
+        
+            $result = $this->transactionModel->no12_getBookHistory($bookId, $page);
+            $result['book_info'] = $book; // Thêm thông tin sách
+        
+            sendResponse(200, "Lấy lịch sử thành công", $result);
+        } catch (Exception $e) {
+            sendResponse(500, "Lỗi: " . $e->getMessage());
+        }
+    }
 }
