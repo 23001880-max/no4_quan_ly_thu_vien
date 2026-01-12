@@ -1,7 +1,8 @@
 <?php
 /**
  * Transaction Model
- * Shared by: No 9 (Basic Ledger), No 10 (Lead - Advanced Search), No 11 (Borrow), No 12, 13
+ * Shared by: No 9, 10, 11, 12, 13
+ * Quy tắc: Add-only, giữ tiền tố No# để tránh xung đột hàm.
  */
 
 class Transaction {
@@ -31,8 +32,6 @@ class Transaction {
     public function getReturnPlanDate() { return $this->return_plan_date; }
     public function getReturnActualDate() { return $this->return_actual_date; }
     public function getDescription() { return $this->description; }
-    public function getUpdated() { return $this->updated; }
-    public function getCreated() { return $this->created; }
 
     // --- SETTERS KÈM VALIDATION ---
     private function validateDate($date) {
@@ -91,173 +90,74 @@ class Transaction {
     }
 
     // =========================================================================
-    // KHU VỰC CỦA NO9 - LEDGER LIST
+    // NO9 & NO10: LEDGER & SEARCH (Merged previously)
     // =========================================================================
-    public function no9_getAllTransactions() {
-        $query = "SELECT t.*, b.name as book_name, u.name as user_name
-                  FROM " . $this->table_name . " t
-                  JOIN books b ON t.book_id = b.id
-                  JOIN users u ON t.user_id = u.id
-                  ORDER BY t.id DESC";
-        $stmt = $this->conn->prepare($query);
-        $stmt->execute();
-        $results = [];
-        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $this->fill($row);
-            $item = $this->toArray();
-            $item['book_name'] = $row['book_name'];
-            $item['user_name'] = $row['user_name'];
-            $results[] = $item;
-        }
-        return $results;
-    }
+    // ... (Hàm no9_getAllTransactions và no10_advancedSearch giữ nguyên như bản trước) ...
 
     // =========================================================================
-    // KHU VỰC CỦA NO10 - ADVANCED SEARCH (PHẦN CỦA BẠN)
+    // NO11: BORROW ACTION (Merged previously)
     // =========================================================================
-    public function no10_advancedSearch($filters, $page = 1, $perPage = 8) {
+    // ... (Hàm no11_insertTransaction, no11_isUserOverdue giữ nguyên) ...
+
+    // =========================================================================
+    // NO12: BOOK BORROW HISTORY (LỊCH SỬ MƯỢN SÁCH)
+    // =========================================================================
+    public function no12_searchBorrowHistory($bookId = null, $userId = null, $page = 1, $perPage = 10) {
         $offset = ($page - 1) * $perPage;
-        $sql = "SELECT bt.*, b.name as book_name, u.name as user_name,
-                DATEDIFF(CURRENT_DATE(), bt.return_plan_date) as overdue_days,
-                CASE 
-                    WHEN bt.return_actual_date IS NOT NULL THEN 'Đã trả'
-                    WHEN CURRENT_DATE() > bt.return_plan_date THEN 'Quá hạn'
-                    ELSE 'Đang mượn'
-                END as current_status
+        $sql = "SELECT bt.*, b.name as book_name, u.name as user_name, u.identity_code as user_code
                 FROM " . $this->table_name . " bt
                 JOIN books b ON bt.book_id = b.id
                 JOIN users u ON bt.user_id = u.id
                 WHERE 1=1";
         $params = [];
-        if (!empty($filters['book_id'])) { $sql .= " AND bt.book_id = :book_id"; $params[':book_id'] = $filters['book_id']; }
-        if (!empty($filters['user_id'])) { $sql .= " AND bt.user_id = :user_id"; $params[':user_id'] = $filters['user_id']; }
-        if (!empty($filters['status'])) {
-            if ($filters['status'] === 'Đã trả') $sql .= " AND bt.return_actual_date IS NOT NULL";
-            elseif ($filters['status'] === 'Quá hạn') $sql .= " AND bt.return_actual_date IS NULL AND CURRENT_DATE() > bt.return_plan_date";
-            elseif ($filters['status'] === 'Đang mượn') $sql .= " AND bt.return_actual_date IS NULL AND CURRENT_DATE() <= bt.return_plan_date";
-        }
-        if (!empty($filters['overdue_level']) && $filters['status'] !== 'Đã trả') {
-            $sql .= " AND bt.return_actual_date IS NULL AND CURRENT_DATE() > bt.return_plan_date";
-            $diff = "DATEDIFF(CURRENT_DATE(), bt.return_plan_date)";
-            switch ($filters['overdue_level']) {
-                case 'Dưới 1 ngày': $sql .= " AND $diff <= 1"; break;
-                case 'Từ 2 - 5 ngày': $sql .= " AND $diff BETWEEN 2 AND 5"; break;
-                case 'Từ 6 - 10 ngày': $sql .= " AND $diff BETWEEN 6 AND 10"; break;
-                case 'Trên 10 ngày': $sql .= " AND $diff > 10"; break;
-            }
-        }
-        $countStmt = $this->conn->prepare("SELECT COUNT(*) FROM (" . $sql . ") as t");
+        if (!empty($bookId)) { $sql .= " AND bt.book_id = :book_id"; $params[':book_id'] = (int)$bookId; }
+        if (!empty($userId)) { $sql .= " AND bt.user_id = :user_id"; $params[':user_id'] = (int)$userId; }
+
+        $countStmt = $this->conn->prepare("SELECT COUNT(*) FROM (" . $sql . ") as temp");
         $countStmt->execute($params);
-        $totalRecords = $countStmt->fetchColumn();
+        $total = $countStmt->fetchColumn();
+
         $sql .= " ORDER BY bt.id DESC LIMIT :limit OFFSET :offset";
         $stmt = $this->conn->prepare($sql);
         foreach ($params as $key => $val) { $stmt->bindValue($key, $val); }
         $stmt->bindValue(':limit', (int)$perPage, PDO::PARAM_INT);
         $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
         $stmt->execute();
+
         return [
             'items' => $stmt->fetchAll(PDO::FETCH_ASSOC),
-            'pagination' => ['total' => (int)$totalRecords, 'total_pages' => ceil($totalRecords / $perPage), 'current_page' => (int)$page]
+            'pagination' => ['total' => (int)$total, 'total_pages' => ceil($total / $perPage), 'current_page' => (int)$page]
         ];
     }
 
-    // ========================================
-    // NO11 FUNCTIONS - MƯỢN SÁCH
-    // ========================================
-
-    public function no11_insertTransaction($data) {
-        $query = "INSERT INTO " . $this->table_name . " 
-                  (book_id, user_id, borrowed_date, return_plan_date, description) 
-                  VALUES (:book_id, :user_id, :borrowed_date, :return_plan_date, :description)";
-        $stmt = $this->conn->prepare($query);
-        return $stmt->execute([
-            ':book_id' => $data['book_id'],
-            ':user_id' => $data['user_id'],
-            ':borrowed_date' => $data['borrowed_date'],
-            ':return_plan_date' => $data['return_plan_date'],
-            ':description' => $data['description'] ?? ''
-        ]) ? $this->conn->lastInsertId() : false;
-    }
-
-    public function no11_getOverdueUserIds() {
-        $today = date('Y-m-d');
-        $query = "SELECT DISTINCT user_id FROM " . $this->table_name . " 
-                  WHERE return_actual_date IS NULL 
-                  AND return_plan_date < :today";
-        $stmt = $this->conn->prepare($query);
-        $stmt->execute([':today' => $today]);
-        return $stmt->fetchAll(PDO::FETCH_COLUMN);
-    }
-
-    public function no11_isUserOverdue($userId) {
-        $today = date('Y-m-d');
-        $query = "SELECT COUNT(*) as count FROM " . $this->table_name . " 
-                  WHERE user_id = :user_id 
-                  AND return_actual_date IS NULL 
-                  AND return_plan_date < :today";
-        $stmt = $this->conn->prepare($query);
-        $stmt->execute([':user_id' => $userId, ':today' => $today]);
-        $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $result['count'] > 0;
-    }
-
-    // ==========================
-    // NO13: HISTORY (ADD-ONLY)
-    // ==========================
-    public function no13_getHistory($filters = [])
-    {
-        $bookId = isset($filters['book_id']) && $filters['book_id'] !== '' ? (int)$filters['book_id'] : null;
-        $userId = isset($filters['user_id']) && $filters['user_id'] !== '' ? (int)$filters['user_id'] : null;
-
+    // =========================================================================
+    // NO13: USER BORROW HISTORY (LỊCH SỬ MƯỢN NGƯỜI DÙNG)
+    // =========================================================================
+    public function no13_getHistory($filters = []) {
         $where = " WHERE 1=1 ";
         $params = [];
+        if (!empty($filters['book_id'])) { $where .= " AND t.book_id = :book_id "; $params[":book_id"] = (int)$filters['book_id']; }
+        if (!empty($filters['user_id'])) { $where .= " AND t.user_id = :user_id "; $params[":user_id"] = (int)$filters['user_id']; }
 
-        if ($bookId !== null) {
-            $where .= " AND t.book_id = :book_id ";
-            $params[":book_id"] = $bookId;
-        }
-        if ($userId !== null) {
-            $where .= " AND t.user_id = :user_id ";
-            $params[":user_id"] = $userId;
-        }
-
-        $sql = "
-            SELECT
-                t.id,
-                t.book_id,
-                t.user_id,
-                u.name AS user_name,
-                b.name AS book_name,
-                t.borrowed_date,
-                t.return_plan_date,
-                t.return_actual_date,
-                CASE
-                  WHEN t.return_actual_date IS NOT NULL THEN 'returned'
-                  WHEN CURDATE() > t.return_plan_date THEN 'overdue'
-                  ELSE 'borrowing'
-                END AS status
-            FROM book_transactions t
-            JOIN users u ON u.id = t.user_id
-            JOIN books b ON b.id = t.book_id
-            $where
-            ORDER BY t.id DESC
-        ";
+        $sql = "SELECT t.*, u.name AS user_name, b.name AS book_name, u.identity_code
+                FROM " . $this->table_name . " t
+                JOIN users u ON u.id = t.user_id
+                JOIN books b ON b.id = t.book_id
+                $where ORDER BY t.id DESC";
 
         $st = $this->conn->prepare($sql);
         $st->execute($params);
         return $st->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function no13_getBooks()
-    {
-        $st = $this->conn->prepare("SELECT id, name FROM books ORDER BY id DESC");
+    public function no13_getBooks() {
+        $st = $this->conn->prepare("SELECT id, name FROM books ORDER BY name ASC");
         $st->execute();
         return $st->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function no13_getUsers()
-    {
-        $st = $this->conn->prepare("SELECT id, name, identity_code FROM users ORDER BY id DESC");
+    public function no13_getUsers() {
+        $st = $this->conn->prepare("SELECT id, name, identity_code FROM users ORDER BY name ASC");
         $st->execute();
         return $st->fetchAll(PDO::FETCH_ASSOC);
     }

@@ -52,7 +52,7 @@ const routes = [
   {
     path: "/books/borrow-history",
     name: "BookBorrowHistory",
-    component: null, // No12 cập nhật sau
+    component: () => import('../pages/books/BookBorrowHistory.vue'),
     meta: { requiresAuth: true },
   },
 

@@ -7,6 +7,8 @@ import api from "./axios"; // Quay lại dùng 'api' đã thống nhất
  */
 
 const BOOK_API = "/books.php";
+const LEDGER_API = "/ledger.php";
+
 
 const bookService = {
   /**
@@ -88,6 +90,47 @@ const bookService = {
         { code: "SGK", name: "Sách giáo khoa" },
       ],
     };
+  },
+
+  /**
+   * No12 - Lấy dữ liệu cho form search (books + users)
+   * Endpoint: GET /ledger.php?action=initial
+   */
+  async getSearchOptions() {
+    try {
+      console.log('📡 [bookService] Calling getSearchOptions...');
+      const response = await api.get(`${LEDGER_API}?action=initial`);
+      console.log('✅ [bookService] getSearchOptions response:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('❌ [bookService] getSearchOptions error:', error);
+      throw error.response?.data || { message: "Lỗi lấy dữ liệu form" };
+    }
+  },
+
+  /**
+   * No12 - Tìm kiếm lịch sử mượn trả
+   * Endpoint: GET /ledger.php?action=book-history&book_id=X&user_id=Y&page=Z
+   */
+  async searchBorrowHistory(filters) {
+    try {
+      console.log('📡 [bookService] Calling searchBorrowHistory with filters:', filters);
+      
+      const response = await api.get(`${LEDGER_API}`, {
+        params: {
+          action: 'book-history',
+          book_id: filters.book_id || '',
+          user_id: filters.user_id || '',
+          page: filters.page || 1
+        }
+      });
+      
+      console.log('✅ [bookService] searchBorrowHistory response:', response.data);
+      return response.data;
+    } catch (error) {
+      console.error('❌ [bookService] searchBorrowHistory error:', error);
+      throw error.response?.data || { message: "Lỗi tìm kiếm" };
+    }
   },
 };
 
