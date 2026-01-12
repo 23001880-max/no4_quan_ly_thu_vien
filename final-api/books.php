@@ -58,6 +58,35 @@ try {
             $bookController->create();
             break;
 
+        case 'detail':
+            // --- Logic lấy chi tiết sách cho No5 (Edit) ---
+            if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+                sendResponse(405, 'Phương thức không hợp lệ (Cần GET)');
+            }
+
+            $id = $_GET['id'] ?? null;
+            if (!$id || !is_numeric($id)) {
+                sendResponse(400, 'ID sách không hợp lệ');
+            }
+
+            $result = $bookController->getDetail((int)$id);
+            
+            if ($result['success']) {
+                sendResponse(200, 'Lấy thông tin sách thành công', $result['data']);
+            } else {
+                sendResponse(500, $result['message']);
+            }
+            break;
+
+        case 'update':
+            // --- Logic cập nhật sách cho No5 (Edit) ---
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                sendResponse(405, 'Phương thức không hợp lệ (Cần POST)');
+            }
+
+            $bookController->update();
+            break;
+
         case 'edit':
             // Dự phòng cho No5 (Sửa sách)
             sendResponse(200, 'Tính năng sửa đang phát triển');

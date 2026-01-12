@@ -185,23 +185,6 @@
             {{ isSubmitting ? "Đang xử lý..." : "Đăng ký" }}
           </button>
         </div>
-
-        <!-- Database Insert Note -->
-        <p class="db-note">
-          Tiến hành insert vào DB các giá trị đã nhập; sau khi insert DB xong tự
-          động redirect sang màn hình COMPLETE
-        </p>
-        <p class="db-note-detail">
-          <strong>Rule insert:</strong><br />
-          No | table | field | value<br />
-          1 | users | name | giá trị của item "Họ và Tên"<br />
-          2 | users | category | giá trị của item "Phân loại"<br />
-          3 | users | ID | giá trị của item "ID"<br />
-          4 | users | description | giá trị của item "Mô tả chi tiết"<br />
-          5 | users | avatar | giá trị của item "Avatar"<br />
-          <br />
-          File avatar được lưu ở folder web/avatar
-        </p>
       </div>
 
       <!-- Success Message -->
@@ -744,5 +727,4 @@ export default {
   text-align: center;
   font-weight: 500;
 }
-
 </style>

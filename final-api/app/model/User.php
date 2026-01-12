@@ -152,7 +152,7 @@ class User {
     public function no6_searchUsers($type, $keyword) {
         $query = "SELECT * FROM " . $this->table_name . " WHERE 1=1";
         
-        // 1. Điều kiện Type (Chính xác)
+        // Điều kiện Type (Chính xác)
         if (!empty($type) && in_array($type, [1, 2])) {
             $query .= " AND type = :type";
         }
@@ -181,7 +181,20 @@ class User {
         return $stmt;
     }
 
-    /**
+     /**
+     * No 6: Xóa người dùng
+     */
+    public function no6_deleteUser($id) {
+        $query = "DELETE FROM " . $this->table_name . " WHERE id = :id";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':id', $id);
+        if ($stmt->execute()) {
+            return true;
+        }
+        return false;
+    }
+
+     /**
      * Lya ra thong tin id, name cua toan bo User
      */
     public function getSearchList() {

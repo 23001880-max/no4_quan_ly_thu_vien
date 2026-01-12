@@ -52,7 +52,7 @@ class LedgerController {
     }
 
     /**
-     * No 10: Thực hiện tìm kiếm nâng cao (Phần của Trưởng nhóm)
+     * No 10: Thực hiện tìm kiếm nâng cao
      */
     public function advancedSearch() {
         try {
@@ -64,14 +64,42 @@ class LedgerController {
                 'status' => $input['status'] ?? null,
                 'overdue_level' => $input['overdue_level'] ?? null
             ];
-            $page = $input['page'] ?? 1;
 
-            // Sử dụng hàm search nâng cao mà bạn đã viết trong Model
+            // ÉP KIỂU VÀ KIỂM TRA PAGE (Rất quan trọng)
+            $page = (isset($input['page']) && is_numeric($input['page'])) ? (int)$input['page'] : 1;
+
             $result = $this->transactionModel->no10_advancedSearch($filters, $page);
 
             sendResponse(200, "Tìm thấy " . $result['pagination']['total'] . " bản ghi", $result);
         } catch (Exception $e) {
             sendResponse(500, "Lỗi tìm kiếm: " . $e->getMessage());
+        }
+    }
+    /**
+    * No12: Lịch sử mượn trả theo sách
+    */
+    public function searchBorrowHistory() {
+        try {
+            // Nhận input từ query string hoặc POST body
+            $bookId = $_GET['book_id'] ?? $_POST['book_id'] ?? null;
+            $userId = $_GET['user_id'] ?? $_POST['user_id'] ?? null;
+            $page = $_GET['page'] ?? $_POST['page'] ?? 1;
+        
+            // Validate: ít nhất phải có 1 điều kiện
+            if (empty($bookId) && empty($userId)) {
+                sendResponse(400, "Vui lòng chọn ít nhất Sách hoặc Người dùng để tìm kiếm");
+            }
+        
+            $result = $this->transactionModel->no12_searchBorrowHistory(
+                $bookId, 
+                $userId, 
+                $page, 
+                10  // 10 records per page
+            );
+        
+            sendResponse(200, "Tìm thấy " . $result['pagination']['total'] . " bản ghi", $result);
+        } catch (Exception $e) {
+            sendResponse(500, "Lỗi: " . $e->getMessage());
         }
     }
 }

@@ -49,7 +49,9 @@
 
       <div class="button-group">
         <button @click="handleReset" class="btn btn-reset">Reset</button>
-        <button @click="handleSearch" class="btn btn-search">Tìm kiếm</button>
+        <button @click="handleSearch(1)" class="btn btn-search">
+          Tìm kiếm
+        </button>
       </div>
     </div>
 
@@ -231,7 +233,7 @@ onMounted(() => {
   font-size: 16px;
 }
 .btn-search {
-  background: #409eff;
+  background: #4a7bb7;
   color: white;
 }
 .btn-reset {
@@ -249,7 +251,7 @@ onMounted(() => {
   background: white;
 }
 .ledger-table th {
-  background: #333;
+  background: #4a7bb7;
   color: white;
   padding: 12px;
   text-align: left;

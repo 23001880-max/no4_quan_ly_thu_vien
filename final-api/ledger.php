@@ -17,6 +17,9 @@ switch ($action) {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') sendResponse(405, "Method Not Allowed");
         $controller->advancedSearch();
         break;
+    case 'book-history':
+        $controller->searchBorrowHistory();
+        break;
     default:
         sendResponse(400, "Action không hợp lệ");
 }

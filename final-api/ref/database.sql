@@ -1,7 +1,7 @@
 -- database.sql
 -- Database: library_db
 
-SET FOREIGN_KEY_CHECKS = 0;
+-- SET FOREIGN_KEY_CHECKS = 0;
 
 -- 1. Bảng quản trị
 DROP TABLE IF EXISTS admins;
@@ -27,6 +27,12 @@ CREATE TABLE users (
     updated DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     created DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Ràng buộc: admins.login_id phải có trong users.identity_code
+ALTER TABLE admins
+    ADD CONSTRAINT fk_admin_user
+    FOREIGN KEY (login_id) REFERENCES users(identity_code)
+    ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- 3. Bảng sách
 DROP TABLE IF EXISTS books;
@@ -62,4 +68,4 @@ CREATE TABLE book_transactions (
     CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-SET FOREIGN_KEY_CHECKS = 1;
+-- SET FOREIGN_KEY_CHECKS = 1;

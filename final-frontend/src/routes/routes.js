@@ -15,6 +15,12 @@ const routes = [
     component: () => import("../pages/auth/ResetPassword.vue"),
     meta: { requiresAuth: false },
   },
+  {
+    path: "/admin/reset-requests",
+    name: "AdminReset",
+    component: () => import('../pages/auth/AdminReset.vue'),
+    meta: { requiresAuth: true },
+  },
 
   // --- DASHBOARD (HOME) ---
   {
@@ -46,7 +52,7 @@ const routes = [
   {
     path: "/books/borrow-history",
     name: "BookBorrowHistory",
-    component: null, // No12 cập nhật sau
+    component: () => import('../pages/books/BookBorrowHistory.vue'),
     meta: { requiresAuth: true },
   },
 

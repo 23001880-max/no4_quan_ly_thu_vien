@@ -90,14 +90,86 @@ class Transaction {
     }
 
     // =========================================================================
-    // NO9 & NO10: LEDGER & SEARCH (Merged previously)
+    // NO9 - LEDGER LIST
     // =========================================================================
     // ... (Hàm no9_getAllTransactions và no10_advancedSearch giữ nguyên như bản trước) ...
 
     // =========================================================================
-    // NO11: BORROW ACTION (Merged previously)
+    // NO10 - ADVANCED SEARCH
     // =========================================================================
     // ... (Hàm no11_insertTransaction, no11_isUserOverdue giữ nguyên) ...
+
+    // =========================================================================
+    // NO12: BOOK BORROW HISTORY (LỊCH SỬ MƯỢN SÁCH)
+    // =========================================================================
+    public function no12_searchBorrowHistory($bookId = null, $userId = null, $page = 1, $perPage = 10) {
+        $offset = ($page - 1) * $perPage;
+        $sql = "SELECT bt.*, b.name as book_name, u.name as user_name, u.identity_code as user_code
+                FROM " . $this->table_name . " bt
+                JOIN books b ON bt.book_id = b.id
+                JOIN users u ON bt.user_id = u.id
+                WHERE 1=1";
+        $params = [];
+        if (!empty($bookId)) { $sql .= " AND bt.book_id = :book_id"; $params[':book_id'] = (int)$bookId; }
+        if (!empty($userId)) { $sql .= " AND bt.user_id = :user_id"; $params[':user_id'] = (int)$userId; }
+
+        $countStmt = $this->conn->prepare("SELECT COUNT(*) FROM (" . $sql . ") as temp");
+        $countStmt->execute($params);
+        $total = $countStmt->fetchColumn();
+
+        $sql .= " ORDER BY bt.id DESC LIMIT :limit OFFSET :offset";
+        $stmt = $this->conn->prepare($sql);
+        foreach ($params as $key => $val) { $stmt->bindValue($key, $val); }
+        $stmt->bindValue(':limit', (int)$perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items' => $stmt->fetchAll(PDO::FETCH_ASSOC),
+            'pagination' => ['total' => (int)$total, 'total_pages' => ceil($total / $perPage), 'current_page' => (int)$page]
+        ];
+    }
+
+    // ========================================
+    // NO11 FUNCTIONS - MƯỢN SÁCH
+    // ========================================
+
+    public function no11_insertTransaction($data) {
+        $query = "INSERT INTO " . $this->table_name . " 
+                  (book_id, user_id, borrowed_date, return_plan_date, description) 
+                  VALUES (:book_id, :user_id, :borrowed_date, :return_plan_date, :description)";
+        $stmt = $this->conn->prepare($query);
+        return $stmt->execute([
+            ':book_id' => $data['book_id'],
+            ':user_id' => $data['user_id'],
+            ':borrowed_date' => $data['borrowed_date'],
+            ':return_plan_date' => $data['return_plan_date'],
+            ':description' => $data['description'] ?? ''
+        ]) ? $this->conn->lastInsertId() : false;
+    }
+
+    public function no11_getOverdueUserIds() {
+        $today = date('Y-m-d');
+        $query = "SELECT DISTINCT user_id FROM " . $this->table_name . " 
+                  WHERE return_actual_date IS NULL 
+                  AND return_plan_date < :today";
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute([':today' => $today]);
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    public function no11_isUserOverdue($userId) {
+        $today = date('Y-m-d');
+        $query = "SELECT COUNT(*) as count FROM " . $this->table_name . " 
+                  WHERE user_id = :user_id 
+                  AND return_actual_date IS NULL 
+                  AND return_plan_date < :today";
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute([':user_id' => $userId, ':today' => $today]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $result['count'] > 0;
+    }
+
 
     // =========================================================================
     // NO12: BOOK BORROW HISTORY (LỊCH SỬ MƯỢN SÁCH)
