@@ -1,5 +1,5 @@
 <template>
-  <div class="user-search-page container-fluid">
+  <div class="user-search-page">
 
     <div class="search-strip">
       <div class="style-form">
@@ -44,10 +44,9 @@
       </div>
     </div>
 
-    <div class="result-outside">
+    <div class="result">
 
-      <p class="font-weight-bold text-success mb-3 text-center">
-        <i class="fa fa-list-ul mr-1"></i>
+      <p>
         Số người dùng tìm thấy: {{ users.length }}
       </p>
 
@@ -55,39 +54,38 @@
         <table class="table table-bordered table-hover custom-table">
           <thead class="thead-dark">
             <tr>
-              <th class="col-no text-center">No</th>
-              <th class="col-id text-center">ID</th>
+              <th class="col-no">No</th>
+              <th class="col-id">ID</th>
               <th class="col-name">Tên người dùng</th>
-              <th class="col-type text-center">Phân loại</th>
+              <th class="col-type">Phân loại</th>
               <th class="col-desc">Mô tả chi tiết</th>
-              <th class="col-action text-center">Action</th>
+              <th class="col-action">Action</th>
             </tr>
           </thead>
 
           <tbody>
             <tr v-for="(user, index) in users" :key="user.id">
-              <td class="text-center font-weight-bold">{{ index + 1 }}</td>
-              <td class="text-center text-muted">{{ user.identity_code }}</td>
-              <td class="text-center">{{ user.name }}</td>
-              <td class="text-center">
+              <td>{{ index + 1 }}</td>
+              <td>{{ user.identity_code }}</td>
+              <td>{{ user.name }}</td>
+              <td>
                 <span
-                  class="badge type-badge"
                   :class="user.type == 1 ? 'badge-info' : 'badge-warning'"
                 >
                   {{ user.type == 1 ? 'Sinh viên' : 'Giáo viên' }}
                 </span>
               </td>
               <td class="desc-cell">{{ user.description }}</td>
-              <td class="text-center">
+              <td class=" ">
                 <div class="action-cell">
                   <button
-                    class="btn btn-outline-danger btn-sm"
+                    class="btn"
                     @click="openDeleteConfirm(user)"
                   >
                     Xoá
                   </button>
                   <button
-                    class="btn btn-success btn-sm"
+                    class="btn"
                     @click="goToEdit(user.id)"
                   >
                     Sửa
@@ -97,8 +95,7 @@
             </tr>
 
             <tr v-if="users.length === 0 && !loading">
-              <td colspan="6" class="text-center text-muted py-5">
-                <i class="fa fa-search-minus fa-2x d-block mb-2"></i>
+              <td colspan="6">
                 Không tìm thấy kết quả
               </td>
             </tr>
@@ -110,11 +107,8 @@
 
     <div v-if="showDeleteConfirmModal" class="custom-modal-overlay">
       <div class="custom-modal-content">
-        <div class="text-center mb-3">
-          <i class="fa fa-exclamation-triangle text-warning fa-3x"></i>
-        </div>
-        <h4 class="text-center mb-3">Xác nhận xóa</h4>
-        <p class="text-center text-muted mb-4">
+        <h4>Xác nhận xóa</h4>
+        <p>
           Bạn chắc chắn muốn xóa
           <strong>{{ deleteTarget?.name }}</strong>
           ?
@@ -122,7 +116,6 @@
 
         <div class="modal-btn-row">
           <button
-            class="btn btn-danger btn-block"
             @click="confirmDelete"
             :disabled="loadingDelete"
           >
@@ -133,7 +126,6 @@
             Xóa
           </button>
           <button
-            class="btn btn-secondary btn-block"
             @click="closeDeleteConfirm"
             :disabled="loadingDelete"
           >
@@ -145,14 +137,13 @@
 
     <div v-if="showSuccessModal" class="custom-modal-overlay">
       <div class="custom-modal-content">
-        <div class="text-center mb-3">
-          <i class="fa fa-check-circle text-success fa-3x"></i>
+        <div>
         </div>
-        <h4 class="text-center mb-3">Thành công!</h4>
-        <p class="text-center text-muted mb-4">
+        <h4>Thành công!</h4>
+        <p>
           Xóa người dùng thành công.
         </p>
-        <button class="btn btn-success btn-block" @click="closeModal">
+        <button @click="closeModal">
           Đóng
         </button>
       </div>
@@ -304,7 +295,7 @@ export default {
 }
 
 .search-btn-pill {
-  background: #ffffff;
+  background: #fff;
   color: #111827;
   font-size: 18px;
   font-weight: 700;
@@ -320,7 +311,7 @@ export default {
   cursor: not-allowed;
 }
 
-.result-outside {
+.result {
   max-width: 800pt;
   margin: 24px auto;
   padding: 0 16px;
