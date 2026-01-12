@@ -64,7 +64,7 @@
 </template>
 
 <script>
-import { ledgerService } from "@/services/ledgerService";
+import { ledgerService } from "../../services/ledgerService";
 
 export default {
   name: "LedgerList",

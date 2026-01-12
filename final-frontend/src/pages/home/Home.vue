@@ -45,7 +45,7 @@
             <td></td>
             <td></td>
           </tr>
-          <!-- Dành cho bạn: Chức năng Số 10 -->
+          <!-- Chức năng Số 10 -->
           <tr>
             <td></td>
             <td></td>
