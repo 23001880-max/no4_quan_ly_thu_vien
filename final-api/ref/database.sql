@@ -7,7 +7,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS admins;
 CREATE TABLE admins (
     id INT(10) AUTO_INCREMENT PRIMARY KEY,
-    login_id CHAR(15) UNIQUE NOT NULL,
+    login_id VARCHAR(15) UNIQUE NOT NULL,
     password VARCHAR(64) NOT NULL,
     actived_flag TINYINT(1) DEFAULT 1 COMMENT '0: not active, 1: actived',
     reset_password_token VARCHAR(100) DEFAULT NULL,
