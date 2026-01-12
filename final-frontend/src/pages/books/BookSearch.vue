@@ -1,7 +1,12 @@
 <template>
   <div class="book-search-container">
     <div class="search-header">
-      <h1>Quản lý sách</h1>
+      <div class="header-content">
+        <h1>Quản lý sách</h1>
+        <button @click="goToHome" class="btn btn-secondary home-btn">
+          Trang chủ
+        </button>
+      </div>
       <div class="search-controls">
         <div class="filters">
           <div class="form-group">
@@ -35,6 +40,9 @@
             </button>
             <button @click="resetFilters" class="btn btn-secondary">
               Đặt lại
+            </button>
+            <button @click="goToCategories" class="btn btn-info">
+              Quản lý thể loại
             </button>
           </div>
         </div>
@@ -114,21 +122,18 @@
 
 <script setup>
 import { ref, reactive, onMounted } from "vue";
+import { useRouter } from "vue-router";
 import bookService from "../../api/bookService";
+import categoryService from "../../api/categoryService";
+
+const router = useRouter();
 
 const searchKeyword = ref("");
 const selectedCategory = ref("");
 const books = ref([]);
+const categories = ref([]);
 const isLoading = ref(false);
 const error = ref(null);
-
-// Đồng bộ danh sách thể loại với No4 (Master Data)
-const categories = [
-  { code: "KHTN", name: "Khoa học" },
-  { code: "VH", name: "Tiểu thuyết" },
-  { code: "MANGA", name: "Manga" },
-  { code: "SGK", name: "Sách giáo khoa" },
-];
 
 const pagination = reactive({
   currentPage: 1,
@@ -138,7 +143,7 @@ const pagination = reactive({
 });
 
 const getCategoryName = (code) => {
-  const cat = categories.find((c) => c.code === code);
+  const cat = categories.value.find((c) => c.code === code);
   return cat ? cat.name : code;
 };
 
@@ -152,7 +157,6 @@ const fetchBooks = async () => {
       page: pagination.currentPage,
     });
 
-    // Khớp với cấu trúc { status, data: { books, pagination } } từ Backend của bạn
     if (response.status === 200) {
       books.value = response.data.books;
       pagination.total = response.data.pagination.total;
@@ -162,6 +166,23 @@ const fetchBooks = async () => {
     error.value = "Không thể lấy danh sách sách.";
   } finally {
     isLoading.value = false;
+  }
+};
+
+const loadCategories = async () => {
+  try {
+    const response = await categoryService.getCategories();
+    if (response.status === 200) {
+      categories.value = response.data || [];
+    }
+  } catch (err) {
+    console.error("Lỗi khi tải danh sách thể loại:", err);
+    categories.value = [
+      { code: "KHTN", name: "Khoa học" },
+      { code: "VH", name: "Tiểu thuyết" },
+      { code: "MANGA", name: "Manga" },
+      { code: "SGK", name: "Sách giáo khoa" },
+    ];
   }
 };
 
@@ -189,7 +210,18 @@ const handleDelete = async (id, name) => {
   }
 };
 
-onMounted(fetchBooks);
+const goToCategories = () => {
+  router.push('/books/categories');
+};
+
+const goToHome = () => {
+  router.push('/');
+};
+
+onMounted(async () => {
+  await loadCategories();
+  await fetchBooks();
+});
 </script>
 
 <style scoped>
@@ -204,6 +236,18 @@ onMounted(fetchBooks);
   border-radius: 8px;
   margin-bottom: 30px;
   border: 1px solid #ddd;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.home-btn {
+  font-size: 14px;
+  padding: 8px 16px;
 }
 .filters {
   display: flex;

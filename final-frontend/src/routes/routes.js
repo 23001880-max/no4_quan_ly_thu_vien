@@ -49,6 +49,12 @@ const routes = [
     component: null, // No12 cập nhật sau
     meta: { requiresAuth: true },
   },
+  {
+    path: "/books/categories",
+    name: "CategoriesManager",
+    component: () => import("../pages/books/CategoriesManager.vue"),
+    meta: { requiresAuth: true },
+  },
 
   // --- USERS MODULE (No6, No7, No8, No13) ---
   {

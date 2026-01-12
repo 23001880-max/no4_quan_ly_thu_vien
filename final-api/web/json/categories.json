@@ -1,0 +1,35 @@
+{
+    "categories": [
+        {
+            "code": "KHTN",
+            "name": "Khoa học",
+            "active": true
+        },
+        {
+            "code": "VH",
+            "name": "Tiểu thuyết",
+            "active": true
+        },
+        {
+            "code": "MANGA",
+            "name": "Manga",
+            "active": true
+        },
+        {
+            "code": "SGK",
+            "name": "Sách giáo khoa",
+            "active": true
+        },
+        {
+            "code": "MATH",
+            "name": "Toán",
+            "active": true
+        },
+        {
+            "code": "IT",
+            "name": "I.T",
+            "active": true
+        }
+    ],
+    "last_updated": "2026-01-12T12:55:45+00:00"
+}
