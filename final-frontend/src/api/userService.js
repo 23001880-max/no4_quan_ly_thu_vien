@@ -152,11 +152,45 @@ const userService = {
   },
 
   /**
-   * No 13: Get user borrow history (to be implemented)
+   * No 13: Get user borrow history
+   * @param {number} userId - User ID
+   * @param {Object} params - { page, limit, returned, from_date, to_date, q }
+   * @returns {Promise} Borrow history data
    */
-  async getUserBorrowHistory(userId) {
-    // To be implemented by No 13
-    throw new Error("Borrow history function not implemented yet");
+  // ===== NO13 META =====
+  async getHistoryMeta() {
+    try {
+      const response = await apiClient.get("users.php", {
+        params: { action: "history_meta" },
+      });
+      return response; // axios response
+    } catch (error) {
+      if (error.response && error.response.data) {
+        throw new Error(error.response.data.message || "Lỗi lấy meta No13");
+      }
+      throw new Error("Không thể kết nối đến server");
+    }
+  },
+
+  // ===== NO13 HISTORY =====
+  async getUserBorrowHistory(params = {}) {
+    try {
+      const response = await apiClient.get("users.php", {
+        params: {
+          action: "history",
+          book_id: params.book_id ?? "",
+          user_id: params.user_id ?? "",
+        },
+      });
+      return response; // axios response
+    } catch (error) {
+      if (error.response && error.response.data) {
+        throw new Error(
+          error.response.data.message || "Lỗi khi lấy lịch sử mượn người dùng"
+        );
+      }
+      throw new Error("Không thể kết nối đến server");
+    }
   },
 };
 

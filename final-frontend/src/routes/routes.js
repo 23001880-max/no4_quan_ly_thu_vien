@@ -69,6 +69,14 @@ const routes = [
     component: () => import("../pages/users/UserEdit.vue"),
     meta: { requiresAuth: true },
   },
+
+  {
+    path: "/users/borrow-history",
+    name: "UserBorrowHistory",// Chức năng của No13
+    component: () => import("../pages/users/UserBorrowHistory.vue"),
+    meta: { requiresAuth: true },
+  },
+
   {
     path: "/complete", // Trang thông báo thành công chung (nếu cần)
     name: "Complete",

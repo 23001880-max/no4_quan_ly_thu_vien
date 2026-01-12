@@ -200,4 +200,65 @@ class Transaction {
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
         return $result['count'] > 0;
     }
+
+    // ==========================
+    // NO13: HISTORY (ADD-ONLY)
+    // ==========================
+    public function no13_getHistory($filters = [])
+    {
+        $bookId = isset($filters['book_id']) && $filters['book_id'] !== '' ? (int)$filters['book_id'] : null;
+        $userId = isset($filters['user_id']) && $filters['user_id'] !== '' ? (int)$filters['user_id'] : null;
+
+        $where = " WHERE 1=1 ";
+        $params = [];
+
+        if ($bookId !== null) {
+            $where .= " AND t.book_id = :book_id ";
+            $params[":book_id"] = $bookId;
+        }
+        if ($userId !== null) {
+            $where .= " AND t.user_id = :user_id ";
+            $params[":user_id"] = $userId;
+        }
+
+        $sql = "
+            SELECT
+                t.id,
+                t.book_id,
+                t.user_id,
+                u.name AS user_name,
+                b.name AS book_name,
+                t.borrowed_date,
+                t.return_plan_date,
+                t.return_actual_date,
+                CASE
+                  WHEN t.return_actual_date IS NOT NULL THEN 'returned'
+                  WHEN CURDATE() > t.return_plan_date THEN 'overdue'
+                  ELSE 'borrowing'
+                END AS status
+            FROM book_transactions t
+            JOIN users u ON u.id = t.user_id
+            JOIN books b ON b.id = t.book_id
+            $where
+            ORDER BY t.id DESC
+        ";
+
+        $st = $this->conn->prepare($sql);
+        $st->execute($params);
+        return $st->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function no13_getBooks()
+    {
+        $st = $this->conn->prepare("SELECT id, name FROM books ORDER BY id DESC");
+        $st->execute();
+        return $st->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function no13_getUsers()
+    {
+        $st = $this->conn->prepare("SELECT id, name, identity_code FROM users ORDER BY id DESC");
+        $st->execute();
+        return $st->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

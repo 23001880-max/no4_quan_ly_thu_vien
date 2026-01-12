@@ -74,7 +74,58 @@ try {
             }
             $controller->update();
             break;
+        
 
+        // ==========================
+        // NO13: HISTORY
+        // ==========================
+        case 'history':
+            if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+                sendResponse(405, 'Method Not Allowed');
+            }
+
+            require_once __DIR__ . '/app/model/Transaction.php';
+            $tx = new Transaction($db);
+
+            // filter EXACT (=), allow empty => no filter
+            $filters = [
+                'book_id' => $_GET['book_id'] ?? '',
+                'user_id' => $_GET['user_id'] ?? '',
+            ];
+
+            $items = $tx->no13_getHistory($filters);
+
+            // borrow_count per user (count records in returned result set)
+            $borrowCountByUser = [];
+            foreach ($items as $it) {
+                $uid = $it['user_id'];
+                $borrowCountByUser[$uid] = ($borrowCountByUser[$uid] ?? 0) + 1;
+            }
+            foreach ($items as &$it) {
+                $it['borrow_count'] = $borrowCountByUser[$it['user_id']] ?? 0;
+            }
+
+            sendResponse(200, 'OK', [
+                'items' => $items,
+                'total' => count($items),
+            ]);
+            break;
+
+        case 'history_meta':
+            if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+                sendResponse(405, 'Method Not Allowed');
+            }
+
+            require_once __DIR__ . '/app/model/Transaction.php';
+            $tx = new Transaction($db);
+
+            sendResponse(200, 'OK', [
+                'books' => $tx->no13_getBooks(),
+                'users' => $tx->no13_getUsers(),
+            ]);
+            break;
+
+        
         default:
             sendResponse(400, 'Invalid or missing action param');
             break;
