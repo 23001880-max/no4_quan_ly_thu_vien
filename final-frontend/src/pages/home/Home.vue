@@ -13,7 +13,6 @@
       <table class="menu-table">
         <thead>
           <tr>
-            <th>Phòng học</th>
             <th>Người dùng</th>
             <th>Sách</th>
             <th>Mượn/Trả sách</th>
@@ -21,13 +20,11 @@
         </thead>
         <tbody>
           <tr>
-            <td><router-link to="/rooms">Tìm kiếm</router-link></td>
             <td><router-link to="/users">Tìm kiếm</router-link></td>
             <td><router-link to="/books">Tìm kiếm</router-link></td>
             <td><router-link to="/ledger/advanced">Tìm kiếm</router-link></td>
           </tr>
           <tr>
-            <td><a href="#">Thêm mới</a></td>
             <td><router-link to="/users/create">Thêm mới</router-link></td>
             <td><router-link to="/books/create">Thêm mới</router-link></td>
             <td><router-link to="/borrow">Thêm mới</router-link></td>
@@ -47,7 +44,6 @@
           </tr>
           <!-- Chức năng Số 10 -->
           <tr>
-            <td></td>
             <td></td>
             <td></td>
             <td>
@@ -75,11 +71,7 @@
           </div>
           <!-- Biểu đồ cột -->
           <div class="bar-chart">
-            <div
-              v-for="(item, index) in statisticsData"
-              :key="item.id"
-              class="bar-item"
-            >
+            <div v-for="item in statisticsData" :key="item.id" class="bar-item">
               <div
                 class="bar"
                 :style="{ height: getBarHeight(item.borrow_count) + 'px' }"
@@ -182,17 +174,18 @@ onMounted(() => {
   max-width: 900px;
   margin: 50px auto;
   padding: 30px;
-  background: #23272f;
+  background: #ffffff;
   border-radius: 12px;
-  color: white;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  color: #213547;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   position: relative;
+  border: 1px solid #e0e0e0;
 }
 
 .user-info {
   display: flex;
   justify-content: space-between;
-  border-bottom: 1px solid #3e4451;
+  border-bottom: 1px solid #e0e0e0;
   padding-bottom: 15px;
   margin: 20px 0;
 }
@@ -204,20 +197,23 @@ onMounted(() => {
 .menu-table th {
   text-align: left;
   padding: 10px;
-  background: #343a46;
+  background: #f5f5f5;
+  color: #213547;
+  border: 1px solid #e0e0e0;
 }
 .menu-table td {
   padding: 15px 10px;
-  border-bottom: 1px solid #3e4451;
+  border-bottom: 1px solid #e0e0e0;
 }
 
 a,
 .router-link {
-  color: #646cff;
+  color: #4a7bb7;
   text-decoration: none;
 }
 a:hover {
   text-decoration: underline;
+  color: #3a6ba0;
 }
 
 .logout-btn {
@@ -236,7 +232,7 @@ a:hover {
 .statistics-section {
   margin-top: 40px;
   padding-top: 20px;
-  border-top: 1px solid #3e4451;
+  border-top: 1px solid #e0e0e0;
 }
 .chart-container {
   position: relative;
@@ -257,20 +253,20 @@ a:hover {
 }
 .y-tick {
   font-size: 11px;
-  color: #888;
+  color: #666;
 }
 .bar-chart {
   display: flex;
   align-items: flex-end;
   gap: 15px;
   height: 150px;
-  border-left: 1px solid #666;
-  border-bottom: 1px solid #666;
+  border-left: 1px solid #999;
+  border-bottom: 1px solid #999;
   padding-left: 10px;
 }
 .bar {
   width: 40px;
-  background: #409eff;
+  background: #4a7bb7;
   border-radius: 4px 4px 0 0;
   position: relative;
   transition: height 0.3s;
@@ -281,18 +277,19 @@ a:hover {
   left: 50%;
   transform: translateX(-50%);
   font-size: 11px;
+  color: #213547;
 }
 .bar-label {
   margin-top: 10px;
   font-size: 10px;
-  color: #aaa;
+  color: #666;
   text-align: center;
   max-width: 60px;
 }
 .loading-text,
 .no-data-text {
   text-align: center;
-  color: #888;
+  color: #666;
   padding: 30px;
 }
 </style>
