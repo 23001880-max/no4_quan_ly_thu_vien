@@ -1,12 +1,20 @@
 <?php
+/**
+ * User Model
+ * Shared by: No 6 (Search), No 7 (Create), No 8 (Edit), No 13 (History)
+ * 
+ * Quy tắc: Không sửa code của người khác, chỉ thêm hàm mới với tiền tố No#
+ */
+
 class User {
     private $conn;
     private $table_name = "users";
     
+    // Thuộc tính Private theo chuẩn của Trưởng nhóm
     private $id;
     private $type;
     private $name;
-    private $identity_code; // Đây là trường id char(15) trong DB
+    private $identity_code; 
     private $avatar;
     private $description;
     private $updated;
@@ -16,7 +24,7 @@ class User {
         $this->conn = $db;
     }
 
-    // Getters
+    // --- GETTERS ---
     public function getId() { return $this->id; }
     public function getType() { return $this->type; }
     public function getName() { return $this->name; }
@@ -26,7 +34,7 @@ class User {
     public function getUpdated() { return $this->updated; }
     public function getCreated() { return $this->created; }
 
-    // Setters
+    // --- SETTERS (Kèm Sanitization) ---
     public function setType($val) { 
         if (!in_array($val, [1, 2])) throw new Exception("Loại người dùng không hợp lệ.");
         $this->type = $val; 
@@ -36,6 +44,7 @@ class User {
     public function setAvatar($val) { $this->avatar = $val; }
     public function setDescription($val) { $this->description = htmlspecialchars($val); }
 
+    // --- HELPERS ---
     public function fill($data) {
         $this->id = $data['id'] ?? null;
         $this->type = $data['type'] ?? 1;
@@ -58,5 +67,140 @@ class User {
             'updated' => $this->updated,
             'created' => $this->created
         ];
+    }
+
+    // ========================================
+    // NO 7 FUNCTIONS - USER CREATE
+    // ========================================
+    
+    public function no7_checkIdentityCodeExists($identity_code) {
+        $query = "SELECT id FROM " . $this->table_name . " WHERE identity_code = :identity_code LIMIT 1";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':identity_code', $identity_code);
+        $stmt->execute();
+        return $stmt->rowCount() > 0;
+    }
+    
+    public function no7_insertUser($data) {
+        $query = "INSERT INTO " . $this->table_name . "
+                  (type, name, identity_code, avatar, description)
+                  VALUES (:type, :name, :identity_code, :avatar, :description)";
+        $stmt = $this->conn->prepare($query);
+        return $stmt->execute([
+            ':type' => $data['type'],
+            ':name' => $data['name'],
+            ':identity_code' => $data['identity_code'],
+            ':avatar' => $data['avatar'],
+            ':description' => $data['description']
+        ]) ? $this->conn->lastInsertId() : false;
+    }
+
+    // ========================================
+    // NO 8 FUNCTIONS - USER EDIT
+    // ========================================
+    
+    /**
+     * No 8: Lấy dữ liệu thô để nạp vào Form sửa
+     */
+    public function getUserById($id) {
+        $query = "SELECT * FROM " . $this->table_name . " WHERE id = :id LIMIT 1";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':id', $id);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+    
+    /**
+     * No 8: Kiểm tra trùng ID nhưng bỏ qua chính mình (Dành cho chức năng Update)
+     */
+    public function no8_checkIdentityCodeExistsExcept($code, $except_id) {
+        $query = "SELECT id FROM " . $this->table_name . " 
+                  WHERE identity_code = :code AND id != :except_id LIMIT 1";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':code', $code);
+        $stmt->bindParam(':except_id', $except_id);
+        $stmt->execute();
+        return $stmt->rowCount() > 0;
+    }
+    
+    /**
+     * No 8: Thực thi Update SQL
+     */
+    public function no8_updateUser($id, $data) {
+        $query = "UPDATE " . $this->table_name . "
+                  SET type = :type,
+                      name = :name,
+                      identity_code = :identity_code,
+                      avatar = :avatar,
+                      description = :description
+                  WHERE id = :id";
+        $stmt = $this->conn->prepare($query);
+        return $stmt->execute([
+            ':id' => $id,
+            ':type' => $data['type'],
+            ':name' => $data['name'],
+            ':identity_code' => $data['identity_code'],
+            ':avatar' => $data['avatar'],
+            ':description' => $data['description']
+        ]);
+    }
+    /**
+     * No 6: Tìm kiếm người dùng
+     * - type: Filter chính xác (1 hoặc 2)
+     * - keyword: Filter gần đúng (name hoặc description)
+     */
+    public function no6_searchUsers($type, $keyword) {
+        $query = "SELECT * FROM " . $this->table_name . " WHERE 1=1";
+        
+        // Điều kiện Type (Chính xác)
+        if (!empty($type) && in_array($type, [1, 2])) {
+            $query .= " AND type = :type";
+        }
+        
+        // Điều kiện Keyword (Gần đúng: name OR description)
+        if (!empty($keyword)) {
+            $query .= " AND (name LIKE :keyword OR description LIKE :keyword)";
+        }
+        
+        // Sắp xếp giảm dần theo ID
+        $query .= " ORDER BY id DESC";
+        
+        $stmt = $this->conn->prepare($query);
+        
+        if (!empty($type) && in_array($type, [1, 2])) {
+            $stmt->bindParam(':type', $type);
+        }
+        
+        if (!empty($keyword)) {
+            $keyword = "%{$keyword}%";
+            $stmt->bindParam(':keyword', $keyword);
+        }
+        
+        $stmt->execute();
+        
+        return $stmt;
+    }
+
+     /**
+     * No 6: Xóa người dùng
+     */
+    public function no6_deleteUser($id) {
+        $query = "DELETE FROM " . $this->table_name . " WHERE id = :id";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':id', $id);
+        if ($stmt->execute()) {
+            return true;
+        }
+        return false;
+    }
+
+     /**
+     * Lya ra thong tin id, name cua toan bo User
+     */
+    public function getSearchList() {
+        $sql = "SELECT id, name FROM " . $this->table_name . " ORDER BY name ASC";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }

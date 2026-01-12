@@ -4,6 +4,20 @@
  * Mục đích: Cung cấp các hàm tiện ích dùng chung cho toàn bộ 14 thành viên.
  */
 
+// Cho phép tất cả các nguồn truy cập (Hoặc thay * bằng http://localhost:5173 để bảo mật hơn)
+header("Access-Control-Allow-Origin: http://localhost:5173");
+// Cho phép các phương thức phổ biến
+header("Access-Control-Allow-Methods: POST, GET, OPTIONS, PUT, DELETE");
+// Cho phép các Header quan trọng, đặc biệt là Content-Type và Authorization
+header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+
+// Xử lý yêu cầu Preflight (Yêu cầu nháp OPTIONS của trình duyệt)
+if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
+    http_response_code(200);
+    exit;
+}
+
+
 // Đảm bảo đã nhúng define.php để lấy các hằng số
 require_once __DIR__ . '/define.php';
 

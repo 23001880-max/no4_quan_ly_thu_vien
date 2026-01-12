@@ -62,4 +62,110 @@ class Book {
             'description' => $this->description
         ];
     }
+
+    /**
+     * No4 - Hàm thêm sách mới vào database
+     * @param array $data - Mảng chứa thông tin sách (name, category, author, quantity, avatar, description)
+     * @return int|false - Trả về ID của sách vừa thêm hoặc false nếu thất bại
+     */
+    public function no4_insertBook($data) {
+        try {
+            // Validate dữ liệu đầu vào
+            if (empty($data['name'])) {
+                throw new Exception("Tên sách không được để trống");
+            }
+            
+            if (!isset($data['quantity']) || !is_numeric($data['quantity']) || $data['quantity'] < 0) {
+                throw new Exception("Số lượng không hợp lệ");
+            }
+
+            $query = "INSERT INTO " . $this->table_name . " 
+                     (name, category, author, quantity, avatar, description) 
+                     VALUES 
+                     (:name, :category, :author, :quantity, :avatar, :description)";
+
+            $stmt = $this->conn->prepare($query);
+
+            // Bind các tham số
+            $stmt->bindParam(':name', $data['name']);
+            $stmt->bindParam(':category', $data['category']);
+            $stmt->bindParam(':author', $data['author']);
+            $stmt->bindParam(':quantity', $data['quantity'], PDO::PARAM_INT);
+            $stmt->bindParam(':avatar', $data['avatar']);
+            $stmt->bindParam(':description', $data['description']);
+
+            if ($stmt->execute()) {
+                return $this->conn->lastInsertId();
+            }
+            return false;
+        } catch (Exception $e) {
+            throw $e;
+        }
+    }
+
+    /**
+     * No4 - Hàm kiểm tra sách đã tồn tại chưa (theo tên và tác giả)
+     * @param string $name - Tên sách
+     * @param string $author - Tác giả
+     * @return bool - True nếu đã tồn tại, false nếu chưa
+     */
+    public function no4_checkBookExists($name, $author) {
+        $query = "SELECT id FROM " . $this->table_name . " 
+                 WHERE name = :name AND author = :author LIMIT 1";
+        
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':name', $name);
+        $stmt->bindParam(':author', $author);
+        $stmt->execute();
+        
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * No5 - Lấy chi tiết 1 cuốn sách theo ID
+     */
+    public function getBookById($id) {
+        $sql = "SELECT * FROM " . $this->table_name . " WHERE id = :id LIMIT 1";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        
+        return $stmt->fetch(PDO::FETCH_ASSOC); // Trả về mảng dữ liệu thô
+    }
+
+    /**
+     * No5 - Cập nhật thông tin sách
+     */
+    public function no5_updateBook($id, $data) {
+        $sql = "UPDATE " . $this->table_name . " SET 
+                    name = :name, 
+                    category = :category, 
+                    author = :author, 
+                    quantity = :quantity, 
+                    avatar = :avatar, 
+                    description = :description
+                WHERE id = :id";
+        
+        $stmt = $this->conn->prepare($sql);
+        
+        return $stmt->execute([
+            ':name' => $data['name'],
+            ':category' => $data['category'],
+            ':author' => $data['author'],
+            ':quantity' => $data['quantity'],
+            ':avatar' => $data['avatar'],
+            ':description' => $data['description'],
+            ':id' => $id
+        ]);
+    }
+
+    /**
+     * Lay ra thong tin ID, name cua toan bo sach
+     */
+    public function getSearchList() {
+        $sql = "SELECT id, name FROM " . $this->table_name . " ORDER BY name ASC";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
