@@ -80,19 +80,19 @@ const routes = [
   {
     path: "/ledger",
     name: "LedgerList",
-    component: null, // No9 cập nhật sau
+    component: () => import("../pages/ledger/LedgerList.vue"),
     meta: { requiresAuth: true },
   },
   {
     path: "/ledger/advanced",
-    name: "LedgerAdvanced", // PHẦN CỦA BẠN (No10)
-    component: null,
+    name: "LedgerAdvanced", //  (No10)
+    component: () => import("../pages/ledger/LedgerAdvanced.vue"),
     meta: { requiresAuth: true },
   },
   {
     path: "/borrow",
-    name: "BorrowBook", // No11 cập nhật sau
-    component: null,
+    name: "BorrowBook", // No11 - Mượn sách
+    component: () => import("../pages/borrow/BorrowBook.vue"),
     meta: { requiresAuth: true },
   },
   {

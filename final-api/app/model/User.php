@@ -180,7 +180,8 @@ class User {
         
         return $stmt;
     }
-    /**
+
+     /**
      * No 6: Xóa người dùng
      */
     public function no6_deleteUser($id) {
@@ -191,5 +192,15 @@ class User {
             return true;
         }
         return false;
+    }
+
+     /**
+     * Lya ra thong tin id, name cua toan bo User
+     */
+    public function getSearchList() {
+        $sql = "SELECT id, name FROM " . $this->table_name . " ORDER BY name ASC";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
