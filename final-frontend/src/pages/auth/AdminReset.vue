@@ -179,7 +179,7 @@ h3 {
 }
 
 .col.password input {
-  width: 100%;
+  width: 70%;
   height: 32px;
   background: #e5e7e9;
   border: 1px solid #bfc5cc;
@@ -194,8 +194,9 @@ input.error {
 }
 
 .col.action button {
-  width: 100%;
+  width: 80%;
   padding: 8px;
+  background: rgb(74, 127, 193);
 }
 
 .error-msg {

@@ -2,7 +2,7 @@
 
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
+header("Access-Control-Allow-Headers: Content-Type, Authorization");
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { exit; }
 
 require_once __DIR__ . '/app/common/helper.php';
@@ -36,13 +36,24 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // Nhận payload: ưu tiên JSON, fallback form-data
 $rawBody = file_get_contents('php://input');
 $jsonPayload = [];
-if (!empty($rawBody) && stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== false) {
+if (!empty($rawBody)) {
     $decoded = json_decode($rawBody, true);
     if (is_array($decoded)) {
         $jsonPayload = $decoded;
     }
 }
 $payload = array_merge($jsonPayload, $_POST);
+
+// Fallback lấy từ query nếu body không có
+if (empty($payload['login_id']) && isset($_GET['login_id'])) {
+    $payload['login_id'] = $_GET['login_id'];
+}
+if (empty($payload['token']) && isset($_GET['token'])) {
+    $payload['token'] = $_GET['token'];
+}
+if (empty($payload['new_password']) && isset($_GET['new_password'])) {
+    $payload['new_password'] = $_GET['new_password'];
+}
 
 switch ($action) {
     case 'request_reset_password':

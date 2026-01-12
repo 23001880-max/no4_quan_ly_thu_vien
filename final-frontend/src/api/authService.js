@@ -26,8 +26,10 @@ const authService = {
 
   requestReset: async (loginId) => {
     try {
-      const res = await api.post("/reset.php?action=request_reset_password", {
-        login_id: loginId,
+      const body = new URLSearchParams();
+      body.append("login_id", loginId);
+      const res = await api.post("/reset.php?action=request_reset_password", body, {
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
       });
       return res.data;
     } catch (err) {
@@ -38,10 +40,12 @@ const authService = {
 
   resetPassword: async ({ loginId, token, newPassword }) => {
     try {
-      const res = await api.post("/reset.php?action=reset_password", {
-        login_id: loginId,
-        token,
-        new_password: newPassword,
+      const body = new URLSearchParams();
+      body.append("login_id", loginId);
+      body.append("token", token);
+      body.append("new_password", newPassword);
+      const res = await api.post("/reset.php?action=reset_password", body, {
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
       });
       return res.data;
     } catch (err) {
