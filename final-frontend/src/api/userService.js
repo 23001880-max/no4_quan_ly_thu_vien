@@ -75,6 +75,25 @@ const userService = {
   },
 
   /**
+ * No 6: Delete user
+ * @param {number} id - User ID
+ * @returns {Promise} API response
+ */
+  async deleteUser(id) {
+    try {
+      const response = await apiClient.post(`users.php?action=delete&id=${id}`);
+      return response.data;
+    } catch (error) {
+      if (error.response && error.response.data) {
+        throw new Error(
+          error.response.data.message || "Lỗi khi xóa người dùng"
+        );
+      }
+      throw new Error("Không thể kết nối đến server");
+    }
+  },
+
+  /**
    * No 8: Get user by ID
    * @param {number} id - User ID
    * @returns {Promise} User data

@@ -33,23 +33,47 @@ try {
     switch ($action) {
         case 'search':
             // No 6: Search Users
+            // http://localhost:8000/users.php?action=search
             if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
                 sendResponse(405, 'Method Not Allowed (Expected GET)');
             }
-            $controller->no6_userSearch();
+            $controller->search();
             break;
 
         case 'create':
             // No 7: Create User
+            // http://localhost:8000/users.php?action=create
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 sendResponse(405, 'Method Not Allowed (Expected POST)');
             }
             $controller->create();
             break;
 
+        case 'get':
+            // No 8: Get User
+            // http://localhost:8000/users.php?action=get&id=1
+            if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+                sendResponse(405, 'Method Not Allowed (Expected GET)');
+            }
+            $controller->getDetail($_GET['id']);
+            break;
+
+        case 'delete':
+            // No 6: Delete User
+            // http://localhost:8000/users.php?action=delete&id=1
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                sendResponse(405, 'Method Not Allowed (Expected POST)');
+            }
+            $controller->delete($_GET['id']);
+            break;
+        
         case 'edit':
-            // No 8: Edit User
-            sendResponse(200, 'Edit function under construction');
+            // No 8: Edit User  
+            // http://localhost:8000/users.php?action=edit&id=1
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                sendResponse(405, 'Method Not Allowed (Expected POST)');
+            }
+            $controller->update();
             break;
 
         default:
