@@ -47,7 +47,6 @@
             class="form-control"
             :class="{ 'is-invalid': errors.author }"
             maxlength="250"
-            
           />
           <span v-if="errors.author" class="error-message">{{ errors.author }}</span>
         </div>
@@ -120,7 +119,7 @@
 
     <!-- CONFIRM SCREEN -->
     <div v-if="currentStep === 'confirm'" class="confirm-container">
-      <h2 class="page-title">Xác nhận thông tin</h2>
+      <h2 class="page-title">Confirm</h2>
       
       <div class="confirm-info">
         <div class="info-row">
@@ -181,7 +180,7 @@
 </template>
 
 <script>
-import bookService  from '../../api/bookService';
+import bookService from '../../api/bookService';
 
 export default {
   name: 'BookEdit',
@@ -215,7 +214,6 @@ export default {
     async loadBookData() {
       try {
         const response = await bookService.getBookDetail(this.bookId);
-        console.log('DETAIL RESPONSE:', response);
         if (response.status === 200 && response.data) {
           const book = response.data;
           this.formData = {
@@ -266,9 +264,9 @@ export default {
         this.errors.author = 'Không nhập quá 250 ký tự';
       }
       
-      if (this.formData.quantity === null ||this.formData.quantity === '' ||isNaN(this.formData.quantity) ||this.formData.quantity < 0) {
+      if (!this.formData.quantity || this.formData.quantity.toString().trim() === '') {
         this.errors.quantity = 'Hãy nhập số lượng';
-      } else if (!/^\d{1,2}$/.test(this.formData.quantity)) {
+      } else if (!/^\d{1,2}$/.test(this.formData.quantity.toString())) {
         this.errors.quantity = 'Hãy nhập số lượng ít hơn hoặc bằng 2 chữ số';
       }
       
@@ -311,7 +309,6 @@ export default {
         }
         
         const response = await bookService.updateBook(formDataToSend);
-
         
         if (response.status === 200) {
           this.currentStep = 'complete';
@@ -335,45 +332,69 @@ export default {
     }
   }
 };
-
-
 </script>
 
 <style scoped>
-.book-edit-container {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 20px;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
+/* CONTAINER */
+.book-edit-container {
+  min-height: 100vh;
+  background: #ffffff;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* FORM WRAPPER */
+.form-container,
+.confirm-container,
+.complete-container {
+  width: 100%;
+  max-width: 700px;
+  background: white;
+  border: 2px solid #e0e0e0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* HEADER */
 .page-title {
+  background: #f5f5f5;
+  padding: 20px 30px;
+  border-bottom: 2px solid #e0e0e0;
   font-size: 24px;
-  font-weight: bold;
-  margin-bottom: 30px;
-  text-align: center;
+  font-weight: 600;
   color: #333;
 }
 
-.book-form {
-  background: #fff;
+/* FORM BODY */
+.book-form,
+.confirm-info,
+.complete-container {
   padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
+/* FORM ROW */
 .form-group {
   display: grid;
-  grid-template-columns: 120px 1fr;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px ;
+  grid-template-columns: 150px 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+  align-items: start;
 }
 
 .form-group label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 600;
+  font-weight: 500;
   color: #333;
+  padding-top: 10px;
 }
 
 .form-group label.required::after {
@@ -381,178 +402,170 @@ export default {
   color: red;
 }
 
+/* INPUT */
 .form-control {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  padding: 10px 15px;
+  border: 1px solid #d0d0d0;
+  background: #f8f8f8;
   font-size: 14px;
-  transition: border-color 0.3s;
+  color: #333;
+  font-family: inherit;
 }
 
 .form-control:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: #4285f4;
+  background: white;
 }
 
 .form-control.is-invalid {
-  border-color: #dc3545;
+  border-color: #d32f2f;
 }
 
+/* SMALL INPUT (SỐ LƯỢNG) */
+#quantity {
+  max-width: 150px;
+}
+
+/* TEXTAREA */
+textarea.form-control {
+  resize: vertical;
+}
+
+/* ERROR */
 .error-message {
   display: block;
-  color: #dc3545;
-  font-size: 13px;
+  color: #d32f2f;
+  font-size: 12px;
   margin-top: 5px;
 }
 
-.avatar-preview {
-  margin-top: 15px;
+/* FILE INPUT */
+input[type="file"].form-control {
+  padding: 8px;
+  background: white;
+  max-width: 250px;
 }
 
-.avatar-preview p {
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: #555;
+/* AVATAR PREVIEW */
+.avatar-preview {
+  margin-top: 10px;
+  position: relative;
 }
 
 .avatar-preview img {
-  max-width: 200px;
-  max-height: 200px;
-  border: 2px solid #ddd;
-  border-radius: 8px;
+  width: 120px;
+  height: 120px;
   object-fit: cover;
+  border: 2px solid #d0d0d0;
+  border-radius: 4px;
 }
 
+/* ACTION BUTTONS */
 .form-actions {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 30px;
-  gap: 15px;
+  margin-top: 40px;
+  text-align: center;
 }
 
 .btn {
-  padding: 12px 30px;
   border: none;
-  border-radius: 4px;
+  padding: 12px 50px;
   font-size: 16px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.3s;
-  font-weight: 600;
+  border-radius: 2px;
+  transition: background 0.3s;
 }
 
 .btn-primary {
-  background-color: #007bff;
+  background: #4285f4;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0056b3;
+  background: #3367d6;
 }
 
 .btn-primary:disabled {
-  background-color: #6c757d;
+  background: #9e9e9e;
   cursor: not-allowed;
 }
 
 .btn-secondary {
-  background-color: #6c757d;
+  background: #757575;
   color: white;
+  margin-right: 15px;
 }
 
 .btn-secondary:hover {
-  background-color: #545b62;
+  background: #616161;
 }
 
-.confirm-container {
-  background: #fff;
-  padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+/* CONFIRM VIEW */
+.confirm-info .info-row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e0e0e0;
 }
 
-.confirm-info {
-  margin-bottom: 30px;
+.confirm-info .info-label {
+  font-weight: 500;
+  color: #666;
 }
 
-.info-row {
-  display: flex;
-  padding: 15px 0;
-  border-bottom: 1px solid #eee;
-}
-
-.info-row:last-child {
-  border-bottom: none;
-}
-
-.info-label {
-  font-weight: 600;
-  color: #555;
-  width: 150px;
-  flex-shrink: 0;
-}
-
-.info-value {
+.confirm-info .info-value {
   color: #333;
-  flex: 1;
   word-break: break-word;
 }
 
-.avatar-display img {
-  max-width: 200px;
-  max-height: 200px;
-  border: 2px solid #ddd;
-  border-radius: 8px;
-  object-fit: cover;
-}
-
+/* COMPLETE VIEW */
 .complete-container {
   text-align: center;
-  background: #fff;
-  padding: 50px 30px;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  padding: 60px 30px;
 }
 
 .success-icon {
   width: 80px;
   height: 80px;
-  background-color: #28a745;
+  background: #4caf50;
   color: white;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 50px;
+  font-size: 48px;
   margin: 0 auto 30px;
 }
 
 .success-message {
-  font-size: 22px;
+  font-size: 24px;
   color: #333;
   margin-bottom: 30px;
+  font-weight: 500;
 }
 
+/* RESPONSIVE */
 @media (max-width: 768px) {
-  .book-edit-container {
-    padding: 10px;
+  .form-group,
+  .confirm-info .info-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 
-  .form-actions {
-    flex-direction: column;
-  }
-
-  .btn {
-    width: 100%;
-  }
-
-  .info-row {
-    flex-direction: column;
-  }
-
+  .form-group label,
   .info-label {
-    width: 100%;
-    margin-bottom: 5px;
+    padding-top: 0;
+  }
+
+  .btn-secondary {
+    margin-right: 0;
+    margin-bottom: 10px;
   }
 }
+
+
 </style>
