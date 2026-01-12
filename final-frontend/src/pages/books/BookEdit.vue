@@ -3,7 +3,7 @@
     <!-- INPUT SCREEN -->
     <div v-if="currentStep === 'input'" class="form-container">
       <h2 class="page-title">Sửa Sách</h2>
-      
+
       <form @submit.prevent="handleSubmit" class="book-form">
         <!-- Tên sách -->
         <div class="form-group">
@@ -16,7 +16,9 @@
             :class="{ 'is-invalid': errors.name }"
             maxlength="100"
           />
-          <span v-if="errors.name" class="error-message">{{ errors.name }}</span>
+          <span v-if="errors.name" class="error-message">{{
+            errors.name
+          }}</span>
         </div>
 
         <!-- Thể loại -->
@@ -34,7 +36,9 @@
             <option value="Manga">Manga</option>
             <option value="Sách giáo khóa">Sách giáo khóa</option>
           </select>
-          <span v-if="errors.category" class="error-message">{{ errors.category }}</span>
+          <span v-if="errors.category" class="error-message">{{
+            errors.category
+          }}</span>
         </div>
 
         <!-- Tác giả -->
@@ -48,7 +52,9 @@
             :class="{ 'is-invalid': errors.author }"
             maxlength="250"
           />
-          <span v-if="errors.author" class="error-message">{{ errors.author }}</span>
+          <span v-if="errors.author" class="error-message">{{
+            errors.author
+          }}</span>
         </div>
 
         <!-- Số lượng -->
@@ -62,7 +68,9 @@
             :class="{ 'is-invalid': errors.quantity }"
             maxlength="2"
           />
-          <span v-if="errors.quantity" class="error-message">{{ errors.quantity }}</span>
+          <span v-if="errors.quantity" class="error-message">{{
+            errors.quantity
+          }}</span>
         </div>
 
         <!-- Mô tả chi tiết -->
@@ -76,7 +84,9 @@
             rows="5"
             maxlength="1000"
           ></textarea>
-          <span v-if="errors.description" class="error-message">{{ errors.description }}</span>
+          <span v-if="errors.description" class="error-message">{{
+            errors.description
+          }}</span>
         </div>
 
         <!-- Avatar -->
@@ -90,14 +100,16 @@
             :class="{ 'is-invalid': errors.avatar }"
             accept="image/*"
           />
-          <span v-if="errors.avatar" class="error-message">{{ errors.avatar }}</span>
-          
+          <span v-if="errors.avatar" class="error-message">{{
+            errors.avatar
+          }}</span>
+
           <!-- Preview current avatar -->
           <div v-if="currentAvatar && !newAvatar" class="avatar-preview">
             <p>Avatar hiện tại:</p>
             <img :src="currentAvatar" alt="Current Avatar" />
           </div>
-          
+
           <!-- Preview new avatar -->
           <div v-if="newAvatar" class="avatar-preview">
             <p>Avatar mới:</p>
@@ -110,60 +122,57 @@
           <button type="button" @click="goBack" class="btn btn-secondary">
             Quay lại
           </button>
-          <button type="submit" class="btn btn-primary">
-            Xác nhận
-          </button>
+          <button type="submit" class="btn btn-primary">Xác nhận</button>
         </div>
       </form>
     </div>
 
     <!-- CONFIRM SCREEN -->
     <div v-if="currentStep === 'confirm'" class="confirm-container">
-      <h2 class="page-title">Xác nhận thông tin</h2>
-      
+      <h2 class="page-title">Confirm</h2>
+
       <div class="confirm-info">
         <div class="info-row">
           <span class="info-label">Tên sách:</span>
           <span class="info-value">{{ formData.name }}</span>
         </div>
-        
+
         <div class="info-row">
           <span class="info-label">Thể loại:</span>
           <span class="info-value">{{ formData.category }}</span>
         </div>
-        
+
         <div class="info-row">
           <span class="info-label">Tác giả:</span>
           <span class="info-value">{{ formData.author }}</span>
         </div>
-        
+
         <div class="info-row">
           <span class="info-label">Số lượng:</span>
           <span class="info-value">{{ formData.quantity }}</span>
         </div>
-        
+
         <div class="info-row">
           <span class="info-label">Mô tả chi tiết:</span>
           <span class="info-value">{{ formData.description }}</span>
         </div>
-        
+
         <div class="info-row">
           <span class="info-label">Avatar:</span>
           <div class="avatar-display">
-            <img 
-              :src="newAvatar || currentAvatar" 
-              alt="Book Avatar" 
-            />
+            <img :src="newAvatar || currentAvatar" alt="Book Avatar" />
           </div>
         </div>
       </div>
 
       <div class="form-actions">
-        <button @click="backToInput" class="btn btn-secondary">
-          Sửa lại
-        </button>
-        <button @click="handleUpdate" class="btn btn-primary" :disabled="isSubmitting">
-          {{ isSubmitting ? 'Đang xử lý...' : 'Xác nhận' }}
+        <button @click="backToInput" class="btn btn-secondary">Sửa lại</button>
+        <button
+          @click="handleUpdate"
+          class="btn btn-primary"
+          :disabled="isSubmitting"
+        >
+          {{ isSubmitting ? "Đang xử lý..." : "Xác nhận" }}
         </button>
       </div>
     </div>
@@ -180,26 +189,26 @@
 </template>
 
 <script>
-import bookService from '../../api/bookService';
+import bookService from "../../api/bookService";
 
 export default {
-  name: 'BookEdit',
+  name: "BookEdit",
   data() {
     return {
-      currentStep: 'input',
+      currentStep: "input",
       bookId: null,
       formData: {
-        name: '',
-        category: '',
-        author: '',
-        quantity: '',
-        description: '',
-        avatar: null
+        name: "",
+        category: "",
+        author: "",
+        quantity: "",
+        description: "",
+        avatar: null,
       },
-      currentAvatar: '',
+      currentAvatar: "",
       newAvatar: null,
       errors: {},
-      isSubmitting: false
+      isSubmitting: false,
     };
   },
   mounted() {
@@ -207,7 +216,7 @@ export default {
     if (this.bookId) {
       this.loadBookData();
     } else {
-      this.$router.push('/books/search');
+      this.$router.push("/books/search");
     }
   },
   methods: {
@@ -217,22 +226,22 @@ export default {
         if (response.status === 200 && response.data) {
           const book = response.data;
           this.formData = {
-            name: book.name || '',
-            category: book.category || '',
-            author: book.author || '',
-            quantity: book.quantity ? book.quantity.toString() : '',
-            description: book.description || '',
-            avatar: null
+            name: book.name || "",
+            category: book.category || "",
+            author: book.author || "",
+            quantity: book.quantity ? book.quantity.toString() : "",
+            description: book.description || "",
+            avatar: null,
           };
-          this.currentAvatar = book.avatar ? `/web/avatar/${book.avatar}` : '';
+          this.currentAvatar = book.avatar ? `/web/avatar/${book.avatar}` : "";
         }
       } catch (error) {
-        console.error('Lỗi khi tải dữ liệu sách:', error);
-        alert('Không thể tải thông tin sách. Vui lòng thử lại.');
-        this.$router.push('/books/search');
+        console.error("Lỗi khi tải dữ liệu sách:", error);
+        alert("Không thể tải thông tin sách. Vui lòng thử lại.");
+        this.$router.push("/books/search");
       }
     },
-    
+
     handleFileChange(event) {
       const file = event.target.files[0];
       if (file) {
@@ -244,127 +253,163 @@ export default {
         reader.readAsDataURL(file);
       }
     },
-    
+
     validateForm() {
       this.errors = {};
-      
-      if (!this.formData.name || this.formData.name.trim() === '') {
-        this.errors.name = 'Hãy nhập tên sách.';
+
+      if (!this.formData.name || this.formData.name.trim() === "") {
+        this.errors.name = "Hãy nhập tên sách.";
       } else if (this.formData.name.length > 100) {
-        this.errors.name = 'Không nhập quá 100 ký tự';
+        this.errors.name = "Không nhập quá 100 ký tự";
       }
-      
+
       if (!this.formData.category) {
-        this.errors.category = 'Hãy chọn thể loại';
+        this.errors.category = "Hãy chọn thể loại";
       }
-      
-      if (!this.formData.author || this.formData.author.trim() === '') {
-        this.errors.author = 'Hãy nhập tên tác giả';
+
+      if (!this.formData.author || this.formData.author.trim() === "") {
+        this.errors.author = "Hãy nhập tên tác giả";
       } else if (this.formData.author.length > 250) {
-        this.errors.author = 'Không nhập quá 250 ký tự';
+        this.errors.author = "Không nhập quá 250 ký tự";
       }
-      
-      if (!this.formData.quantity || this.formData.quantity.toString().trim() === '') {
-        this.errors.quantity = 'Hãy nhập số lượng';
+
+      if (
+        !this.formData.quantity ||
+        this.formData.quantity.toString().trim() === ""
+      ) {
+        this.errors.quantity = "Hãy nhập số lượng";
       } else if (!/^\d{1,2}$/.test(this.formData.quantity.toString())) {
-        this.errors.quantity = 'Hãy nhập số lượng ít hơn hoặc bằng 2 chữ số';
+        this.errors.quantity = "Hãy nhập số lượng ít hơn hoặc bằng 2 chữ số";
       }
-      
-      if (!this.formData.description || this.formData.description.trim() === '') {
-        this.errors.description = 'Hãy nhập mô tả chi tiết';
+
+      if (
+        !this.formData.description ||
+        this.formData.description.trim() === ""
+      ) {
+        this.errors.description = "Hãy nhập mô tả chi tiết";
       } else if (this.formData.description.length > 1000) {
-        this.errors.description = 'Không nhập quá 1000 ký tự';
+        this.errors.description = "Không nhập quá 1000 ký tự";
       }
-      
+
       if (!this.currentAvatar && !this.formData.avatar) {
-        this.errors.avatar = 'Hãy chọn avatar';
+        this.errors.avatar = "Hãy chọn avatar";
       }
-      
+
       return Object.keys(this.errors).length === 0;
     },
-    
+
     handleSubmit() {
       if (this.validateForm()) {
-        this.currentStep = 'confirm';
+        this.currentStep = "confirm";
       }
     },
-    
+
     backToInput() {
-      this.currentStep = 'input';
+      this.currentStep = "input";
     },
-    
+
     async handleUpdate() {
       this.isSubmitting = true;
       try {
         const formDataToSend = new FormData();
-        formDataToSend.append('id', this.bookId);
-        formDataToSend.append('name', this.formData.name);
-        formDataToSend.append('category', this.formData.category);
-        formDataToSend.append('author', this.formData.author);
-        formDataToSend.append('quantity', this.formData.quantity);
-        formDataToSend.append('description', this.formData.description);
-        
+        formDataToSend.append("id", this.bookId);
+        formDataToSend.append("name", this.formData.name);
+        formDataToSend.append("category", this.formData.category);
+        formDataToSend.append("author", this.formData.author);
+        formDataToSend.append("quantity", this.formData.quantity);
+        formDataToSend.append("description", this.formData.description);
+
         if (this.formData.avatar) {
-          formDataToSend.append('avatar', this.formData.avatar);
+          formDataToSend.append("avatar", this.formData.avatar);
         }
-        
+
         const response = await bookService.updateBook(formDataToSend);
-        
+
         if (response.status === 200) {
-          this.currentStep = 'complete';
+          this.currentStep = "complete";
         } else {
-          alert(response.message || 'Có lỗi xảy ra khi cập nhật sách.');
+          alert(response.message || "Có lỗi xảy ra khi cập nhật sách.");
         }
       } catch (error) {
-        console.error('Lỗi khi cập nhật sách:', error);
-        alert('Có lỗi xảy ra. Vui lòng thử lại.');
+        console.error("Lỗi khi cập nhật sách:", error);
+        alert("Có lỗi xảy ra. Vui lòng thử lại.");
       } finally {
         this.isSubmitting = false;
       }
     },
-    
+
     goToHome() {
-      this.$router.push('/');
+      this.$router.push("/");
     },
-    
+
     goBack() {
-      this.$router.push('/books/search');
-    }
-  }
+      this.$router.push("/books/search");
+    },
+  },
 };
 </script>
 
 <style scoped>
-.book-edit-container {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 20px;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
+/* CONTAINER */
+.book-edit-container {
+  min-height: 100vh;
+  background: #ffffff;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* FORM WRAPPER */
+.form-container,
+.confirm-container,
+.complete-container {
+  width: 100%;
+  max-width: 700px;
+  background: white;
+  border: 2px solid #e0e0e0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* HEADER */
 .page-title {
+  background: #f5f5f5;
+  padding: 20px 30px;
+  border-bottom: 2px solid #e0e0e0;
   font-size: 24px;
-  font-weight: bold;
-  margin-bottom: 30px;
-  text-align: center;
+  font-weight: 600;
   color: #333;
 }
 
-.book-form {
-  background: #fff;
+/* FORM BODY */
+.book-form,
+.confirm-info,
+.complete-container {
   padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
+/* FORM ROW */
 .form-group {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 20px;
   margin-bottom: 20px;
+  align-items: start;
 }
 
 .form-group label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 600;
+  font-weight: 500;
   color: #333;
+  padding-top: 10px;
 }
 
 .form-group label.required::after {
@@ -372,178 +417,168 @@ export default {
   color: red;
 }
 
+/* INPUT */
 .form-control {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  padding: 10px 15px;
+  border: 1px solid #d0d0d0;
+  background: #f8f8f8;
   font-size: 14px;
-  transition: border-color 0.3s;
+  color: #333;
+  font-family: inherit;
 }
 
 .form-control:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: #4285f4;
+  background: white;
 }
 
 .form-control.is-invalid {
-  border-color: #dc3545;
+  border-color: #d32f2f;
 }
 
+/* SMALL INPUT (SỐ LƯỢNG) */
+#quantity {
+  max-width: 150px;
+}
+
+/* TEXTAREA */
+textarea.form-control {
+  resize: vertical;
+}
+
+/* ERROR */
 .error-message {
   display: block;
-  color: #dc3545;
-  font-size: 13px;
+  color: #d32f2f;
+  font-size: 12px;
   margin-top: 5px;
 }
 
-.avatar-preview {
-  margin-top: 15px;
+/* FILE INPUT */
+input[type="file"].form-control {
+  padding: 8px;
+  background: white;
+  max-width: 250px;
 }
 
-.avatar-preview p {
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: #555;
+/* AVATAR PREVIEW */
+.avatar-preview {
+  margin-top: 10px;
+  position: relative;
 }
 
 .avatar-preview img {
-  max-width: 200px;
-  max-height: 200px;
-  border: 2px solid #ddd;
-  border-radius: 8px;
+  width: 120px;
+  height: 120px;
   object-fit: cover;
+  border: 2px solid #d0d0d0;
+  border-radius: 4px;
 }
 
+/* ACTION BUTTONS */
 .form-actions {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 30px;
-  gap: 15px;
+  margin-top: 40px;
+  text-align: center;
 }
 
 .btn {
-  padding: 12px 30px;
   border: none;
-  border-radius: 4px;
+  padding: 12px 50px;
   font-size: 16px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.3s;
-  font-weight: 600;
+  border-radius: 2px;
+  transition: background 0.3s;
 }
 
 .btn-primary {
-  background-color: #007bff;
+  background: #4285f4;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0056b3;
+  background: #3367d6;
 }
 
 .btn-primary:disabled {
-  background-color: #6c757d;
+  background: #9e9e9e;
   cursor: not-allowed;
 }
 
 .btn-secondary {
-  background-color: #6c757d;
+  background: #757575;
   color: white;
+  margin-right: 15px;
 }
 
 .btn-secondary:hover {
-  background-color: #545b62;
+  background: #616161;
 }
 
-.confirm-container {
-  background: #fff;
-  padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+/* CONFIRM VIEW */
+.confirm-info .info-row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e0e0e0;
 }
 
-.confirm-info {
-  margin-bottom: 30px;
+.confirm-info .info-label {
+  font-weight: 500;
+  color: #666;
 }
 
-.info-row {
-  display: flex;
-  padding: 15px 0;
-  border-bottom: 1px solid #eee;
-}
-
-.info-row:last-child {
-  border-bottom: none;
-}
-
-.info-label {
-  font-weight: 600;
-  color: #555;
-  width: 150px;
-  flex-shrink: 0;
-}
-
-.info-value {
+.confirm-info .info-value {
   color: #333;
-  flex: 1;
   word-break: break-word;
 }
 
-.avatar-display img {
-  max-width: 200px;
-  max-height: 200px;
-  border: 2px solid #ddd;
-  border-radius: 8px;
-  object-fit: cover;
-}
-
+/* COMPLETE VIEW */
 .complete-container {
   text-align: center;
-  background: #fff;
-  padding: 50px 30px;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  padding: 60px 30px;
 }
 
 .success-icon {
   width: 80px;
   height: 80px;
-  background-color: #28a745;
+  background: #4caf50;
   color: white;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 50px;
+  font-size: 48px;
   margin: 0 auto 30px;
 }
 
 .success-message {
-  font-size: 22px;
+  font-size: 24px;
   color: #333;
   margin-bottom: 30px;
+  font-weight: 500;
 }
 
+/* RESPONSIVE */
 @media (max-width: 768px) {
-  .book-edit-container {
-    padding: 10px;
+  .form-group,
+  .confirm-info .info-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 
-  .form-actions {
-    flex-direction: column;
-  }
-
-  .btn {
-    width: 100%;
-  }
-
-  .info-row {
-    flex-direction: column;
-  }
-
+  .form-group label,
   .info-label {
-    width: 100%;
-    margin-bottom: 5px;
+    padding-top: 0;
+  }
+
+  .btn-secondary {
+    margin-right: 0;
+    margin-bottom: 10px;
   }
 }
 </style>

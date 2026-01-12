@@ -52,7 +52,7 @@ class LedgerController {
     }
 
     /**
-     * No 10: Thực hiện tìm kiếm nâng cao (Phần của Trưởng nhóm)
+     * No 10: Thực hiện tìm kiếm nâng cao
      */
     public function advancedSearch() {
         try {
@@ -64,9 +64,10 @@ class LedgerController {
                 'status' => $input['status'] ?? null,
                 'overdue_level' => $input['overdue_level'] ?? null
             ];
-            $page = $input['page'] ?? 1;
 
-            // Sử dụng hàm search nâng cao mà bạn đã viết trong Model
+            // ÉP KIỂU VÀ KIỂM TRA PAGE (Rất quan trọng)
+            $page = (isset($input['page']) && is_numeric($input['page'])) ? (int)$input['page'] : 1;
+
             $result = $this->transactionModel->no10_advancedSearch($filters, $page);
 
             sendResponse(200, "Tìm thấy " . $result['pagination']['total'] . " bản ghi", $result);

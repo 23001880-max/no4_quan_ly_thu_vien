@@ -49,7 +49,9 @@
 
       <div class="button-group">
         <button @click="handleReset" class="btn btn-reset">Reset</button>
-        <button @click="handleSearch" class="btn btn-search">Tìm kiếm</button>
+        <button @click="handleSearch(1)" class="btn btn-search">
+          Tìm kiếm
+        </button>
       </div>
     </div>
 
