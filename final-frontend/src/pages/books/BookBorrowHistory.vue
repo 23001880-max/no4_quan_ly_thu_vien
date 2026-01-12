@@ -5,14 +5,6 @@
       <h1>📖 Lịch Sử Mượn Sách</h1>
     </div>
 
-    <!-- DEBUG INFO (Xóa sau khi fix xong) -->
-    <div v-if="debugMode" class="debug-info">
-      <p><strong>Debug Info:</strong></p>
-      <p>Books loaded: {{ bookOptions.length }}</p>
-      <p>Users loaded: {{ userOptions.length }}</p>
-      <p>Loading: {{ loading }}</p>
-      <p>Error: {{ error }}</p>
-    </div>
 
     <!-- SEARCH FORM -->
     <div class="search-form">
