@@ -2,7 +2,7 @@
 
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
+header("Access-Control-Allow-Headers: Content-Type, Authorization");
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { exit; }
 
 require_once __DIR__ . '/app/common/helper.php';
@@ -23,9 +23,12 @@ if (!empty($rawBody) && stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/jso
 }
 $payload = array_merge($jsonPayload, $_POST);
 
-$action = $_GET['action'] ?? ($payload['action'] ?? 'reset_password');
+$action = $_GET['action'] ?? ($payload['action'] ?? 'login');
 
 switch ($action) {
+    case 'login':
+        $authController->no1_login($payload);
+        break;
     case 'request_reset_password':
         $authController->no2_requestResetPassword($payload);
         break;

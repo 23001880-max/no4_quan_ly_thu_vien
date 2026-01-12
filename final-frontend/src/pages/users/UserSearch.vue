@@ -157,7 +157,6 @@
         </button>
       </div>
     </div>
-
   </div>
 </template>
 
@@ -170,7 +169,7 @@ export default {
     return {
       searchParams: {
         type: "",
-        keyword: ""
+        keyword: "",
       },
       users: [],
       loading: false,
@@ -224,8 +223,8 @@ export default {
     },
     goToEdit(id) {
       this.$router.push({ name: "UserEdit", params: { id } });
-    }
-  }
+    },
+  },
 };
 </script>
 
@@ -328,7 +327,7 @@ export default {
 }
 
 .custom-table th {
-  background: #343a40;
+  background: #4a7bb7;
   color: #fff;
   white-space: nowrap;
 }
