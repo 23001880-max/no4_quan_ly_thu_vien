@@ -1,0 +1,146 @@
+import apiClient from "./axios";
+
+/**
+ * User Service
+ * API calls for user-related operations
+ * Used by: No 6 (Search), No 7 (Create), No 8 (Edit), No 13 (History)
+ */
+
+const userService = {
+  /**
+   * No 7: Create new user
+   * @param {Object} userData - User data object
+   * @param {File} avatarFile - Avatar image file
+   * @returns {Promise} API response
+   */
+  async createUser(userData, avatarFile) {
+    try {
+      // Create FormData to handle file upload
+      const formData = new FormData();
+      formData.append("type", userData.type);
+      formData.append("name", userData.name);
+      formData.append("user_code", userData.user_code);
+      formData.append("description", userData.description);
+
+      if (avatarFile) {
+        formData.append("avatar", avatarFile);
+      }
+
+      // Send POST request
+      const response = await apiClient.post(
+        "users.php?action=create",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      // Re-throw error with message from server if available
+      if (error.response && error.response.data) {
+        throw new Error(
+          error.response.data.message || "Lỗi khi tạo người dùng"
+        );
+      }
+      throw new Error("Không thể kết nối đến server");
+    }
+  },
+
+  /**
+   * No 6: Search users
+   * @param {Object} params - { type, keyword }
+   * @returns {Promise} List of users
+   */
+  async searchUsers(params) {
+    try {
+      const response = await apiClient.get("users.php", {
+        params: {
+          action: "search",
+          type: params.type,
+          keyword: params.keyword,
+        },
+      });
+      return response.data;
+    } catch (error) {
+      if (error.response && error.response.data) {
+        throw new Error(
+          error.response.data.message || "Lỗi khi tìm kiếm"
+        );
+      }
+      throw new Error("Không thể kết nối đến server");
+    }
+  },
+
+  /**
+   * No 8: Get user by ID
+   * @param {number} id - User ID
+   * @returns {Promise} User data
+   */
+  async getUserById(id) {
+    try {
+      const response = await apiClient.get(`users.php?action=get&id=${id}`);
+      return response.data;
+    } catch (error) {
+      if (error.response && error.response.data) {
+        throw new Error(
+          error.response.data.message || "Lỗi khi lấy thông tin người dùng"
+        );
+      }
+      throw new Error("Không thể kết nối đến server");
+    }
+  },
+
+  /**
+   * No 8: Update user
+   * @param {number} id - User ID
+   * @param {Object} userData - User data object
+   * @param {File} avatarFile - Avatar image file (optional)
+   * @returns {Promise} API response
+   */
+  async updateUser(id, userData, avatarFile) {
+    try {
+      // Create FormData to handle file upload
+      const formData = new FormData();
+      formData.append("id", id);
+      formData.append("type", userData.type);
+      formData.append("name", userData.name);
+      formData.append("user_code", userData.user_code);
+      formData.append("description", userData.description);
+      formData.append("existing_avatar", userData.existing_avatar || "");
+
+      if (avatarFile) {
+        formData.append("avatar", avatarFile);
+      }
+
+      // Send POST request
+      const response = await apiClient.post("users.php?action=edit", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      return response.data;
+    } catch (error) {
+      // Re-throw error with message from server if available
+      if (error.response && error.response.data) {
+        throw new Error(
+          error.response.data.message || "Lỗi khi cập nhật người dùng"
+        );
+      }
+      throw new Error("Không thể kết nối đến server");
+    }
+  },
+
+  /**
+   * No 13: Get user borrow history (to be implemented)
+   */
+  async getUserBorrowHistory(userId) {
+    // To be implemented by No 13
+    throw new Error("Borrow history function not implemented yet");
+  },
+};
+
+export default userService;

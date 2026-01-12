@@ -1,64 +1,74 @@
 <?php
-// Enable error reporting
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
 
-// Set headers for CORS
+// 1. Cấu hình Headers & CORS (Hợp nhất từ cả 2 nhánh)
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
-header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE");
+header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
 
-// Include required files
+// Xử lý Preflight request cho Axios
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit();
+}
+
+// 2. Nhúng các file hệ thống
 require_once __DIR__ . '/app/common/db.php';
+require_once __DIR__ . '/app/common/helper.php'; // Đảm bảo có hàm sendResponse
 require_once __DIR__ . '/app/controller/BookController.php';
 
-// Get database connection
-$database = new Database();
-$db = $database->getConnection();
+try {
+    // 3. Khởi tạo kết nối Database và Controller
+    $database = new Database();
+    $db = $database->getConnection();
+    $bookController = new BookController($db);
 
-// Initialize BookController
-$bookController = new BookController($db);
+    // 4. Lấy hành động từ URL (Ví dụ: books.php?action=search)
+    $action = $_GET['action'] ?? '';
 
-// Get request method
-$method = $_SERVER['REQUEST_METHOD'];
+    // 5. Điều hướng logic (Router)
+    switch ($action) {
+        case 'search':
+            // --- Logic của No3 (Tìm kiếm) ---
+            if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+                sendResponse(405, 'Phương thức không hợp lệ (Cần GET)');
+            }
 
-// Handle GET request (Search books)
-if ($method === 'GET') {
-    // Get query parameters
-    $category = isset($_GET['category']) ? $_GET['category'] : null;
-    $keyword = isset($_GET['keyword']) ? $_GET['keyword'] : null;
-    $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-    
-    // Validate page number
-    if ($page < 1) {
-        $page = 1;
+            $category = $_GET['category'] ?? null;
+            $keyword = $_GET['keyword'] ?? null;
+            $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+            if ($page < 1) $page = 1;
+
+            $result = $bookController->search($category, $keyword, $page);
+            
+            if ($result['success']) {
+                sendResponse(200, 'Lấy danh sách thành công', $result['data']);
+            } else {
+                sendResponse(500, $result['message']);
+            }
+            break;
+
+        case 'create':
+            // --- Logic của No4 (Đăng ký mới) ---
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                sendResponse(405, 'Phương thức không hợp lệ (Cần POST)');
+            }
+
+            // Gọi hàm xử lý thêm sách (No4 đã viết trong Controller)
+            $bookController->create();
+            break;
+
+        case 'edit':
+            // Dự phòng cho No5 (Sửa sách)
+            sendResponse(200, 'Tính năng sửa đang phát triển');
+            break;
+
+        default:
+            sendResponse(400, 'Action không hợp lệ hoặc thiếu action');
+            break;
     }
-    
-    try {
-        // Call search method
-        $result = $bookController->search($category, $keyword, $page);
-        
-        // Send response
-        if ($result['success']) {
-            sendResponse(200, 'Books retrieved successfully', $result['data']);
-        } else {
-            sendResponse(500, $result['message'], [
-                'error' => $result['error'] ?? null,
-                'debug' => $result['debug'] ?? null
-            ]);
-        }
-    } catch (Exception $e) {
-        sendResponse(500, 'An error occurred', [
-            'error' => $e->getMessage(),
-            'trace' => $e->getTraceAsString(),
-            'file' => $e->getFile(),
-            'line' => $e->getLine()
-        ]);
-    }
+
+} catch (Exception $e) {
+    // Xử lý lỗi hệ thống chung
+    sendResponse(500, 'Lỗi hệ thống: ' . $e->getMessage());
 }
-// Handle other HTTP methods (POST, PUT, DELETE) as needed
-else {
-    sendResponse(405, 'Method not allowed');
-}
-?>

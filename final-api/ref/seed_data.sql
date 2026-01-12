@@ -1,12 +1,12 @@
 -- SEED DATA FOR LIBRARY MANAGEMENT
 -- Ngay cap nhat: 30/12/2025 (khop voi Master Schema)
 
-SET FOREIGN_KEY_CHECKS = 0;
-TRUNCATE TABLE book_transactions;
-TRUNCATE TABLE books;
-TRUNCATE TABLE users;
-TRUNCATE TABLE admins;
-SET FOREIGN_KEY_CHECKS = 1;
+-- SET FOREIGN_KEY_CHECKS = 0;
+-- TRUNCATE TABLE book_transactions;
+-- TRUNCATE TABLE books;
+-- TRUNCATE TABLE users;
+-- TRUNCATE TABLE admins;
+-- SET FOREIGN_KEY_CHECKS = 1;
 
 -- 1. DU LIEU NGUOI DUNG (identity_code)
 INSERT INTO users (id, type, name, identity_code, avatar) VALUES
