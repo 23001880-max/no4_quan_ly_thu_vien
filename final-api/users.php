@@ -47,9 +47,21 @@ try {
             $controller->create();
             break;
 
+        case 'get':
+            // No 8: Get User Detail
+            if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+                sendResponse(405, 'Method Not Allowed (Expected GET)');
+            }
+            $id = $_GET['id'] ?? null;
+            $controller->getDetail($id);
+            break;
+
         case 'edit':
-            // No 8: Edit User
-            sendResponse(200, 'Edit function under construction');
+            // No 8: Edit User (Update)
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                sendResponse(405, 'Method Not Allowed (Expected POST)');
+            }
+            $controller->update();
             break;
 
         default:

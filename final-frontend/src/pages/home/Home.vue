@@ -25,8 +25,8 @@
             <td><router-link to="/ledger/advanced">Tìm kiếm</router-link></td>
           </tr>
           <tr>
-            <td><router-link to="/users/create">Thêm mới</router-link></td>
-            <td><router-link to="/books/create">Thêm mới</router-link></td>
+            <td><router-link to="/users/create">Đăng ký</router-link></td>
+            <td><router-link to="/books/create">Đăng ký</router-link></td>
             <td><router-link to="/borrow">Thêm mới</router-link></td>
           </tr>
           <!-- Chức năng Số 10 của bạn -->

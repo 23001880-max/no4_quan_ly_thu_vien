@@ -19,7 +19,7 @@ const userService = {
       const formData = new FormData();
       formData.append("type", userData.type);
       formData.append("name", userData.name);
-      formData.append("user_code", userData.user_code);
+      formData.append("identity_code", userData.user_code);
       formData.append("description", userData.description);
 
       if (avatarFile) {
@@ -66,9 +66,7 @@ const userService = {
       return response.data;
     } catch (error) {
       if (error.response && error.response.data) {
-        throw new Error(
-          error.response.data.message || "Lỗi khi tìm kiếm"
-        );
+        throw new Error(error.response.data.message || "Lỗi khi tìm kiếm");
       }
       throw new Error("Không thể kết nối đến server");
     }
@@ -107,7 +105,7 @@ const userService = {
       formData.append("id", id);
       formData.append("type", userData.type);
       formData.append("name", userData.name);
-      formData.append("user_code", userData.user_code);
+      formData.append("identity_code", userData.user_code);
       formData.append("description", userData.description);
       formData.append("existing_avatar", userData.existing_avatar || "");
 
