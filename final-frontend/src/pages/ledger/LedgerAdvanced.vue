@@ -231,7 +231,7 @@ onMounted(() => {
   font-size: 16px;
 }
 .btn-search {
-  background: #409eff;
+  background: #4a7bb7;
   color: white;
 }
 .btn-reset {
@@ -249,7 +249,7 @@ onMounted(() => {
   background: white;
 }
 .ledger-table th {
-  background: #333;
+  background: #4a7bb7;
   color: white;
   padding: 12px;
   text-align: left;

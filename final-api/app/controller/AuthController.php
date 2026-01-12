@@ -13,6 +13,69 @@ class AuthController
     }
 
     /**
+     * No1 - Login
+     * Body: login_id (required, min 4), password (required, min 6)
+     * Returns: token, login_id, login_time
+     */
+    public function no1_login(array $payload)
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            sendResponse(405, 'Phương thức không được hỗ trợ. Sử dụng POST.');
+        }
+
+        $loginId = inputClean($payload['login_id'] ?? '');
+        $password = $payload['password'] ?? '';
+
+        // Validation
+        if ($loginId === '') {
+            sendResponse(400, 'Hãy nhập login id');
+        }
+
+        if (strlen($loginId) < 4) {
+            sendResponse(400, 'Hãy nhập login id tối thiểu 4 ký tự');
+        }
+
+        if ($password === '') {
+            sendResponse(400, 'Hãy nhập mật khẩu');
+        }
+
+        if (strlen($password) < 6) {
+            sendResponse(400, 'Hãy nhập mật khẩu tối thiểu 6 ký tự');
+        }
+
+        try {
+            // Query admin by login_id
+            $stmt = $this->conn->prepare('SELECT * FROM admins WHERE login_id = :login_id AND actived_flag = 1 LIMIT 1');
+            $stmt->execute([':login_id' => $loginId]);
+            $admin = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$admin) {
+                sendResponse(401, 'Login id hoặc mật khẩu không đúng');
+            }
+
+            // Verify password
+            if (!password_verify($password, $admin['password'])) {
+                sendResponse(401, 'Login id hoặc mật khẩu không đúng');
+            }
+
+            // Generate token (simple JWT-like token)
+            $token = base64_encode(json_encode([
+                'id' => $admin['id'],
+                'login_id' => $admin['login_id'],
+                'timestamp' => time()
+            ]));
+
+            sendResponse(200, 'Đăng nhập thành công', [
+                'token' => $token,
+                'login_id' => $admin['login_id'],
+                'login_time' => date('Y-m-d H:i:s')
+            ]);
+        } catch (Exception $e) {
+            sendResponse(500, 'Lỗi máy chủ: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * No2 - Request reset password
      * Body: login_id (required, min 4, must exist)
      * Sets reset_password_token = microtime(true).

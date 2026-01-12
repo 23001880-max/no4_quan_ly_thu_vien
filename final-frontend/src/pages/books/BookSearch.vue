@@ -242,7 +242,7 @@ onMounted(fetchBooks);
   margin-top: 10px;
 }
 .main-table th {
-  background: #333;
+  background: #4a7bb7;
   color: white;
   padding: 12px;
   text-align: left;

@@ -1,7 +1,7 @@
 -- database.sql
 -- Database: library_db
 
-SET FOREIGN_KEY_CHECKS = 0;
+-- SET FOREIGN_KEY_CHECKS = 0;
 
 -- 1. Bảng quản trị
 DROP TABLE IF EXISTS admins;
@@ -62,4 +62,4 @@ CREATE TABLE book_transactions (
     CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-SET FOREIGN_KEY_CHECKS = 1;
+-- SET FOREIGN_KEY_CHECKS = 1;

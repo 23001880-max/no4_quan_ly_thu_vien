@@ -1,11 +1,9 @@
 <template>
   <div class="user-search-page container-fluid">
-
     <!-- SEARCH -->
     <div class="card shadow-sm mb-4 search-card">
       <div class="card-body">
         <div class="login-style-form">
-
           <!-- Phân loại -->
           <div class="search-row">
             <label class="search-label">Phân loại</label>
@@ -33,12 +31,17 @@
 
           <!-- Button -->
           <div class="search-btn-wrap">
-            <button class="btn btn-primary btn-lg btn-block login-btn" @click="handleSearch">
-              <span v-if="loading" class="spinner-border spinner-border-sm mr-2"></span>
+            <button
+              class="btn btn-primary btn-lg btn-block login-btn"
+              @click="handleSearch"
+            >
+              <span
+                v-if="loading"
+                class="spinner-border spinner-border-sm mr-2"
+              ></span>
               Tìm kiếm
             </button>
           </div>
-
         </div>
       </div>
     </div>
@@ -46,7 +49,6 @@
     <!-- RESULT -->
     <div class="card shadow-sm result-card">
       <div class="card-body">
-
         <p class="font-weight-bold text-success mb-3">
           <i class="fa fa-list-ul mr-1"></i>
           Số người dùng tìm thấy: {{ users.length }}
@@ -77,7 +79,7 @@
                     class="badge type-badge"
                     :class="user.type == 1 ? 'badge-info' : 'badge-warning'"
                   >
-                    {{ user.type == 1 ? 'Sinh viên' : 'Giáo viên' }}
+                    {{ user.type == 1 ? "Sinh viên" : "Giáo viên" }}
                   </span>
                 </td>
 
@@ -85,10 +87,16 @@
 
                 <td class="text-center">
                   <div class="action-cell">
-                    <button class="btn btn-outline-danger btn-sm" @click="confirmDelete(user)">
+                    <button
+                      class="btn btn-outline-danger btn-sm"
+                      @click="confirmDelete(user)"
+                    >
                       Xóa
                     </button>
-                    <button class="btn btn-success btn-sm" @click="goToEdit(user.id)">
+                    <button
+                      class="btn btn-success btn-sm"
+                      @click="goToEdit(user.id)"
+                    >
                       Sửa
                     </button>
                   </div>
@@ -104,10 +112,8 @@
             </tbody>
           </table>
         </div>
-
       </div>
     </div>
-
   </div>
 </template>
 
@@ -120,10 +126,10 @@ export default {
     return {
       searchParams: {
         type: "",
-        keyword: ""
+        keyword: "",
       },
       users: [],
-      loading: false
+      loading: false,
     };
   },
   mounted() {
@@ -148,8 +154,8 @@ export default {
     },
     goToEdit(id) {
       this.$router.push({ name: "UserEdit", params: { id } });
-    }
-  }
+    },
+  },
 };
 </script>
 
@@ -204,12 +210,9 @@ export default {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  background-image:
-    linear-gradient(45deg, transparent 50%, #666 50%),
+  background-image: linear-gradient(45deg, transparent 50%, #666 50%),
     linear-gradient(135deg, #666 50%, transparent 50%);
-  background-position:
-    calc(100% - 20px) 50%,
-    calc(100% - 14px) 50%;
+  background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%;
   background-size: 6px 6px;
   background-repeat: no-repeat;
 }
@@ -218,7 +221,7 @@ export default {
 .search-control input:focus {
   outline: none;
   border-color: #0d6efd;
-  box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.2);
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
 }
 
 /* BUTTON */
@@ -230,7 +233,7 @@ export default {
   border-radius: 999px;
   font-weight: 700;
   padding: 12px;
-  box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
 }
 
 /* RESULT */
@@ -242,18 +245,30 @@ export default {
 
 /* TABLE */
 .custom-table th {
-  background: #343a40;
+  background: #4a7bb7;
   color: #fff;
   white-space: nowrap;
 }
 
 /* COLUMNS */
-.col-no { width: 70px; }
-.col-id { width: 120px; }
-.col-type { width: 160px; }
-.col-action { width: 180px; }
-.col-name{ width: 28%; }
-.col-desc{ width: 40%; }
+.col-no {
+  width: 70px;
+}
+.col-id {
+  width: 120px;
+}
+.col-type {
+  width: 160px;
+}
+.col-action {
+  width: 180px;
+}
+.col-name {
+  width: 28%;
+}
+.col-desc {
+  width: 40%;
+}
 
 .name-cell {
   font-weight: 800;
