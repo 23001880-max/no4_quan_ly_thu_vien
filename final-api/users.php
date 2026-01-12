@@ -33,14 +33,16 @@ try {
     switch ($action) {
         case 'search':
             // No 6: Search Users
+            // http://localhost:8000/users.php?action=search
             if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
                 sendResponse(405, 'Method Not Allowed (Expected GET)');
             }
-            $controller->no6_userSearch();
+            $controller->search();
             break;
 
         case 'create':
             // No 7: Create User
+            // http://localhost:8000/users.php?action=create
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 sendResponse(405, 'Method Not Allowed (Expected POST)');
             }
@@ -54,6 +56,15 @@ try {
             }
             $id = $_GET['id'] ?? null;
             $controller->getDetail($id);
+            break;
+
+        case 'delete':
+            // No 6: Delete User
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                sendResponse(405, 'Method Not Allowed (Expected POST)');
+            }
+            $id = $_GET['id'] ?? null;
+            $controller->delete($id);
             break;
 
         case 'edit':
