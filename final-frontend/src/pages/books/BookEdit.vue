@@ -264,9 +264,9 @@ export default {
         this.errors.author = 'Không nhập quá 250 ký tự';
       }
       
-      if (!this.formData.quantity || this.formData.quantity.trim() === '') {
+      if (!this.formData.quantity || this.formData.quantity.toString().trim() === '') {
         this.errors.quantity = 'Hãy nhập số lượng';
-      } else if (!/^\d{1,2}$/.test(this.formData.quantity)) {
+      } else if (!/^\d{1,2}$/.test(this.formData.quantity.toString())) {
         this.errors.quantity = 'Hãy nhập số lượng ít hơn hoặc bằng 2 chữ số';
       }
       
