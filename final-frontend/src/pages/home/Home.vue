@@ -47,26 +47,47 @@
 
     <!-- No14: Thống kê số lượt mượn theo sách -->
     <div class="statistics-section">
-      <h3>Thống kê lượt mượn sách:</h3>
+      <h3 class="stats-title">Thống kê</h3>
       <div class="chart-container" v-if="statisticsData.length > 0">
-        <div class="chart-wrapper">
-          <!-- Trục Y -->
-          <div class="y-axis">
-            <span v-for="tick in yAxisTicks" :key="tick" class="y-tick">{{
-              tick
-            }}</span>
-          </div>
-          <!-- Biểu đồ cột -->
-          <div class="bar-chart">
-            <div v-for="item in statisticsData" :key="item.id" class="bar-item">
+        <div class="chart-content">
+          <!-- Trục Y Label -->
+          <div class="y-axis-label">Số lượt mượn</div>
+
+          <div class="chart-wrapper">
+            <!-- Grid lines -->
+            <div class="grid-lines">
               <div
-                class="bar"
-                :style="{ height: getBarHeight(item.borrow_count) + 'px' }"
-                :title="item.book_name + ': ' + item.borrow_count + ' lượt'"
+                v-for="tick in yAxisTicks"
+                :key="'grid-' + tick"
+                class="grid-line"
+              ></div>
+            </div>
+
+            <!-- Trục Y Ticks -->
+            <div class="y-axis">
+              <span v-for="tick in yAxisTicks" :key="tick" class="y-tick">{{
+                tick
+              }}</span>
+            </div>
+
+            <!-- Biểu đồ cột -->
+            <div class="bar-chart">
+              <div
+                v-for="item in statisticsData"
+                :key="item.id"
+                class="bar-item"
               >
-                <span class="bar-value">{{ item.borrow_count }}</span>
+                <div
+                  class="bar"
+                  :style="{ height: getBarHeight(item.borrow_count) + 'px' }"
+                  :title="item.book_name + ': ' + item.borrow_count + ' lượt'"
+                >
+                  <span class="bar-value">{{ item.borrow_count }}</span>
+                </div>
+                <span class="bar-label">{{
+                  truncateName(item.book_name)
+                }}</span>
               </div>
-              <span class="bar-label">{{ truncateName(item.book_name) }}</span>
             </div>
           </div>
         </div>
@@ -108,9 +129,12 @@ const maxBorrowCount = computed(() => {
   return Math.max(...statisticsData.value.map((item) => item.borrow_count), 1);
 });
 
+const yAxisStep = computed(() =>
+  Math.max(Math.ceil(maxBorrowCount.value / 4), 1)
+);
+
 const yAxisTicks = computed(() => {
-  const max = maxBorrowCount.value;
-  const step = Math.ceil(max / 4);
+  const step = yAxisStep.value;
   const ticks = [];
   for (let i = 4; i >= 0; i--) {
     ticks.push(i * step);
@@ -119,11 +143,12 @@ const yAxisTicks = computed(() => {
 });
 
 const getBarHeight = (count) => {
-  return (count / maxBorrowCount.value) * 150;
+  const maxTick = yAxisStep.value * 4;
+  return (count / maxTick) * 150;
 };
 
 const truncateName = (name) => {
-  return name.length > 12 ? name.substring(0, 10) + "..." : name;
+  return name;
 };
 
 const fetchStatistics = async () => {
@@ -158,7 +183,7 @@ onMounted(() => {
 
 <style scoped>
 .home-container {
-  max-width: 900px;
+  max-width: 1000px;
   margin: 50px auto;
   padding: 30px;
   background: #ffffff;
@@ -170,8 +195,7 @@ onMounted(() => {
 }
 
 .user-info {
-  display: flex;
-  justify-content: space-between;
+  text-align: left;
   border-bottom: 1px solid #e0e0e0;
   padding-bottom: 15px;
   margin: 20px 0;
@@ -182,15 +206,15 @@ onMounted(() => {
   border-collapse: collapse;
 }
 .menu-table th {
-  text-align: left;
+  text-align: center;
   padding: 10px;
   background: #f5f5f5;
   color: #213547;
-  border: 1px solid #e0e0e0;
+  border: none;
 }
 .menu-table td {
   padding: 15px 10px;
-  border-bottom: 1px solid #e0e0e0;
+  border: none;
 }
 
 a,
@@ -221,58 +245,157 @@ a:hover {
   padding-top: 20px;
   border-top: 1px solid #e0e0e0;
 }
+
+.stats-title {
+  text-align: left;
+  margin-bottom: 30px;
+  font-size: 1.2rem;
+  color: #333;
+}
+
+.chart-content {
+  display: flex;
+  position: relative;
+  padding-top: 10px;
+}
+
+.y-axis-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  text-align: center;
+  font-size: 13px;
+  font-weight: bold;
+  color: #555;
+  margin-right: 15px;
+}
+
 .chart-container {
   position: relative;
-  padding: 20px 10px 20px 50px;
+  padding: 10px 10px 40px 10px; /* Thêm padding bottom cho label */
 }
+
 .chart-wrapper {
   display: flex;
   align-items: flex-end;
-  height: 180px;
+  height: 200px;
+  flex: 1;
+  position: relative;
 }
+
+.grid-lines {
+  position: absolute;
+  left: 45px;
+  right: 0;
+  bottom: 0; /* Đổi từ top: 0 sang bottom: 0 */
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.grid-line {
+  width: 100%;
+  border-top: 1px solid #eee;
+}
+
+.grid-line:last-child {
+  border-top: 1px solid #999; /* Baseline đậm hơn */
+}
+
 .y-axis {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   height: 150px;
-  margin-right: 15px;
-  padding-bottom: 20px;
+  width: 45px;
+  padding-bottom: 0px;
+  z-index: 1;
 }
+
 .y-tick {
-  font-size: 11px;
+  font-size: 12px;
   color: #666;
+  text-align: right;
+  padding-right: 12px;
+  height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
 }
+
 .bar-chart {
   display: flex;
   align-items: flex-end;
-  gap: 15px;
+  gap: 25px;
   height: 150px;
-  border-left: 1px solid #999;
-  border-bottom: 1px solid #999;
-  padding-left: 10px;
+  padding-left: 15px;
+  flex: 1;
+  z-index: 1;
 }
+
+.bar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 80px;
+  height: 100%;
+  position: relative;
+}
+
 .bar {
-  width: 40px;
-  background: #4a7bb7;
+  width: 60px;
+  background: #3498db;
   border-radius: 4px 4px 0 0;
   position: relative;
-  transition: height 0.3s;
+  transition: height 0.3s, background-color 0.2s;
 }
+
+.bar:hover {
+  background: #2980b9;
+}
+
 .bar-value {
   position: absolute;
-  top: -20px;
+  top: -22px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 11px;
-  color: #213547;
+  font-size: 12px;
+  font-weight: bold;
+  color: #333;
 }
+
 .bar-label {
-  margin-top: 10px;
-  font-size: 10px;
-  color: #666;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 8px;
+  font-size: 11px;
+  color: #555;
   text-align: center;
-  max-width: 60px;
+  word-wrap: break-word;
+  width: 100%;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  height: 2.4em;
 }
+
+.chart-x-label {
+  text-align: center;
+  margin-top: 45px;
+  font-weight: bold;
+  font-size: 13px;
+  color: #555;
+  padding-left: 60px;
+}
+
 .loading-text,
 .no-data-text {
   text-align: center;
