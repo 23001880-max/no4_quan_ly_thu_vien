@@ -29,7 +29,20 @@
             <td><router-link to="/books/create">Đăng ký</router-link></td>
             <td><router-link to="/borrow">Thêm mới</router-link></td>
           </tr>
-          <!-- Chức năng Số 10 của bạn -->
+          <tr>
+            <td></td>
+            <td>
+              <router-link
+                to="/admin/reset-requests"
+                style="color: #4a7fc1; font-weight: 600"
+              >
+                Reset mật khẩu (admin)
+              </router-link>
+            </td>
+            <td></td>
+            <td></td>
+          </tr>
+          <!-- Chức năng Số 10 -->
           <tr>
             <td></td>
             <td></td>

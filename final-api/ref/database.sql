@@ -28,6 +28,12 @@ CREATE TABLE users (
     created DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Ràng buộc: admins.login_id phải có trong users.identity_code
+ALTER TABLE admins
+    ADD CONSTRAINT fk_admin_user
+    FOREIGN KEY (login_id) REFERENCES users(identity_code)
+    ON DELETE RESTRICT ON UPDATE CASCADE;
+
 -- 3. Bảng sách
 DROP TABLE IF EXISTS books;
 CREATE TABLE books (

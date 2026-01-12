@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . '/../common/db.php';
 require_once __DIR__ . '/../common/helper.php';
 require_once __DIR__ . '/../model/Admin.php';
 
@@ -12,74 +13,45 @@ class AuthController
         $this->conn = $db;
     }
 
-    /**
-     * No1 - Login
-     * Body: login_id (required, min 4), password (required, min 6)
-     * Returns: token, login_id, login_time
-     */
-    public function no1_login(array $payload)
+    public static function login()
     {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            sendResponse(405, 'Phương thức không được hỗ trợ. Sử dụng POST.');
+        // Lấy dữ liệu từ POST (hoặc JSON)
+        $input = json_decode(file_get_contents('php://input'), true);
+        $login_id = inputClean($input['login_id'] ?? '');
+        $password = $input['password'] ?? '';
+        if (!$login_id || !$password) {
+            sendResponse(400, 'Thiếu thông tin đăng nhập');
         }
 
-        $loginId = inputClean($payload['login_id'] ?? '');
-        $password = $payload['password'] ?? '';
+        // Kết nối DB
+        $database = new Database();
+        $db = $database->getConnection();
+        $admin = new Admin($db);
 
-        // Validation
-        if ($loginId === '') {
-            sendResponse(400, 'Hãy nhập login id');
+        // Truy vấn admin theo login_id
+        $stmt = $db->prepare('SELECT * FROM admins WHERE login_id = :login_id LIMIT 1');
+        $stmt->execute(['login_id' => $login_id]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            sendResponse(401, 'Sai tên đăng nhập hoặc mật khẩu');
+        }
+        $admin->fill($row);
+
+        // Kiểm tra mật khẩu
+        if (!password_verify($password, $admin->getPassword())) {
+            sendResponse(401, 'Sai tên đăng nhập hoặc mật khẩu');
+        }
+        if ($admin->getActivedFlag() != 1) {
+            sendResponse(403, 'Tài khoản đã bị khóa');
         }
 
-        if (strlen($loginId) < 4) {
-            sendResponse(400, 'Hãy nhập login id tối thiểu 4 ký tự');
-        }
-
-        if ($password === '') {
-            sendResponse(400, 'Hãy nhập mật khẩu');
-        }
-
-        if (strlen($password) < 6) {
-            sendResponse(400, 'Hãy nhập mật khẩu tối thiểu 6 ký tự');
-        }
-
-        try {
-            // Query admin by login_id
-            $stmt = $this->conn->prepare('SELECT * FROM admins WHERE login_id = :login_id AND actived_flag = 1 LIMIT 1');
-            $stmt->execute([':login_id' => $loginId]);
-            $admin = $stmt->fetch(PDO::FETCH_ASSOC);
-
-            if (!$admin) {
-                sendResponse(401, 'Login id hoặc mật khẩu không đúng');
-            }
-
-            // Verify password
-            if (!password_verify($password, $admin['password'])) {
-                sendResponse(401, 'Login id hoặc mật khẩu không đúng');
-            }
-
-            // Generate token (simple JWT-like token)
-            $token = base64_encode(json_encode([
-                'id' => $admin['id'],
-                'login_id' => $admin['login_id'],
-                'timestamp' => time()
-            ]));
-
-            sendResponse(200, 'Đăng nhập thành công', [
-                'token' => $token,
-                'login_id' => $admin['login_id'],
-                'login_time' => date('Y-m-d H:i:s')
-            ]);
-        } catch (Exception $e) {
-            sendResponse(500, 'Lỗi máy chủ: ' . $e->getMessage());
-        }
+        // Đăng nhập thành công, trả về thông tin (có thể sinh token ở đây)
+        $data = $admin->toArray();
+        // Ví dụ sinh token đơn giản (nên thay JWT thực tế)
+        $data['token'] = base64_encode($admin->getId() . '|' . time());
+        sendResponse(200, 'Đăng nhập thành công', $data);
     }
 
-    /**
-     * No2 - Request reset password
-     * Body: login_id (required, min 4, must exist)
-     * Sets reset_password_token = microtime(true).
-     */
     public function no2_requestResetPassword(array $payload)
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -112,7 +84,7 @@ class AuthController
                 ':id' => $admin['id']
             ]);
 
-            sendResponse(200, 'Gửi yêu cầu reset mật khẩu thành công.', [
+            sendResponse(200, 'Gửi yêu cầu reset password thành công.', [
                 'login_id' => $loginId
             ]);
         } catch (Exception $e) {
@@ -120,10 +92,6 @@ class AuthController
         }
     }
 
-    /**
-     * No2 - Reset password
-     * Body: login_id (required, min 4), token (required), new_password (required, min 6)
-     */
     public function no2_resetPassword(array $payload)
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
