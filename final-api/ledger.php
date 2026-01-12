@@ -18,7 +18,7 @@ switch ($action) {
         $controller->advancedSearch();
         break;
     case 'book-history':
-        $controller->getBookHistory();
+        $controller->searchBorrowHistory();
         break;
     default:
         sendResponse(400, "Action không hợp lệ");

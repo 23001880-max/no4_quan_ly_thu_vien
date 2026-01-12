@@ -205,47 +205,67 @@ class Transaction {
     // NO12 FUNCTIONS - LỊCH SỬ MƯỢN SÁCH
     // ========================================
 
-    public function no12_getBookHistory($bookId, $page = 1, $perPage = 10) {
+    public function no12_searchBorrowHistory($bookId = null, $userId = null, $page = 1, $perPage = 10) {
         $offset = ($page - 1) * $perPage;
     
-        $sql = "SELECT bt.*, 
-                u.name as user_name, 
-                u.identity_code as user_code,
-                u.type as user_type,
-                CASE 
-                    WHEN bt.return_actual_date IS NOT NULL THEN 'Đã trả'
-                    WHEN CURRENT_DATE() > bt.return_plan_date THEN 'Quá hạn'
-                    ELSE 'Đang mượn'
-                END as current_status,
-                CASE 
-                    WHEN bt.return_actual_date IS NULL AND CURRENT_DATE() > bt.return_plan_date 
-                    THEN DATEDIFF(CURRENT_DATE(), bt.return_plan_date)
-                    ELSE 0
-                END as overdue_days
+        // Main query với window function để đếm số lần mượn
+        $sql = "SELECT 
+                bt.id,
+                b.id as book_id,
+                b.name as book_name,
+                COUNT(*) OVER (PARTITION BY bt.book_id) as borrow_count,
+                bt.borrowed_date,
+                bt.return_plan_date,
+                bt.return_actual_date,
+                u.id as user_id,
+                u.name as user_name,
+                u.identity_code as user_code
                 FROM " . $this->table_name . " bt
+                JOIN books b ON bt.book_id = b.id
                 JOIN users u ON bt.user_id = u.id
-                WHERE bt.book_id = :book_id
-                ORDER BY bt.id DESC
-                LIMIT :limit OFFSET :offset";
+                WHERE 1=1";
+    
+        $params = [];
+    
+        // Filter theo book_id
+        if ($bookId !== null && $bookId !== '') {
+            $sql .= " AND bt.book_id = :book_id";
+            $params[':book_id'] = (int)$bookId;
+        }
+    
+        // Filter theo user_id
+        if ($userId !== null && $userId !== '') {
+            $sql .= " AND bt.user_id = :user_id";
+            $params[':user_id'] = (int)$userId;
+        }
+    
+        // Count total records
+        $countSql = "SELECT COUNT(*) FROM (" . $sql . ") as temp";
+        $countStmt = $this->conn->prepare($countSql);
+        foreach ($params as $key => $val) {
+            $countStmt->bindValue($key, $val);
+        }
+        $countStmt->execute();
+        $total = $countStmt->fetchColumn();
+    
+        // Add ordering and pagination
+        $sql .= " ORDER BY bt.id DESC LIMIT :limit OFFSET :offset";
     
         $stmt = $this->conn->prepare($sql);
-        $stmt->bindValue(':book_id', (int)$bookId, PDO::PARAM_INT);
+        foreach ($params as $key => $val) {
+            $stmt->bindValue($key, $val);
+        }
         $stmt->bindValue(':limit', (int)$perPage, PDO::PARAM_INT);
         $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
         $stmt->execute();
-    
-        // Count total
-        $countSql = "SELECT COUNT(*) FROM " . $this->table_name . " WHERE book_id = :book_id";
-        $countStmt = $this->conn->prepare($countSql);
-        $countStmt->execute([':book_id' => $bookId]);
-        $total = $countStmt->fetchColumn();
     
         return [
             'items' => $stmt->fetchAll(PDO::FETCH_ASSOC),
             'pagination' => [
                 'total' => (int)$total,
                 'total_pages' => ceil($total / $perPage),
-                'current_page' => (int)$page
+                'current_page' => (int)$page,
+                'per_page' => (int)$perPage
             ]
         ];
     }
