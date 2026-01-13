@@ -87,6 +87,29 @@ try {
             $bookController->update();
             break;
 
+        case 'delete':
+            // --- Logic xóa sách cho No3 (Delete) ---
+            if ($_SERVER['REQUEST_METHOD'] !== 'DELETE') {
+                sendResponse(405, 'Phương thức không hợp lệ (Cần DELETE)');
+            }
+
+            $id = $_GET['id'] ?? null;
+            if (!$id || !is_numeric($id)) {
+                sendResponse(400, 'ID sách không hợp lệ');
+            }
+
+            $bookController->delete((int)$id);
+            break;
+
+        case 'borrowed':
+            // --- Logic lấy danh sách sách đang được mượn ---
+            if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+                sendResponse(405, 'Phương thức không hợp lệ (Cần GET)');
+            }
+
+            $bookController->getBorrowedBooks();
+            break;
+
         case 'edit':
             // Dự phòng cho No5 (Sửa sách)
             sendResponse(200, 'Tính năng sửa đang phát triển');

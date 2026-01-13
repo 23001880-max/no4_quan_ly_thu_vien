@@ -168,4 +168,39 @@ class Book {
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /**
+     * No3 - Xóa sách
+     */
+    public function deleteBook($id) {
+        $sql = "DELETE FROM " . $this->table_name . " WHERE id = :id";
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([':id' => $id]);
+    }
+
+    /**
+     * No3 - Kiểm tra sách có đang được mượn
+     */
+    public function isBookBorrowed($bookId) {
+        $sql = "SELECT COUNT(*) as count FROM book_transactions 
+                WHERE book_id = :book_id AND return_actual_date IS NULL";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':book_id' => $bookId]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $result['count'] > 0;
+    }
+
+    /**
+     * No3 - Lấy danh sách ID sách đang được mượn
+     */
+    public function getBorrowedBookIds() {
+        $sql = "SELECT DISTINCT book_id FROM book_transactions 
+                WHERE return_actual_date IS NULL";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute();
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return array_map(function($row) { 
+            return (int)$row['book_id']; 
+        }, $results);
+    }
 }

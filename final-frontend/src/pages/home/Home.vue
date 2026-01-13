@@ -33,13 +33,26 @@
             <td>
               <router-link
                 to="/users/borrow-history"
-                style="color:#4a7fc1; font-weight:600;"
+                style="color: #4a7fc1; font-weight: 600"
               >
                 Lịch sử mượn
               </router-link>
             </td>
-            <td></td>
-            <td></td>
+            <td>
+              <router-link
+                to="/books/borrow-history"
+                style="color: #4a7fc1; font-weight: 600"
+              >
+                Lịch sử mượn
+              </router-link>
+            </td>
+            <td>
+              <router-link
+                to="/ledger/advanced"
+                style="color: #ff9800; font-weight: bold"
+                >Sổ cái nâng cao</router-link
+              >
+            </td>
           </tr>
           <tr>
             <td></td>
@@ -52,19 +65,6 @@
               </router-link>
             </td>
             <td></td>
-            <td></td>
-          </tr>
-          <!-- Chức năng Số 10 -->
-          <tr>
-            <td></td>
-            <td></td>
-            <td>
-              <router-link
-                to="/ledger/advanced"
-                style="color: #ff9800; font-weight: bold"
-                >Sổ cái nâng cao</router-link
-              >
-            </td>
           </tr>
         </tbody>
       </table>
@@ -179,7 +179,7 @@ const truncateName = (name) => {
 const fetchStatistics = async () => {
   isLoading.value = true;
   try {
-    const response = await statisticsService.getBookBorrowCount(10);
+    const response = await statisticsService.getBookBorrowCount(8);
     if (response.status === 200) {
       statisticsData.value = response.data;
     }

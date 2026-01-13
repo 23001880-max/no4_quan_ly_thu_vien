@@ -194,7 +194,7 @@ class UserController {
                         'type' => $type, // 1: SV, 2: GV
                         'name' => $name,
                         'identity_code' => $identity_code,
-                        'description' => html_entity_decode($description),
+                        'description' => $description ? html_entity_decode($description) : '',
                         'avatar' => $avatar
                     ];
                     

@@ -1,15 +1,11 @@
 <template>
-  <div class="complete-container">
-    <div class="complete-wrapper">
-      <h2 class="complete-title">1(3) COMPLETE</h2>
-
-      <div class="complete-content">
-        <p class="success-message">
-          {{ displayMessage }}
-        </p>
-
-        <router-link to="/" class="home-link"> Trở về trang chủ </router-link>
-      </div>
+  <div class="complete-page">
+    <div class="complete-container">
+      <div class="success-icon">✓</div>
+      <h2 class="success-message">{{ displayMessage }}</h2>
+      <button @click="goToHome" class="btn btn-primary">
+        Trở về trang chủ
+      </button>
     </div>
   </div>
 </template>
@@ -26,6 +22,12 @@ export default {
     },
   },
 
+  methods: {
+    goToHome() {
+      this.$router.push("/");
+    },
+  },
+
   mounted() {
     // Optional: Auto redirect after some time
     // setTimeout(() => {
@@ -36,57 +38,89 @@ export default {
 </script>
 
 <style scoped>
-.complete-container {
-  max-width: 800px;
-  margin: 50px auto;
-  padding: 20px;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* PAGE WRAPPER */
+.complete-page {
+  min-height: 100vh;
+  background: #ffffff;
+  padding: 40px 20px;
   display: flex;
   justify-content: center;
-  align-items: center;
-  min-height: 400px;
+  align-items: flex-start;
 }
 
-.complete-wrapper {
-  background: white;
-  border: 2px solid #333;
-  padding: 50px;
-  border-radius: 4px;
+/* COMPLETE CONTAINER */
+.complete-container {
   width: 100%;
+  max-width: 700px;
+  background: white;
+  border: 2px solid #e0e0e0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   text-align: center;
+  padding: 60px 30px;
 }
 
-.complete-title {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 40px;
-  color: #333;
-  text-align: left;
-}
-
-.complete-content {
+/* SUCCESS ICON */
+.success-icon {
+  width: 80px;
+  height: 80px;
+  background: #4caf50;
+  color: white;
+  border-radius: 50%;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 30px;
-  padding: 40px 20px;
+  justify-content: center;
+  font-size: 48px;
+  margin: 0 auto 30px;
 }
 
+/* SUCCESS MESSAGE */
 .success-message {
-  font-size: 16px;
+  font-size: 24px;
   color: #333;
-  line-height: 1.6;
-  margin: 0;
+  margin-bottom: 30px;
+  font-weight: 500;
 }
 
-.home-link {
-  color: #2d6a7a;
-  text-decoration: underline;
-  font-size: 15px;
+/* BUTTON */
+.btn {
+  border: none;
+  padding: 12px 50px;
+  font-size: 16px;
+  font-weight: 500;
   cursor: pointer;
-  transition: color 0.3s;
+  border-radius: 2px;
+  transition: background 0.3s;
 }
 
-.home-link:hover {
-  color: #1d5a6a;
+.btn-primary {
+  background: #4285f4;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #3367d6;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .complete-container {
+    padding: 40px 20px;
+  }
+
+  .success-icon {
+    width: 60px;
+    height: 60px;
+    font-size: 36px;
+  }
+
+  .success-message {
+    font-size: 20px;
+  }
 }
 </style>

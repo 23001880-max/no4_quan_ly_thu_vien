@@ -1,57 +1,67 @@
 <template>
-  <div class="panel">
-    <h3>RESET</h3>
-    <div class="table">
-      <div class="header row">
-        <div class="col no">NO</div>
-        <div class="col user">Tên người dùng</div>
-        <div class="col password">Mật khẩu mới</div>
-        <div class="col action">Action</div>
+  <div class="reset-container">
+    <div class="content-wrapper">
+      <h2 class="page-title">Yêu cầu đổi mật khẩu</h2>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="col-no">No</th>
+              <th class="col-user">Tên người dùng</th>
+              <th class="col-password">Mật khẩu mới</th>
+              <th class="col-action">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="pendingLoading">
+              <td colspan="4" class="text-center">Đang tải...</td>
+            </tr>
+            <tr v-else-if="pendingList.length === 0">
+              <td colspan="4" class="text-center">Không có yêu cầu reset</td>
+            </tr>
+            <template v-else>
+              <tr v-for="(item, idx) in pendingList" :key="item.login_id">
+                <td class="col-no">{{ idx + 1 }}</td>
+                <td class="col-user">
+                  {{ item.user_name || item.login_id }}
+                </td>
+                <td class="col-password">
+                  <input
+                    type="password"
+                    v-model="newPasswords[item.login_id]"
+                    :class="{ 'is-invalid': rowErrors[item.login_id] }"
+                    placeholder="Nhập mật khẩu mới"
+                    class="password-input"
+                  />
+                  <div v-if="rowErrors[item.login_id]" class="error-message">
+                    {{ rowErrors[item.login_id] }}
+                  </div>
+                </td>
+                <td class="col-action">
+                  <button
+                    type="button"
+                    :disabled="resetLoading"
+                    @click="resetOne(item)"
+                    class="btn-reset"
+                  >
+                    Reset
+                  </button>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
       </div>
-      <div v-if="pendingLoading" class="row center">Đang tải...</div>
-      <div v-else-if="pendingList.length === 0" class="row center">
-        Không có yêu cầu reset
+
+      <!-- Messages -->
+      <div v-if="resetGeneralError" class="message-box error-box">
+        {{ resetGeneralError }}
       </div>
-      <div v-else>
-        <div
-          v-for="(item, idx) in pendingList"
-          :key="item.login_id"
-          class="row"
-        >
-          <div class="col no">{{ idx + 1 }}</div>
-          <div class="col user">
-            <div class="name">{{ item.user_name || item.login_id }}</div>
-            <div class="loginid">{{ item.login_id }}</div>
-          </div>
-          <div class="col password">
-            <input
-              type="password"
-              v-model="newPasswords[item.login_id]"
-              :class="{ error: rowErrors[item.login_id] }"
-              placeholder="Nhập mật khẩu mới"
-            />
-            <div v-if="rowErrors[item.login_id]" class="error-msg">
-              {{ rowErrors[item.login_id] }}
-            </div>
-          </div>
-          <div class="col action">
-            <button
-              type="button"
-              :disabled="resetLoading"
-              @click="resetOne(item)"
-            >
-              Reset
-            </button>
-          </div>
-        </div>
+      <div v-if="resetGeneralSuccess" class="message-box success-box">
+        {{ resetGeneralSuccess }}
       </div>
     </div>
-    <p v-if="resetGeneralError" class="error-msg center">
-      {{ resetGeneralError }}
-    </p>
-    <p v-if="resetGeneralSuccess" class="success-msg center">
-      {{ resetGeneralSuccess }}
-    </p>
   </div>
 </template>
 
@@ -123,96 +133,211 @@ const resetOne = async (item) => {
 </script>
 
 <style scoped>
-.panel {
-  border: 1.5px solid #bfc5cc;
-  padding: 16px 20px;
-  border-radius: 4px;
-  background: #fff;
-  margin: 24px;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-h3 {
-  margin: 0 0 12px 0;
-  font-size: 1rem;
+/* CONTAINER */
+.reset-container {
+  min-height: 100vh;
+  background: #ffffff;
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* CONTENT WRAPPER */
+.content-wrapper {
+  width: 100%;
+  max-width: 900px;
+  background: white;
+  border: 2px solid #e0e0e0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* HEADER */
+.page-title {
+  background: #f5f5f5;
+  padding: 20px 30px;
+  border-bottom: 2px solid #e0e0e0;
+  font-size: 24px;
   font-weight: 600;
-  letter-spacing: 0.5px;
+  color: #333;
+  margin: 0;
 }
 
-.table {
-  border: 1px solid #bfc5cc;
-  border-radius: 4px;
-  padding: 8px;
-  color: #000;
+/* TABLE CONTAINER */
+.table-container {
+  padding: 30px;
 }
 
-.row {
-  display: grid;
-  grid-template-columns: 60px 1.4fr 1.4fr 0.8fr;
-  gap: 8px;
-  align-items: center;
-  padding: 6px 4px;
-  border-bottom: 1px solid #e1e4e8;
+/* TABLE */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #ddd;
 }
 
-.row:last-child {
-  border-bottom: none;
+.data-table thead {
+  background-color: #f8f9fa;
 }
 
-.header {
-  font-weight: 600;
-  color: #222;
-}
-
-.col.no {
+.data-table th {
+  padding: 12px;
   text-align: center;
-  color: black;
+  font-weight: 600;
+  color: #333;
+  border-top: 1px solid #ddd;
+  border-bottom: 1px solid #ddd;
+  font-size: 14px;
 }
 
-.col.user {
-  font-size: 0.98rem;
-  color: black;
+.data-table th:first-child {
+  border-left: 1px solid #ddd;
 }
 
-.col.user .loginid {
-  font-size: 0.88rem;
-  color: #555;
+.data-table th:last-child {
+  border-right: 1px solid #ddd;
 }
 
-.col.password input {
-  width: 70%;
-  height: 32px;
-  background: #e5e7e9;
-  border: 1px solid #bfc5cc;
+.data-table td {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+  font-size: 14px;
+  color: #333;
+}
+
+.data-table td:first-child {
+  border-left: 1px solid #ddd;
+}
+
+.data-table td:last-child {
+  border-right: 1px solid #ddd;
+}
+
+.data-table tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+/* COLUMNS */
+.col-no {
+  width: 80px;
+  text-align: center;
+}
+
+.col-user {
+  width: 25%;
+}
+
+.col-password {
+  width: 40%;
+}
+
+.col-action {
+  width: 15%;
+  text-align: center;
+}
+
+/* PASSWORD INPUT */
+.password-input {
+  width: 100%;
+  max-width: 300px;
+  padding: 8px 12px;
+  border: 1px solid #d0d0d0;
+  background: #f8f8f8;
+  font-size: 14px;
+  color: #333;
+  font-family: inherit;
   border-radius: 2px;
-  padding: 0 8px;
-  font-size: 0.98rem;
-  color: #222;
 }
 
-input.error {
-  border: 1.5px solid #e74c3c;
+.password-input:focus {
+  outline: none;
+  border-color: #4285f4;
+  background: white;
 }
 
-.col.action button {
-  width: 80%;
-  padding: 8px;
-  background: rgb(74, 127, 193);
+.password-input.is-invalid {
+  border-color: #d32f2f;
 }
 
-.error-msg {
+/* ERROR MESSAGE */
+.error-message {
   color: #d32f2f;
-  font-size: 0.92rem;
-  margin-top: 6px;
+  font-size: 12px;
+  margin-top: 4px;
 }
 
-.success-msg {
-  color: #2e7d32;
-  font-size: 0.95rem;
-  margin-top: 10px;
+/* BUTTON */
+.btn-reset {
+  background: #4285f4;
+  color: white;
+  border: none;
+  padding: 8px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.3s;
 }
 
-.center {
-  grid-column: 1 / -1;
+.btn-reset:hover:not(:disabled) {
+  background: #3367d6;
+}
+
+.btn-reset:disabled {
+  background: #9e9e9e;
+  cursor: not-allowed;
+}
+
+/* TEXT CENTER */
+.text-center {
   text-align: center;
+  color: #666;
+  padding: 20px;
+}
+
+/* MESSAGE BOXES */
+.message-box {
+  margin: 0 30px 30px 30px;
+  padding: 12px 15px;
+  border-radius: 4px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.error-box {
+  background: #ffebee;
+  border: 1px solid #d32f2f;
+  color: #c62828;
+}
+
+.success-box {
+  background: #e8f5e9;
+  border: 1px solid #4caf50;
+  color: #2e7d32;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .content-wrapper {
+    max-width: 100%;
+  }
+
+  .table-container {
+    padding: 15px;
+    overflow-x: auto;
+  }
+
+  .data-table {
+    min-width: 600px;
+  }
+
+  .password-input {
+    max-width: 200px;
+  }
 }
 </style>

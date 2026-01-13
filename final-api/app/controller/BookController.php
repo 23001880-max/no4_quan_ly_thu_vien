@@ -34,7 +34,16 @@ class BookController {
             
             if (!empty($keyword)) {
                 $searchPattern = "%" . strtolower(trim($keyword)) . "%";
-                $query .= " AND (LOWER(name) LIKE :keyword OR LOWER(description) LIKE :keyword)";
+                // Mở rộng tìm kiếm theo yêu cầu: name, description, author và tên thể loại
+                $query .= " AND (
+                    LOWER(name) LIKE :keyword 
+                    OR LOWER(description) LIKE :keyword 
+                    OR LOWER(author) LIKE :keyword
+                    OR (category = 'KHTN' AND LOWER('Khoa học') LIKE :keyword)
+                    OR (category = 'VH' AND LOWER('Tiểu thuyết') LIKE :keyword)
+                    OR (category = 'MANGA' AND LOWER('Manga') LIKE :keyword)
+                    OR (category = 'SGK' AND LOWER('Sách giáo khóa') LIKE :keyword)
+                )";
                 $params[':keyword'] = $searchPattern;
             }
             
@@ -103,6 +112,11 @@ class BookController {
             $id = $_POST['id'] ?? null;
             if (!$id) sendResponse(400, "Thiếu ID sách");
 
+            // Kiểm tra sách có đang được mượn
+            if ($this->bookModel->isBookBorrowed($id)) {
+                sendResponse(400, "Không thể sửa sách đang được mượn");
+            }
+
             $data = $this->extractPostData();
             $this->validateBookData($data);
 
@@ -151,5 +165,39 @@ class BookController {
         
         if (move_uploaded_file($file['tmp_name'], UPLOAD_PATH . $filename)) return $filename;
         throw new Exception("Lỗi upload file");
+    }
+
+    /**
+     * No3 - Xóa sách
+     */
+    public function delete($id) {
+        try {
+            // Kiểm tra sách có tồn tại
+            $book = $this->bookModel->getBookById($id);
+            if (!$book) sendResponse(404, "Không tìm thấy sách");
+
+            // Kiểm tra sách có đang được mượn
+            if ($this->bookModel->isBookBorrowed($id)) {
+                sendResponse(400, "Không thể xóa sách đang được mượn");
+            }
+
+            $success = $this->bookModel->deleteBook($id);
+            if ($success) sendResponse(200, "Xóa sách thành công");
+            else sendResponse(500, "Xóa sách thất bại");
+        } catch (Exception $e) {
+            sendResponse(500, $e->getMessage());
+        }
+    }
+
+    /**
+     * No3 - Lấy danh sách sách đang được mượn
+     */
+    public function getBorrowedBooks() {
+        try {
+            $borrowedBookIds = $this->bookModel->getBorrowedBookIds();
+            sendResponse(200, "OK", ['borrowedBookIds' => $borrowedBookIds]);
+        } catch (Exception $e) {
+            sendResponse(500, $e->getMessage());
+        }
     }
 }

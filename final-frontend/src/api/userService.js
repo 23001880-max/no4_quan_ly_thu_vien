@@ -73,10 +73,10 @@ const userService = {
   },
 
   /**
- * No 6: Delete user
- * @param {number} id - User ID
- * @returns {Promise} API response
- */
+   * No 6: Delete user
+   * @param {number} id - User ID
+   * @returns {Promise} API response
+   */
   async deleteUser(id) {
     try {
       const response = await apiClient.post(`users.php?action=delete&id=${id}`);

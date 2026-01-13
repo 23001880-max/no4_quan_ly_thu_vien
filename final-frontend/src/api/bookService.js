@@ -9,7 +9,6 @@ import api from "./axios"; // Quay lại dùng 'api' đã thống nhất
 const BOOK_API = "/books.php";
 const LEDGER_API = "/ledger.php";
 
-
 const bookService = {
   /**
    * No3 - Tìm kiếm sách
@@ -93,17 +92,45 @@ const bookService = {
   },
 
   /**
+   * No3 - Xóa sách
+   */
+  async deleteBook(bookId) {
+    try {
+      const response = await api.delete(
+        `${BOOK_API}?action=delete&id=${bookId}`
+      );
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || { message: "Lỗi khi xóa sách" };
+    }
+  },
+
+  /**
+   * No3 - Lấy danh sách sách đang được mượn
+   */
+  async getBorrowedBooks() {
+    try {
+      const response = await api.get(`${BOOK_API}?action=borrowed`);
+      return response.data;
+    } catch (error) {
+      throw (
+        error.response?.data || { message: "Lỗi khi kiểm tra sách đang mượn" }
+      );
+    }
+  },
+
+  /**
    * No12 - Lấy dữ liệu cho form search (books + users)
    * Endpoint: GET /ledger.php?action=initial
    */
   async getSearchOptions() {
     try {
-      console.log('📡 [bookService] Calling getSearchOptions...');
+      console.log("📡 [bookService] Calling getSearchOptions...");
       const response = await api.get(`${LEDGER_API}?action=initial`);
-      console.log('✅ [bookService] getSearchOptions response:', response.data);
+      console.log("✅ [bookService] getSearchOptions response:", response.data);
       return response.data;
     } catch (error) {
-      console.error('❌ [bookService] getSearchOptions error:', error);
+      console.error("❌ [bookService] getSearchOptions error:", error);
       throw error.response?.data || { message: "Lỗi lấy dữ liệu form" };
     }
   },
@@ -114,21 +141,27 @@ const bookService = {
    */
   async searchBorrowHistory(filters) {
     try {
-      console.log('📡 [bookService] Calling searchBorrowHistory with filters:', filters);
-      
+      console.log(
+        "📡 [bookService] Calling searchBorrowHistory with filters:",
+        filters
+      );
+
       const response = await api.get(`${LEDGER_API}`, {
         params: {
-          action: 'book-history',
-          book_id: filters.book_id || '',
-          user_id: filters.user_id || '',
-          page: filters.page || 1
-        }
+          action: "book-history",
+          book_id: filters.book_id || "",
+          user_id: filters.user_id || "",
+          page: filters.page || 1,
+        },
       });
-      
-      console.log('✅ [bookService] searchBorrowHistory response:', response.data);
+
+      console.log(
+        "✅ [bookService] searchBorrowHistory response:",
+        response.data
+      );
       return response.data;
     } catch (error) {
-      console.error('❌ [bookService] searchBorrowHistory error:', error);
+      console.error("❌ [bookService] searchBorrowHistory error:", error);
       throw error.response?.data || { message: "Lỗi tìm kiếm" };
     }
   },
