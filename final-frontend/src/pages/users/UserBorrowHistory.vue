@@ -65,7 +65,7 @@
               </div>
             </td>
             <td class="center">{{ row.return_actual_date || "-" }}</td>
-            <td class="center">{{ row.status || "-" }}</td>
+            <td class="center">{{ row.description || "-" }}</td>
           </tr>
 
           <tr v-if="!loading && combinedRows.length === 0">
@@ -117,10 +117,12 @@ const combinedRows = computed(() => {
         ranges: [],
         return_actual_date: it.return_actual_date || null,
         status: it.status || null,
+        description: it.description || null, // ✅ thêm dòng này
       });
     }
 
     const row = map.get(key);
+    if (it.description) row.description = it.description;
     row.count += 1;
     row.ranges.push(`${it.borrowed_date} ~ ${it.return_plan_date}`);
 

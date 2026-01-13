@@ -200,7 +200,6 @@ class Transaction {
         return $result['count'] > 0;
     }
 
-
     // =========================================================================
     // NO12: BOOK BORROW HISTORY (LỊCH SỬ MƯỢN SÁCH)
     // =========================================================================
@@ -241,11 +240,20 @@ class Transaction {
         if (!empty($filters['book_id'])) { $where .= " AND t.book_id = :book_id "; $params[":book_id"] = (int)$filters['book_id']; }
         if (!empty($filters['user_id'])) { $where .= " AND t.user_id = :user_id "; $params[":user_id"] = (int)$filters['user_id']; }
 
-        $sql = "SELECT t.*, u.name AS user_name, b.name AS book_name, u.identity_code
-                FROM " . $this->table_name . " t
-                JOIN users u ON u.id = t.user_id
-                JOIN books b ON b.id = t.book_id
-                $where ORDER BY t.id DESC";
+        $sql = "SELECT 
+            t.*,
+            u.name AS user_name,
+            b.name AS book_name,
+            u.identity_code,
+            CASE
+              WHEN t.return_actual_date IS NOT NULL THEN 'returned'
+              WHEN CURDATE() > t.return_plan_date THEN 'overdue'
+              ELSE 'borrowing'
+            END AS status
+        FROM " . $this->table_name . " t
+        JOIN users u ON u.id = t.user_id
+        JOIN books b ON b.id = t.book_id
+        $where ORDER BY t.id DESC";
 
         $st = $this->conn->prepare($sql);
         $st->execute($params);

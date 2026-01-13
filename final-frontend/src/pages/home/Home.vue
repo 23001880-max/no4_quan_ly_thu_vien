@@ -30,6 +30,18 @@
             <td><router-link to="/borrow">Thêm mới</router-link></td>
           </tr>
           <tr>
+            <td>
+              <router-link
+                to="/users/borrow-history"
+                style="color:#4a7fc1; font-weight:600;"
+              >
+                Lịch sử mượn
+              </router-link>
+            </td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
             <td></td>
             <td>
               <router-link
