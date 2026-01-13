@@ -93,7 +93,12 @@ class Transaction {
     // NO9 - LEDGER LIST
     // =========================================================================
     public function no9_getAllTransactions() {
-        $query = "SELECT t.*, b.name as book_name, u.name as user_name
+        $query = "SELECT t.*, b.name as book_name, u.name as user_name,
+                  CASE 
+                      WHEN t.return_actual_date IS NOT NULL THEN 'Đã trả'
+                      WHEN CURRENT_DATE() > t.return_plan_date THEN 'Quá hạn'
+                      ELSE 'Đang mượn'
+                  END as status
                   FROM " . $this->table_name . " t
                   JOIN books b ON t.book_id = b.id
                   JOIN users u ON t.user_id = u.id
@@ -106,9 +111,69 @@ class Transaction {
             $item = $this->toArray();
             $item['book_name'] = $row['book_name'];
             $item['user_name'] = $row['user_name'];
+            $item['status'] = $row['status'];
             $results[] = $item;
         }
         return $results;
+    }
+
+    /**
+     * No9: Tìm kiếm giao dịch theo sách và/hoặc người dùng
+     */
+    public function no9_searchTransactions($bookId = null, $userId = null) {
+        $query = "SELECT t.*, b.name as book_name, u.name as user_name,
+                  CASE 
+                      WHEN t.return_actual_date IS NOT NULL THEN 'Đã trả'
+                      WHEN CURRENT_DATE() > t.return_plan_date THEN 'Quá hạn'
+                      ELSE 'Đang mượn'
+                  END as status
+                  FROM " . $this->table_name . " t
+                  JOIN books b ON t.book_id = b.id
+                  JOIN users u ON t.user_id = u.id
+                  WHERE 1=1";
+        
+        $params = [];
+        
+        if (!empty($bookId)) {
+            $query .= " AND t.book_id = :book_id";
+            $params[':book_id'] = (int)$bookId;
+        }
+        
+        if (!empty($userId)) {
+            $query .= " AND t.user_id = :user_id";
+            $params[':user_id'] = (int)$userId;
+        }
+        
+        $query .= " ORDER BY t.id DESC";
+        
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute($params);
+        
+        $results = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $this->fill($row);
+            $item = $this->toArray();
+            $item['book_name'] = $row['book_name'];
+            $item['user_name'] = $row['user_name'];
+            $item['status'] = $row['status'];
+            $results[] = $item;
+        }
+        return $results;
+    }
+
+    /**
+     * No9: Trả sách - Update return_actual_date
+     */
+    public function no9_returnBook($transactionId) {
+        $query = "UPDATE " . $this->table_name . " 
+                  SET return_actual_date = NOW() 
+                  WHERE id = :id 
+                  AND return_actual_date IS NULL";
+        
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindValue(':id', (int)$transactionId, PDO::PARAM_INT);
+        
+        return $stmt->execute();
     }
 
     // =========================================================================

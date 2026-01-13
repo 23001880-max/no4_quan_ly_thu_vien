@@ -1,25 +1,54 @@
-import axios from "axios";
+import api from "../api/axios";
 
-// Đặt base URL tạm thời - cần thống nhất với team về URL thực tế
-// Giả sử API chạy ở localhost/final-api
-const API_URL = "http://localhost/final-api"; 
+const LEDGER_API = "/ledger.php";
 
 export const ledgerService = {
-  // No9: Get List
-  async getLedgerList() {
+  // No9: Get Initial Data (Books and Users for selectbox)
+  async getInitialData() {
     try {
-      // Gọi đến router của PHP. Ví dụ: index.php?controller=ledger&action=no9_list
-      // Cần verify lại routing của Backend.
-      const response = await axios.get(`${API_URL}/index.php?controller=ledger&action=no9_list`);
+      const response = await api.get(`${LEDGER_API}?action=no9_initial`);
       return response.data;
     } catch (error) {
-      console.error("Error fetching ledger list:", error);
+      console.error("Error fetching initial data:", error);
       throw error;
     }
   },
 
-  // No10: Advanced Search (Placeholder)
+  // No9: Search Transactions
+  async searchTransactions(params) {
+    try {
+      const response = await api.post(
+        `${LEDGER_API}?action=no9_search`,
+        params
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error searching transactions:", error);
+      throw error;
+    }
+  },
+
+  // No9: Return Book
+  async returnBook(transactionId) {
+    try {
+      const response = await api.post(`${LEDGER_API}?action=no9_return`, {
+        transaction_id: transactionId,
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Error returning book:", error);
+      throw error;
+    }
+  },
+
+  // No10: Advanced Search
   async searchLedger(params) {
-    // To implement later
-  }
+    try {
+      const response = await api.post(`${LEDGER_API}?action=search`, params);
+      return response.data;
+    } catch (error) {
+      console.error("Error searching ledger:", error);
+      throw error;
+    }
+  },
 };

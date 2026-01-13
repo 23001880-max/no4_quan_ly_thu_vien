@@ -22,12 +22,18 @@
           <tr>
             <td><router-link to="/users">Tìm kiếm</router-link></td>
             <td><router-link to="/books">Tìm kiếm</router-link></td>
-            <td><router-link to="/ledger/advanced">Tìm kiếm</router-link></td>
+            <td><router-link to="/borrow">Mượn sách</router-link></td>
           </tr>
           <tr>
             <td><router-link to="/users/create">Đăng ký</router-link></td>
             <td><router-link to="/books/create">Đăng ký</router-link></td>
-            <td><router-link to="/borrow">Thêm mới</router-link></td>
+            <td>
+              <router-link
+                to="/ledger/advanced"
+                style="color: #4a7fc1; font-weight: 600"
+                >Sổ cái</router-link
+              >
+            </td>
           </tr>
           <tr>
             <td>
@@ -47,23 +53,21 @@
               </router-link>
             </td>
             <td>
-              <router-link
-                to="/ledger/advanced"
-                style="color: #ff9800; font-weight: bold"
-                >Sổ cái nâng cao</router-link
+              <router-link to="/ledger" style="color: #4a7fc1; font-weight: 600"
+                >Sổ cái mượn - trả sách</router-link
               >
             </td>
           </tr>
           <tr>
-            <td></td>
             <td>
               <router-link
                 to="/admin/reset-requests"
                 style="color: #4a7fc1; font-weight: 600"
               >
-                Reset mật khẩu (admin)
+                Đổi mật khẩu
               </router-link>
             </td>
+            <td></td>
             <td></td>
           </tr>
         </tbody>
