@@ -1,6 +1,9 @@
 <template>
   <div class="home-container">
     <button class="logout-btn" @click="logout">Đăng xuất</button>
+    <router-link to="/admin/reset-requests" class="reset-password-btn"
+      >Đổi mật khẩu</router-link
+    >
 
     <div class="user-info">
       <div>
@@ -57,18 +60,6 @@
                 >Sổ cái mượn - trả sách</router-link
               >
             </td>
-          </tr>
-          <tr>
-            <td>
-              <router-link
-                to="/admin/reset-requests"
-                style="color: #4a7fc1; font-weight: 600"
-              >
-                Đổi mật khẩu
-              </router-link>
-            </td>
-            <td></td>
-            <td></td>
           </tr>
         </tbody>
       </table>
@@ -262,10 +253,41 @@ a:hover {
   right: 30px;
   background: #d32f2f;
   color: #fff;
-  padding: 0.5em 1.2em;
+  padding: 10px 20px;
   border-radius: 6px;
   border: none;
   cursor: pointer;
+  width: 150px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.reset-password-btn {
+  position: absolute;
+  top: 65px;
+  right: 30px;
+  background: #4a7ba7;
+  color: #fff !important;
+  padding: 10px 20px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none !important;
+  display: inline-block;
+  width: 150px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.reset-password-btn:hover,
+.reset-password-btn:active,
+.reset-password-btn:visited,
+.reset-password-btn:focus {
+  color: #fff !important;
+  text-decoration: none !important;
 }
 
 /* Thống kê styles */
