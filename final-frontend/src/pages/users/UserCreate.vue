@@ -326,12 +326,29 @@ export default {
     /**
      * Go to confirmation step
      */
-    goToConfirm() {
+    async goToConfirm() {
       // Clear previous messages
       this.successMessage = "";
 
       // Validate form
       if (!this.validateForm()) {
+        return;
+      }
+
+      // Check if ID already exists
+      try {
+        const response = await userService.checkIdentityCode(
+          this.formData.user_code
+        );
+
+        if (response.status === 200 && response.data.exists) {
+          // ID already exists, show error
+          this.errors.user_code = "ID người dùng đã tồn tại";
+          return;
+        }
+      } catch (error) {
+        console.error("Error checking ID:", error);
+        alert("Không thể kiểm tra ID. Vui lòng thử lại.");
         return;
       }
 

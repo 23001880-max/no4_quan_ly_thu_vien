@@ -58,17 +58,21 @@
           }}</span>
         </div>
 
-        <!-- ID (Read-only) -->
+        <!-- ID -->
         <div class="form-group">
           <label for="user_code" class="form-label">ID</label>
           <input
             type="text"
             id="user_code"
             v-model="formData.user_code"
-            class="form-input readonly"
+            class="form-input"
+            :class="{ error: errors.user_code }"
             maxlength="10"
-            readonly
+            @input="validateUserCode"
           />
+          <span v-if="errors.user_code" class="error-message">{{
+            errors.user_code
+          }}</span>
         </div>
 
         <!-- Avatar -->
@@ -211,6 +215,7 @@ export default {
         description: "",
         existing_avatar: "",
       },
+      originalUserCode: "", // Lưu ID gốc để so sánh
       avatarFile: null,
       avatarFileName: "",
       avatarPreview: null,
@@ -238,6 +243,15 @@ export default {
 
   methods: {
     /**
+     * Validate user_code format (only English letters and numbers)
+     */
+    validateUserCode() {
+      const value = this.formData.user_code;
+      // Remove non-English characters
+      this.formData.user_code = value.replace(/[^a-zA-Z0-9]/g, "");
+    },
+
+    /**
      * Load user data from API
      */
     async loadUserData() {
@@ -256,6 +270,9 @@ export default {
             description: response.data.description,
             existing_avatar: response.data.avatar,
           };
+
+          // Lưu ID gốc
+          this.originalUserCode = response.data.identity_code;
 
           // Set avatar preview - ensure we have the avatar URL
           if (response.data.avatar && response.data.avatar.trim()) {
@@ -372,12 +389,16 @@ export default {
         isValid = false;
       }
 
-      // Validate ID (even though readonly, ensure it exists)
+      // Validate ID
       if (!this.formData.user_code.trim()) {
-        this.errors.user_code = "ID không được để trống";
+        this.errors.user_code =
+          "Hãy nhập ID. Chỉ nhập không quá 10 ký tự chữ hoặc số tiếng Anh.";
         isValid = false;
       } else if (this.formData.user_code.length > 10) {
         this.errors.user_code = "ID không được quá 10 ký tự";
+        isValid = false;
+      } else if (!/^[a-zA-Z0-9]+$/.test(this.formData.user_code)) {
+        this.errors.user_code = "ID chỉ được chứa chữ cái và số tiếng Anh";
         isValid = false;
       }
 
@@ -404,13 +425,32 @@ export default {
     /**
      * Go to confirmation step
      */
-    goToConfirm() {
+    async goToConfirm() {
       // Clear previous messages
       this.successMessage = "";
 
       // Validate form
       if (!this.validateForm()) {
         return;
+      }
+
+      // Check if ID changed and if new ID already exists
+      if (this.formData.user_code !== this.originalUserCode) {
+        try {
+          const response = await userService.checkIdentityCode(
+            this.formData.user_code
+          );
+
+          if (response.status === 200 && response.data.exists) {
+            // ID already exists, show error
+            this.errors.user_code = "ID người dùng đã tồn tại";
+            return;
+          }
+        } catch (error) {
+          console.error("Error checking ID:", error);
+          alert("Không thể kiểm tra ID. Vui lòng thử lại.");
+          return;
+        }
       }
 
       // Move to confirm step

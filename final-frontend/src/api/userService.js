@@ -8,6 +8,24 @@ import apiClient from "./axios";
 
 const userService = {
   /**
+   * Check if identity_code exists
+   * @param {String} identityCode - Identity code to check
+   * @returns {Promise} API response
+   */
+  async checkIdentityCode(identityCode) {
+    try {
+      const response = await apiClient.get(
+        `/users.php?action=check-id&identity_code=${encodeURIComponent(
+          identityCode
+        )}`
+      );
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || { message: "Lỗi kiểm tra ID" };
+    }
+  },
+
+  /**
    * No 7: Create new user
    * @param {Object} userData - User data object
    * @param {File} avatarFile - Avatar image file

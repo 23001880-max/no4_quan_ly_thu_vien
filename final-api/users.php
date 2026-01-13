@@ -31,6 +31,15 @@ try {
     $action = $_GET['action'] ?? '';
 
     switch ($action) {
+        case 'check-id':
+            // Check if identity_code exists
+            // http://localhost:8000/users.php?action=check-id&identity_code=SV001
+            if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+                sendResponse(405, 'Method Not Allowed (Expected GET)');
+            }
+            $controller->checkIdentityCode();
+            break;
+
         case 'search':
             // No 6: Search Users
             // http://localhost:8000/users.php?action=search
