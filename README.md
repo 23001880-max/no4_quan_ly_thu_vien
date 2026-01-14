@@ -245,3 +245,18 @@ no4_quan_ly_thu_vien/
 - Modern, responsive design with intuitive navigation
 - Confirmation dialogs for critical actions
 - Real-time success/error notifications
+
+---
+
+## 👥 Team Assignment
+
+This project is developed collaboratively by a team. Each member is responsible for specific features and modules.
+
+📋 **For detailed feature assignments and responsibilities**, please refer to:  
+**[PHAN_CONG_CHUC_NANG.md](./PHAN_CONG_CHUC_NANG.md)**
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License.
