@@ -234,8 +234,6 @@ function handleSearch() {
 
 onMounted(async () => {
   await loadMeta();
-  // Tự động tải tất cả lịch sử khi vào trang
-  await fetchData();
 });
 </script>
 
