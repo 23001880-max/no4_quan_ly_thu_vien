@@ -1,12 +1,12 @@
 -- SEED DATA FOR LIBRARY MANAGEMENT
 -- Ngay cap nhat: 30/12/2025 (khop voi Master Schema)
 
--- SET FOREIGN_KEY_CHECKS = 0;
--- TRUNCATE TABLE book_transactions;
--- TRUNCATE TABLE books;
--- TRUNCATE TABLE users;
--- TRUNCATE TABLE admins;
--- SET FOREIGN_KEY_CHECKS = 1;
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE book_transactions;
+TRUNCATE TABLE books;
+TRUNCATE TABLE users;
+TRUNCATE TABLE admins;
+SET FOREIGN_KEY_CHECKS = 1;
 
 -- 1. DU LIEU NGUOI DUNG (identity_code)
 INSERT INTO users (id, type, name, identity_code, avatar) VALUES
@@ -21,9 +21,7 @@ INSERT INTO users (id, type, name, identity_code, avatar) VALUES
 -- 2. DU LIEU ADMIN (Password: 123456)
 INSERT INTO admins (login_id, password, actived_flag) VALUES
 ('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1),
-('manager', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1),
-('SV001', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1),
-('SV002', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1);
+('manager', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1);
 
 -- 3. DU LIEU SACH
 INSERT INTO books (id, name, category, author, quantity) VALUES
