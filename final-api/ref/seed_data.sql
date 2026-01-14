@@ -1,12 +1,12 @@
 -- SEED DATA FOR LIBRARY MANAGEMENT
 -- Ngay cap nhat: 30/12/2025 (khop voi Master Schema)
 
-SET FOREIGN_KEY_CHECKS = 0;
-TRUNCATE TABLE book_transactions;
-TRUNCATE TABLE books;
-TRUNCATE TABLE users;
-TRUNCATE TABLE admins;
-SET FOREIGN_KEY_CHECKS = 1;
+-- SET FOREIGN_KEY_CHECKS = 0;
+-- TRUNCATE TABLE book_transactions;
+-- TRUNCATE TABLE books;
+-- TRUNCATE TABLE users;
+-- TRUNCATE TABLE admins;
+-- SET FOREIGN_KEY_CHECKS = 1;
 
 -- 1. DU LIEU NGUOI DUNG (identity_code)
 INSERT INTO users (id, type, name, identity_code, avatar) VALUES
@@ -14,9 +14,7 @@ INSERT INTO users (id, type, name, identity_code, avatar) VALUES
 (2, 1, 'Tran Thi B', 'SV002', 'avatar2.jpg'),
 (3, 2, 'Thay Le Van C', 'GV001', 'avatar3.jpg'),
 (4, 1, 'Pham Hong D', 'SV003', 'avatar4.jpg'),
-(5, 2, 'Co Nguyen Thi E', 'GV002', 'avatar5.jpg'),
-(6, 2, 'Admin Account', 'admin', NULL),
-(7, 2, 'Manager Account', 'manager', NULL);
+(5, 2, 'Co Nguyen Thi E', 'GV002', 'avatar5.jpg');
 
 -- 2. DU LIEU ADMIN (Password: 123456)
 INSERT INTO admins (login_id, password, actived_flag) VALUES

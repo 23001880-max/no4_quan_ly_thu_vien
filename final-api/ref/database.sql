@@ -1,5 +1,5 @@
 -- database.sql
-SET FOREIGN_KEY_CHECKS = 0;
+-- SET FOREIGN_KEY_CHECKS = 0;
 
 -- 1. Bảng quản trị
 DROP TABLE IF EXISTS admins;
