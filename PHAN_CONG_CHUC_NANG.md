@@ -75,6 +75,7 @@
   - Function: `create()`
 - File: `/final-api/app/model/Book.php`
   - Function: `no4_insertBook()`
+  - Function: `no4_checkBookExists()`
 
 ## No5 - Hoàng Khánh An
 
@@ -113,6 +114,9 @@
 - File: `/final-api/app/controller/UserController.php`
   - Function: `search()`
   - Function: `delete()`
+- File: `/final-api/app/model/User.php`
+  - Function: `no6_searchUsers()`
+  - Function: `no6_deleteUser()`
 
 ## No7 - Trần Hoàng Đạt
 
@@ -131,6 +135,9 @@
 - File: `/final-api/app/controller/UserController.php`
   - Function: `checkIdentityCode()`
   - Function: `create()`
+- File: `/final-api/app/model/User.php`
+  - Function: `no7_checkIdentityCodeExists()`
+  - Function: `no7_insertUser()`
 
 ## No8 - Phạm Quý Đô
 
@@ -149,6 +156,9 @@
 - File: `/final-api/app/controller/UserController.php`
   - Function: `getDetail()`
   - Function: `update()`
+- File: `/final-api/app/model/User.php`
+  - Function: `no8_checkIdentityCodeExistsExcept()`
+  - Function: `no8_updateUser()`
 
 ## No9 - Mai Hoàng Đức
 
@@ -172,6 +182,7 @@
 - File: `/final-api/app/model/Transaction.php`
   - Function: `no9_getAllTransactions()`
   - Function: `no9_searchTransactions()`
+  - Function: `no9_returnBook()`
 
 ## No10 - Nguyễn Minh Đức
 
@@ -206,6 +217,10 @@
 
 - File: `/final-api/borrow.php`
 - File: `/final-api/app/controller/BorrowController.php`
+- File: `/final-api/app/model/Transaction.php`
+  - Function: `no11_insertTransaction()`
+  - Function: `no11_getOverdueUserIds()`
+  - Function: `no11_isUserOverdue()`
 
 ## No12 - Chu Việt Hoàng
 
@@ -242,6 +257,10 @@
 - File: `/final-api/users.php`
 - File: `/final-api/app/controller/UserController.php`
   - Function: `getUserBorrowHistory()`
+- File: `/final-api/app/model/Transaction.php`
+  - Function: `no13_getHistory()`
+  - Function: `no13_getBooks()`
+  - Function: `no13_getUsers()`
 
 ## No14 - Mai Thúy Hồng
 
