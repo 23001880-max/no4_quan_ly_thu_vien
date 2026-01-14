@@ -10,6 +10,20 @@ $controller = new LedgerController($db);
 $action = $_GET['action'] ?? '';
 
 switch ($action) {
+    case 'no9_list':
+        $controller->no9_list();
+        break;
+    case 'no9_search':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') sendResponse(405, "Method Not Allowed");
+        $controller->no9_search();
+        break;
+    case 'no9_return':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') sendResponse(405, "Method Not Allowed");
+        $controller->no9_returnBook();
+        break;
+    case 'no9_initial':
+        $controller->no9_getInitialData();
+        break;
     case 'initial':
         $controller->getInitialData();
         break;

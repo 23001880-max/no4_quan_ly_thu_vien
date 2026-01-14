@@ -1,113 +1,122 @@
 <template>
-  <div class="book-search-container">
-    <div class="search-header">
-      <h1>Quản lý sách</h1>
-      <div class="search-controls">
-        <div class="filters">
-          <div class="form-group">
-            <label>Thể loại</label>
-            <select v-model="selectedCategory" class="form-control">
-              <option value="">Tất cả</option>
-              <option
-                v-for="cat in categories"
-                :key="cat.code"
-                :value="cat.code"
-              >
-                {{ cat.name }}
-              </option>
-            </select>
-          </div>
+  <div class="page">
+    <h2 class="title">Tìm kiếm sách</h2>
 
-          <div class="form-group">
-            <label>Từ khóa</label>
-            <input
-              type="text"
-              v-model="searchKeyword"
-              class="form-control"
-              placeholder="Tên sách, tác giả..."
-              @keyup.enter="performSearch"
-            />
-          </div>
+    <div class="filters-wrap">
+      <div class="filters">
+        <div class="filter-row">
+          <label class="filter-label">Thể loại</label>
+          <select v-model="selectedCategory" class="filter-control">
+            <option value="">-- Tất cả --</option>
+            <option v-for="cat in categories" :key="cat.code" :value="cat.code">
+              {{ cat.name }}
+            </option>
+          </select>
+        </div>
 
-          <div class="button-group">
-            <button @click="performSearch" class="btn btn-primary">
-              Tìm kiếm
-            </button>
-            <button @click="resetFilters" class="btn btn-secondary">
-              Đặt lại
-            </button>
-          </div>
+        <div class="filter-row">
+          <label class="filter-label">Từ khóa</label>
+          <input
+            type="text"
+            v-model="searchKeyword"
+            class="filter-control"
+            placeholder="Tên sách, tác giả..."
+            @keyup.enter="performSearch"
+          />
+        </div>
+
+        <div class="filter-actions">
+          <button @click="performSearch" class="btn btn-primary">
+            {{ isLoading ? "Đang tải..." : "Tìm kiếm" }}
+          </button>
         </div>
       </div>
     </div>
 
+    <div class="found">
+      Số bản ghi tìm thấy: <b>{{ pagination.total || books.length }}</b>
+    </div>
+
     <div v-if="isLoading" class="status-msg">Đang tải dữ liệu...</div>
-    <div v-else-if="error" class="error-msg">{{ error }}</div>
+    <div v-else-if="error" class="error">{{ error }}</div>
 
-    <div v-else class="results-section">
-      <div class="summary">
-        Tìm thấy <strong>{{ pagination.total }}</strong> kết quả
-      </div>
+    <div v-else class="panel">
+      <table class="table">
+        <thead>
+          <tr>
+            <th style="width: 60px">STT</th>
+            <th>Tên sách</th>
+            <th style="width: 140px">Thể loại</th>
+            <th style="width: 80px">Số lượng</th>
+            <th style="width: 200px">Tác giả</th>
+            <th style="width: 150px">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(book, index) in books" :key="book.id">
+            <td class="center">
+              {{
+                (pagination.currentPage - 1) * pagination.perPage + index + 1
+              }}
+            </td>
+            <td class="book-name">{{ book.name }}</td>
+            <td class="center">{{ getCategoryName(book.category) }}</td>
+            <td class="center">{{ book.quantity }}</td>
+            <td>{{ book.author }}</td>
+            <td class="center actions">
+              <button
+                :class="['btn-edit', { disabled: isBookBorrowed(book.id) }]"
+                @click="handleEdit(book.id, book.name)"
+                :disabled="isBookBorrowed(book.id)"
+                :title="
+                  isBookBorrowed(book.id)
+                    ? 'Không thể sửa khi sách đang được mượn'
+                    : 'Sửa sách'
+                "
+              >
+                Sửa
+              </button>
+              <button
+                :class="['btn-delete', { disabled: isBookBorrowed(book.id) }]"
+                @click="handleDelete(book.id, book.name)"
+                :disabled="isBookBorrowed(book.id)"
+                :title="
+                  isBookBorrowed(book.id)
+                    ? 'Không thể xóa khi sách đang được mượn'
+                    : 'Xóa sách'
+                "
+              >
+                Xóa
+              </button>
+            </td>
+          </tr>
 
-      <div class="table-responsive">
-        <table class="main-table">
-          <thead>
-            <tr>
-              <th>STT</th>
-              <th>Tên sách</th>
-              <th>Thể loại</th>
-              <th>Số lượng</th>
-              <th>Tác giả</th>
-              <th width="150">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(book, index) in books" :key="book.id">
-              <td>
-                {{
-                  (pagination.currentPage - 1) * pagination.perPage + index + 1
-                }}
-              </td>
-              <td class="book-name">{{ book.name }}</td>
-              <td>{{ getCategoryName(book.category) }}</td>
-              <td>{{ book.quantity }}</td>
-              <td>{{ book.author }}</td>
-              <td class="actions">
-                <!-- Sửa link theo đúng chuẩn /books/edit/:id -->
-                <router-link :to="`/books/edit/${book.id}`" class="btn-edit"
-                  >Sửa</router-link
-                >
-                <button
-                  @click="handleDelete(book.id, book.name)"
-                  class="btn-delete"
-                >
-                  Xóa
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+          <tr v-if="!isLoading && books.length === 0 && hasSearched">
+            <td colspan="6" class="empty">Không tìm thấy kết quả</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-      <!-- Phân trang -->
-      <div v-if="pagination.totalPages > 1" class="pagination">
-        <button
-          @click="changePage(pagination.currentPage - 1)"
-          :disabled="pagination.currentPage === 1"
-        >
-          Trình trước
-        </button>
-        <span
-          >Trang {{ pagination.currentPage }} /
-          {{ pagination.totalPages }}</span
-        >
-        <button
-          @click="changePage(pagination.currentPage + 1)"
-          :disabled="pagination.currentPage === pagination.totalPages"
-        >
-          Trang sau
-        </button>
-      </div>
+    <!-- Phân trang -->
+    <div v-if="pagination.totalPages > 1" class="pagination">
+      <button
+        @click="changePage(pagination.currentPage - 1)"
+        :disabled="pagination.currentPage === 1"
+        class="btn btn-secondary"
+      >
+        Trình trước
+      </button>
+      <span class="page-info"
+        >Trang {{ pagination.currentPage }} / {{ pagination.totalPages }}</span
+      >
+      <button
+        @click="changePage(pagination.currentPage + 1)"
+        :disabled="pagination.currentPage === pagination.totalPages"
+        class="btn btn-secondary"
+      >
+        Trang sau
+      </button>
     </div>
   </div>
 </template>
@@ -121,6 +130,8 @@ const selectedCategory = ref("");
 const books = ref([]);
 const isLoading = ref(false);
 const error = ref(null);
+const hasSearched = ref(false);
+const borrowedBooks = ref(new Set()); // Lưu danh sách ID sách đang được mượn
 
 // Đồng bộ danh sách thể loại với No4 (Master Data)
 const categories = [
@@ -142,8 +153,25 @@ const getCategoryName = (code) => {
   return cat ? cat.name : code;
 };
 
+const isBookBorrowed = (bookId) => {
+  return borrowedBooks.value.has(bookId);
+};
+
+const checkBorrowedBooks = async () => {
+  try {
+    // Gọi API để lấy danh sách sách đang được mượn
+    const response = await bookService.getBorrowedBooks();
+    if (response.status === 200) {
+      borrowedBooks.value = new Set(response.data.borrowedBookIds || []);
+    }
+  } catch (err) {
+    console.error("Lỗi khi kiểm tra sách đang mượn:", err);
+  }
+};
+
 const fetchBooks = async () => {
   isLoading.value = true;
+  hasSearched.value = true;
   error.value = null;
   try {
     const response = await bookService.searchBooks({
@@ -157,6 +185,9 @@ const fetchBooks = async () => {
       books.value = response.data.books;
       pagination.total = response.data.pagination.total;
       pagination.totalPages = response.data.pagination.total_pages;
+
+      // Kiểm tra sách đang được mượn
+      await checkBorrowedBooks();
     }
   } catch (err) {
     error.value = "Không thể lấy danh sách sách.";
@@ -170,114 +201,226 @@ const performSearch = () => {
   fetchBooks();
 };
 
-const resetFilters = () => {
-  searchKeyword.value = "";
-  selectedCategory.value = "";
-  performSearch();
-};
-
 const changePage = (page) => {
   pagination.currentPage = page;
   fetchBooks();
 };
 
+const handleEdit = (id, name) => {
+  if (isBookBorrowed(id)) {
+    alert(`Không thể sửa sách "${name}" vì đang có người mượn.`);
+    return;
+  }
+  // Chuyển hướng đến trang edit
+  window.location.href = `/books/edit/${id}`;
+};
+
 const handleDelete = async (id, name) => {
+  if (isBookBorrowed(id)) {
+    alert(`Không thể xóa sách "${name}" vì đang có người mượn.`);
+    return;
+  }
+
   if (confirm(`Bạn có chắc chắn muốn xóa cuốn sách "${name}" không?`)) {
-    // Tạm thời log ra, bạn có thể viết hàm xóa vào bookService sau
-    console.log("Xóa sách ID:", id);
-    alert("Chức năng xóa sẽ được cập nhật ở No12");
+    try {
+      const response = await bookService.deleteBook(id);
+      if (response.status === 200) {
+        alert("Xóa sách thành công!");
+        // Refresh danh sách
+        fetchBooks();
+      } else {
+        alert(response.message || "Có lỗi xảy ra khi xóa sách.");
+      }
+    } catch (error) {
+      console.error("Lỗi khi xóa sách:", error);
+      alert("Có lỗi xảy ra. Vui lòng thử lại.");
+    }
   }
 };
 
-onMounted(fetchBooks);
+// onMounted(fetchBooks); // Không tải dữ liệu ban đầu nữa
 </script>
 
 <style scoped>
-.book-search-container {
-  padding: 30px;
-  max-width: 1100px;
-  margin: 0 auto;
+.page {
+  padding: 28px;
+  background: #ffffff;
+  min-height: 100vh;
+  color: #111;
 }
-.search-header {
-  background: #f8f9fa;
-  padding: 20px;
-  border-radius: 8px;
-  margin-bottom: 30px;
-  border: 1px solid #ddd;
-}
-.filters {
-  display: flex;
-  gap: 20px;
-  align-items: flex-end;
-  margin-top: 15px;
-}
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.form-control {
-  padding: 8px 12px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-.btn {
-  padding: 8px 20px;
-  cursor: pointer;
-  border: none;
-  border-radius: 4px;
-}
-.btn-primary {
-  background: #4285f4;
-  color: white;
-}
-.btn-secondary {
-  background: #757575;
-  color: white;
+.title {
+  text-align: center;
+  margin: 0 0 20px;
+  font-weight: 700;
 }
 
-.main-table {
+.filters-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.filters {
+  width: 480px;
+  display: grid;
+  gap: 12px;
+}
+.filter-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+.filter-label {
+  text-align: right;
+  font-weight: 600;
+}
+
+.filter-control {
+  height: 36px;
+  border: 1px solid #c9c9c9;
+  background: #e8f0fe;
+  border-radius: 1px;
+  padding: 0 10px;
+  color: #000;
+}
+.filter-control option[value=""] {
+  color: #000;
+}
+
+.filter-actions {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 4px;
+}
+
+.found {
+  text-align: left;
+  margin: 8px 0 10px;
+  font-size: 14px;
+}
+
+.status-msg {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+  font-style: italic;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #d0d0d0;
+}
+.table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 10px;
+  font-size: 13px;
 }
-.main-table th {
-  background: #4a7bb7;
-  color: white;
-  padding: 12px;
-  text-align: left;
+.table th,
+.table td {
+  border: 1px solid #bdbdbd;
+  padding: 10px;
+  vertical-align: top;
 }
-.main-table td {
-  padding: 12px;
-  border-bottom: 1px solid #eee;
+.table th {
+  text-align: center;
+  font-weight: 700;
+  background: #fff;
+}
+
+.center {
+  text-align: center;
 }
 .book-name {
-  font-weight: bold;
+  font-weight: 600;
   color: #4285f4;
+}
+.empty {
+  text-align: center;
+  padding: 14px;
+  color: #666;
 }
 
 .actions {
   display: flex;
-  gap: 10px;
+  gap: 8px;
+  justify-content: center;
 }
 .btn-edit {
-  color: #f39c12;
+  padding: 6px 12px;
+  border: 1px solid #3b6fb4;
+  background: #3b6fb4;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
   text-decoration: none;
-  font-weight: 500;
+}
+.btn-edit:hover:not(.disabled) {
+  background: #2d5580;
+  color: white;
+}
+.btn-edit.disabled {
+  background: #cccccc;
+  border-color: #cccccc;
+  color: #666666;
+  cursor: not-allowed;
 }
 .btn-delete {
-  color: #d32f2f;
-  background: none;
-  border: none;
+  padding: 6px 12px;
+  border: 1px solid #3b6fb4;
+  background: #3b6fb4;
+  color: white;
+  border-radius: 4px;
   cursor: pointer;
-  font-weight: 500;
+  font-size: 12px;
+}
+.btn-delete:hover:not(.disabled) {
+  background: #2d5580;
+  color: white;
+}
+.btn-delete.disabled {
+  background: #cccccc;
+  border-color: #cccccc;
+  color: #666666;
+  cursor: not-allowed;
+}
+
+.btn {
+  border: none;
+  border-radius: 6px;
+  padding: 12px 34px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-primary {
+  background: #3b6fb4;
+  color: #fff;
+}
+.btn-secondary {
+  background: #4b79b9;
+  color: #fff;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .pagination {
-  margin-top: 30px;
+  margin-top: 20px;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 20px;
+}
+.page-info {
+  font-weight: 600;
+}
+
+.error {
+  margin-top: 14px;
+  color: #b00020;
+  text-align: center;
+  font-weight: 700;
 }
 </style>

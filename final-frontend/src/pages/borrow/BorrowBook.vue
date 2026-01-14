@@ -1,13 +1,16 @@
 <script setup>
 /**
  * BorrowBook.vue - No11
- * Màn hình Mượn sách
+ * Màn hình Mượn sách (Quy trình: Input -> Confirm -> Complete)
  */
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
 import borrowService from "../../api/borrowService";
 
 const router = useRouter();
+
+// Steps: 'INPUT', 'CONFIRM', 'COMPLETE'
+const step = ref("INPUT");
 
 // Form data
 const formData = ref({
@@ -15,7 +18,6 @@ const formData = ref({
   user_id: "",
   borrowed_date: "",
   return_plan_date: "",
-  description: "",
 });
 
 // Dropdown data
@@ -27,11 +29,13 @@ const loading = ref(false);
 const loadingBooks = ref(false);
 const loadingUsers = ref(false);
 const errors = ref({});
-const successMessage = ref("");
-const showConfirmPopup = ref(false);
-const selectedBookName = ref("");
+const transactionId = ref(""); // Lưu mã phiếu để hiện ở màn hình complete
 
-// Load danh sách sách có thể mượn
+// Selected Names for Display in Confirm Step
+const selectedBookName = ref("");
+const selectedUserName = ref("");
+
+// Load sách
 const loadBooks = async () => {
   loadingBooks.value = true;
   try {
@@ -46,7 +50,7 @@ const loadBooks = async () => {
   }
 };
 
-// Load danh sách người dùng có thể mượn
+// Load users
 const loadUsers = async () => {
   loadingUsers.value = true;
   try {
@@ -61,54 +65,47 @@ const loadUsers = async () => {
   }
 };
 
-// Validate form
+// Validate
 const validateForm = () => {
   errors.value = {};
-
-  if (!formData.value.book_id) {
-    errors.value.book_id = "Hãy chọn sách";
-  }
-
-  if (!formData.value.user_id) {
-    errors.value.user_id = "Hãy chọn người dùng";
-  }
-
-  if (!formData.value.borrowed_date) {
+  if (!formData.value.book_id) errors.value.book_id = "Hãy chọn sách";
+  if (!formData.value.user_id) errors.value.user_id = "Hãy chọn người dùng";
+  if (!formData.value.borrowed_date)
     errors.value.borrowed_date = "Hãy nhập ngày mượn";
-  }
-
-  if (!formData.value.return_plan_date) {
+  if (!formData.value.return_plan_date)
     errors.value.return_plan_date = "Hãy nhập ngày trả";
-  }
 
-  // Kiểm tra ngày trả phải sau ngày mượn
   if (formData.value.borrowed_date && formData.value.return_plan_date) {
     if (formData.value.return_plan_date <= formData.value.borrowed_date) {
       errors.value.return_plan_date = "Ngày trả phải sau ngày mượn";
     }
   }
-
   return Object.keys(errors.value).length === 0;
 };
 
-// Hiển thị popup confirm
-const handleSubmit = () => {
-  if (!validateForm()) {
-    return;
-  }
+// Chuyển sang bước Confirm
+const toConfirmStep = () => {
+  if (!validateForm()) return;
 
-  // Lấy tên sách để hiển thị trong popup
-  const selectedBook = books.value.find((b) => b.id == formData.value.book_id);
-  selectedBookName.value = selectedBook ? selectedBook.name : "";
+  // Lấy tên để hiển thị
+  const book = books.value.find((b) => b.id == formData.value.book_id);
+  selectedBookName.value = book ? book.name : "";
 
-  showConfirmPopup.value = true;
+  const user = users.value.find((u) => u.id == formData.value.user_id);
+  selectedUserName.value = user ? user.name : "";
+
+  step.value = "CONFIRM";
 };
 
-// Xác nhận mượn sách
-const confirmBorrow = async () => {
-  showConfirmPopup.value = false;
+// Quay lại bước Input
+const backToInput = () => {
+  step.value = "INPUT";
+};
+
+// Xử lý Mượn sách (Gọi API)
+const submitBorrow = async () => {
   loading.value = true;
-  successMessage.value = "";
+  errors.value.submit = "";
 
   try {
     const response = await borrowService.borrowBook({
@@ -116,34 +113,40 @@ const confirmBorrow = async () => {
       user_id: parseInt(formData.value.user_id),
       borrowed_date: formData.value.borrowed_date,
       return_plan_date: formData.value.return_plan_date,
-      description: formData.value.description,
     });
 
     if (response.status === 200) {
-      successMessage.value = `Mượn sách thành công! Mã phiếu: ${response.data.transaction_id}`;
+      transactionId.value = response.data.transaction_id;
+      step.value = "COMPLETE";
 
-      // Reset form
-      formData.value = {
-        book_id: "",
-        user_id: "",
-        borrowed_date: "",
-        return_plan_date: "",
-        description: "",
-      };
-
-      // Reload danh sách sách (vì quantity đã giảm)
-      await loadBooks();
+      // Reload danh sách sách (vì quantity đã thay đổi)
+      loadBooks();
     }
   } catch (error) {
     errors.value.submit = error.message || "Có lỗi xảy ra khi mượn sách";
+    // Nếu lỗi, có thể giữ ở màn hình Confirm để user thử lại hoặc back về sửa
   } finally {
     loading.value = false;
   }
 };
 
-// Cancel popup
-const cancelBorrow = () => {
-  showConfirmPopup.value = false;
+// Reset để mượn tiếp
+const resetProcess = () => {
+  formData.value = {
+    book_id: "",
+    user_id: "",
+    borrowed_date: "",
+    return_plan_date: "",
+  };
+  step.value = "INPUT";
+  errors.value = {};
+};
+
+// Helper format date display
+const formatDate = (dateStr) => {
+  if (!dateStr) return "";
+  const [year, month, day] = dateStr.split("-");
+  return `${day}/${month}/${year}`;
 };
 
 // Load data khi component mount
@@ -154,128 +157,175 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="borrow-container">
-    <h1 class="page-title">Mượn sách</h1>
+  <div class="borrow-book-container">
+    <div class="form-container">
+      <!-- HEADER -->
+      <h2 class="page-title" v-if="step !== 'COMPLETE'">
+        <span v-if="step === 'INPUT'">Mượn sách</span>
+        <span v-else-if="step === 'CONFIRM'">Xác nhận mượn sách</span>
+      </h2>
 
-    <!-- Success Message -->
-    <div v-if="successMessage" class="alert alert-success">
-      {{ successMessage }}
-    </div>
+      <div class="form-body">
+        <!-- STEP 1: INPUT FORM -->
+        <div v-if="step === 'INPUT'" class="input-step">
+          <!-- Error Message global -->
+          <div v-if="errors.submit" class="error-message-box">
+            {{ errors.submit }}
+          </div>
 
-    <!-- Error Message -->
-    <div v-if="errors.submit" class="alert alert-error">
-      {{ errors.submit }}
-    </div>
+          <form @submit.prevent="toConfirmStep">
+            <!-- Sách -->
+            <div class="form-group">
+              <label for="book_id">Sách</label>
+              <div class="input-wrapper">
+                <select
+                  id="book_id"
+                  v-model="formData.book_id"
+                  class="form-control"
+                  :class="{ 'is-invalid': errors.book_id }"
+                  :disabled="loadingBooks"
+                >
+                  <option value="">-- Chọn sách --</option>
+                  <option v-for="book in books" :key="book.id" :value="book.id">
+                    {{ book.name }} (Còn: {{ book.quantity }})
+                  </option>
+                </select>
+                <span v-if="errors.book_id" class="error-text">{{
+                  errors.book_id
+                }}</span>
+              </div>
+            </div>
 
-    <!-- Form -->
-    <form @submit.prevent="handleSubmit" class="borrow-form">
-      <!-- Sách -->
-      <div class="form-group">
-        <label for="book_id">Sách <span class="required">*</span></label>
-        <select
-          id="book_id"
-          v-model="formData.book_id"
-          :class="{ error: errors.book_id }"
-          :disabled="loadingBooks"
-        >
-          <option value="">-- Chọn sách --</option>
-          <option v-for="book in books" :key="book.id" :value="book.id">
-            {{ book.name }} (Còn: {{ book.quantity }})
-          </option>
-        </select>
-        <span v-if="errors.book_id" class="error-message">{{
-          errors.book_id
-        }}</span>
-        <small class="hint"
-          >Chỉ đưa ra các loại sách có số lượng mượn &lt; số lượng sách có trong
-          kho</small
-        >
-      </div>
+            <!-- Người dùng -->
+            <div class="form-group">
+              <label for="user_id">Người dùng</label>
+              <div class="input-wrapper">
+                <select
+                  id="user_id"
+                  v-model="formData.user_id"
+                  class="form-control"
+                  :class="{ 'is-invalid': errors.user_id }"
+                  :disabled="loadingUsers"
+                >
+                  <option value="">-- Chọn người dùng --</option>
+                  <option v-for="user in users" :key="user.id" :value="user.id">
+                    {{ user.name }} ({{ user.identity_code }}) -
+                    {{ user.type_name }}
+                  </option>
+                </select>
+                <span v-if="errors.user_id" class="error-text">{{
+                  errors.user_id
+                }}</span>
+              </div>
+            </div>
 
-      <!-- Người dùng -->
-      <div class="form-group">
-        <label for="user_id">Người dùng <span class="required">*</span></label>
-        <select
-          id="user_id"
-          v-model="formData.user_id"
-          :class="{ error: errors.user_id }"
-          :disabled="loadingUsers"
-        >
-          <option value="">-- Chọn người dùng --</option>
-          <option v-for="user in users" :key="user.id" :value="user.id">
-            {{ user.name }} ({{ user.identity_code }}) - {{ user.type_name }}
-          </option>
-        </select>
-        <span v-if="errors.user_id" class="error-message">{{
-          errors.user_id
-        }}</span>
-        <small class="hint"
-          >Chỉ đưa ra người dùng không có quyển sách nào đang mượn quá
-          hạn</small
-        >
-      </div>
+            <!-- Ngày mượn -->
+            <div class="form-group">
+              <label for="borrowed_date">Từ ngày</label>
+              <div class="input-wrapper">
+                <input
+                  type="date"
+                  id="borrowed_date"
+                  v-model="formData.borrowed_date"
+                  class="form-control date-input"
+                  :class="{ 'is-invalid': errors.borrowed_date }"
+                />
+                <span v-if="errors.borrowed_date" class="error-text">{{
+                  errors.borrowed_date
+                }}</span>
+              </div>
+            </div>
 
-      <!-- Từ ngày (Ngày mượn) -->
-      <div class="form-group">
-        <label for="borrowed_date"
-          >Từ ngày <span class="required">*</span></label
-        >
-        <input
-          type="date"
-          id="borrowed_date"
-          v-model="formData.borrowed_date"
-          :class="{ error: errors.borrowed_date }"
-        />
-        <span v-if="errors.borrowed_date" class="error-message">{{
-          errors.borrowed_date
-        }}</span>
-      </div>
+            <!-- Ngày trả -->
+            <div class="form-group">
+              <label for="return_plan_date">Đến ngày</label>
+              <div class="input-wrapper">
+                <input
+                  type="date"
+                  id="return_plan_date"
+                  v-model="formData.return_plan_date"
+                  class="form-control date-input"
+                  :class="{ 'is-invalid': errors.return_plan_date }"
+                />
+                <span v-if="errors.return_plan_date" class="error-text">{{
+                  errors.return_plan_date
+                }}</span>
+              </div>
+            </div>
 
-      <!-- Đến ngày (Ngày trả dự kiến) -->
-      <div class="form-group">
-        <label for="return_plan_date"
-          >Đến ngày <span class="required">*</span></label
-        >
-        <input
-          type="date"
-          id="return_plan_date"
-          v-model="formData.return_plan_date"
-          :class="{ error: errors.return_plan_date }"
-        />
-        <span v-if="errors.return_plan_date" class="error-message">{{
-          errors.return_plan_date
-        }}</span>
-      </div>
+            <!-- Buttons -->
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" :disabled="loading">
+                Mượn sách
+              </button>
+            </div>
+          </form>
+        </div>
 
-      <!-- Ghi chú (Optional) -->
-      <div class="form-group">
-        <label for="description">Ghi chú</label>
-        <textarea
-          id="description"
-          v-model="formData.description"
-          rows="3"
-          placeholder="Nhập ghi chú (không bắt buộc)"
-        ></textarea>
-      </div>
+        <!-- STEP 2: CONFIRM SCREEN -->
+        <div v-else-if="step === 'CONFIRM'" class="confirm-step">
+          <div v-if="errors.submit" class="error-message-box">
+            {{ errors.submit }}
+          </div>
 
-      <!-- Submit Button -->
-      <div class="form-actions">
-        <button type="submit" class="btn btn-primary" :disabled="loading">
-          {{ loading ? "Đang xử lý..." : "Mượn sách" }}
-        </button>
-      </div>
-    </form>
+          <div class="confirm-group">
+            <label>Sách</label>
+            <div class="confirm-value">{{ selectedBookName }}</div>
+          </div>
 
-    <!-- Confirm Popup -->
-    <div v-if="showConfirmPopup" class="popup-overlay">
-      <div class="popup-content">
-        <h3>Xác nhận mượn sách</h3>
-        <p>Bạn có muốn mượn sách "{{ selectedBookName }}"?</p>
-        <div class="popup-actions">
-          <button @click="cancelBorrow" class="btn btn-secondary">
-            Cancel
-          </button>
-          <button @click="confirmBorrow" class="btn btn-primary">OK</button>
+          <div class="confirm-group">
+            <label>Người dùng</label>
+            <div class="confirm-value">{{ selectedUserName }}</div>
+          </div>
+
+          <div class="confirm-group">
+            <label>Từ ngày</label>
+            <div class="confirm-value">
+              {{ formatDate(formData.borrowed_date) }}
+            </div>
+          </div>
+
+          <div class="confirm-group">
+            <label>Đến ngày</label>
+            <div class="confirm-value">
+              {{ formatDate(formData.return_plan_date) }}
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              @click="backToInput"
+              :disabled="loading"
+            >
+              Sửa lại
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              @click="submitBorrow"
+              :disabled="loading"
+            >
+              {{ loading ? "Đang xử lý..." : "Xác nhận" }}
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: COMPLETE SCREEN -->
+        <div v-else-if="step === 'COMPLETE'" class="complete-step">
+          <div class="success-icon">✓</div>
+          <p class="success-text">Mượn sách thành công!</p>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn btn-primary btn-complete"
+              @click="router.push('/')"
+            >
+              Trở về trang chủ
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -283,203 +333,211 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.borrow-container {
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 20px;
+.borrow-book-container {
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  background-color: #ffffff;
+}
+
+.form-container {
+  width: 100%;
+  max-width: 700px;
+  background: white;
+  border: 2px solid #e0e0e0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
 }
 
 .page-title {
-  text-align: center;
-  margin-bottom: 30px;
+  background: #f5f5f5;
+  padding: 20px 30px;
+  border-bottom: 2px solid #e0e0e0;
+  font-size: 24px;
+  font-weight: 600;
   color: #333;
+  margin: 0;
+  text-align: center;
 }
 
-.borrow-form {
-  background: #fff;
+.form-body {
   padding: 30px;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
+/* INPUT STYLES */
 .form-group {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 20px;
   margin-bottom: 20px;
+  align-items: start;
 }
 
 .form-group label {
-  display: block;
-  margin-bottom: 8px;
   font-weight: 600;
   color: #333;
+  padding-top: 8px;
+  text-align: left;
 }
 
-.required {
-  color: #e74c3c;
-}
-
-.form-group input,
-.form-group select,
-.form-group textarea {
+.input-wrapper {
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 10px 15px;
+  border: 1px solid #d0d0d0;
+  background: #f8f8f8;
   font-size: 14px;
-  box-sizing: border-box;
+  color: #333;
+  border-radius: 2px;
 }
 
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
+.date-input {
+  width: 390px;
+}
+
+.form-control:focus {
   outline: none;
-  border-color: #3498db;
-  box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+  border-color: #4285f4;
+  background: white;
 }
 
-.form-group input.error,
-.form-group select.error {
-  border-color: #e74c3c;
+.form-control.is-invalid {
+  border-color: #d32f2f;
 }
 
-.error-message {
-  color: #e74c3c;
+.error-text {
+  color: #d32f2f;
   font-size: 12px;
   margin-top: 5px;
-  display: block;
 }
 
 .hint {
-  color: #7f8c8d;
-  font-size: 12px;
-  margin-top: 5px;
-  display: block;
+  color: #666;
+  font-size: 11px;
+  margin-top: 4px;
   font-style: italic;
 }
 
+/* CONFIRM STYLES */
+.confirm-group {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.confirm-group label {
+  font-weight: 600;
+  color: #333;
+  text-align: left;
+}
+
+.confirm-value {
+  padding: 10px 15px;
+  border: 1px solid #ccc;
+  background: #e8f0fe; /* Light blue background for read-only */
+  border-radius: 3px;
+  font-size: 14px;
+  color: #333;
+  min-height: 20px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+}
+
+/* COMPLETE STYLES */
+.complete-step {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.success-icon {
+  width: 80px;
+  height: 80px;
+  background: #4caf50;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  margin: 0 auto 30px;
+  font-weight: bold;
+}
+
+.success-text {
+  font-size: 24px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 30px;
+}
+
+.transaction-info {
+  font-size: 15px;
+  color: #555;
+  margin-bottom: 30px;
+}
+
+/* BUTTONS */
 .form-actions {
   margin-top: 30px;
   text-align: center;
 }
 
 .btn {
-  padding: 12px 30px;
   border: none;
-  border-radius: 4px;
+  padding: 10px 40px;
   font-size: 16px;
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.3s;
+  border-radius: 4px;
+  transition: background 0.3s;
+}
+
+.btn-complete {
+  padding: 12px 50px;
+  border-radius: 2px;
 }
 
 .btn-primary {
-  background-color: #3498db;
+  background: #4285f4;
   color: white;
 }
 
-.btn-primary:hover {
-  background-color: #2980b9;
+.btn-primary:hover:not(:disabled) {
+  background: #3367d6;
 }
 
 .btn-primary:disabled {
-  background-color: #bdc3c7;
+  background: #a0c3ff;
   cursor: not-allowed;
 }
 
 .btn-secondary {
-  background-color: #95a5a6;
+  background: #4285f4;
   color: white;
-  margin-right: 10px;
+  margin-right: 15px;
 }
 
 .btn-secondary:hover {
-  background-color: #7f8c8d;
+  background: #3367d6;
 }
 
-.alert {
-  padding: 15px;
-  border-radius: 4px;
-  margin-bottom: 20px;
-}
-
-.alert-success {
-  background-color: #d4edda;
-  color: #155724;
-  border: 1px solid #c3e6cb;
-}
-
-.alert-error {
+/* Alert Boxes */
+.error-message-box {
   background-color: #f8d7da;
   color: #721c24;
   border: 1px solid #f5c6cb;
-}
-
-/* Popup Styles */
-.popup-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-}
-
-.popup-content {
-  background: white;
-  padding: 30px;
-  border-radius: 8px;
-  max-width: 400px;
-  width: 90%;
-  text-align: center;
-}
-
-.popup-content h3 {
-  margin-bottom: 15px;
-  color: #333;
-}
-
-.popup-content p {
-  margin-bottom: 25px;
-  color: #666;
-}
-
-.popup-actions {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
-/* Dark mode support */
-@media (prefers-color-scheme: dark) {
-  .borrow-form {
-    background: #2c3e50;
-  }
-
-  .page-title,
-  .form-group label {
-    color: #ecf0f1;
-  }
-
-  .form-group input,
-  .form-group select,
-  .form-group textarea {
-    background: #34495e;
-    border-color: #4a6278;
-    color: #ecf0f1;
-  }
-
-  .popup-content {
-    background: #2c3e50;
-  }
-
-  .popup-content h3 {
-    color: #ecf0f1;
-  }
-
-  .popup-content p {
-    color: #bdc3c7;
-  }
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 4px;
 }
 </style>

@@ -34,6 +34,66 @@ class LedgerController {
     }
 
     /**
+     * No 9: Tìm kiếm theo sách và/hoặc người dùng
+     */
+    public function no9_search() {
+        try {
+            $input = json_decode(file_get_contents('php://input'), true);
+            
+            $bookId = $input['book_id'] ?? null;
+            $userId = $input['user_id'] ?? null;
+            
+            $data = $this->transactionModel->no9_searchTransactions($bookId, $userId);
+            sendResponse(200, "Tìm thấy " . count($data) . " bản ghi", $data);
+        } catch (Exception $e) {
+            sendResponse(500, "Lỗi tìm kiếm: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * No 9: Trả sách
+     */
+    public function no9_returnBook() {
+        try {
+            $input = json_decode(file_get_contents('php://input'), true);
+            
+            $transactionId = $input['transaction_id'] ?? null;
+            
+            if (empty($transactionId)) {
+                sendResponse(400, "Thiếu mã giao dịch");
+            }
+            
+            $result = $this->transactionModel->no9_returnBook($transactionId);
+            
+            if ($result) {
+                sendResponse(200, "Trả sách thành công");
+            } else {
+                sendResponse(400, "Không thể trả sách");
+            }
+        } catch (Exception $e) {
+            sendResponse(500, "Lỗi trả sách: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * No 9: Lấy dữ liệu khởi tạo (danh sách sách và người dùng)
+     */
+    public function no9_getInitialData() {
+        try {
+            $bookModel = new Book($this->db);
+            $userModel = new User($this->db);
+
+            $data = [
+                'books' => $bookModel->getSearchList(),
+                'users' => $userModel->getSearchList()
+            ];
+            sendResponse(200, "OK", $data);
+        } catch (Exception $e) {
+            sendResponse(500, "Lỗi lấy dữ liệu: " . $e->getMessage());
+        }
+    }
+
+    /**
      * No 10: Lấy danh sách Sách & Người dùng cho 2 ô Selectbox (Phục vụ Search nâng cao)
      */
     public function getInitialData() {

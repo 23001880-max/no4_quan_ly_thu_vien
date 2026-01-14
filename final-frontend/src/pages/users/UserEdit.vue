@@ -2,7 +2,7 @@
   <div class="user-edit-container">
     <div class="form-wrapper">
       <h2 class="form-title">
-        {{ currentStep === "input" ? "1) INPUT" : "1) CONFIRM" }}
+        {{ currentStep === "input" ? "Sửa người dùng" : "Xác nhận chỉnh sửa" }}
       </h2>
 
       <!-- Loading State -->
@@ -58,31 +58,31 @@
           }}</span>
         </div>
 
-        <!-- ID (Read-only) -->
+        <!-- ID -->
         <div class="form-group">
           <label for="user_code" class="form-label">ID</label>
           <input
             type="text"
             id="user_code"
             v-model="formData.user_code"
-            class="form-input readonly"
-            readonly
+            class="form-input"
+            :class="{ error: errors.user_code }"
+            maxlength="10"
+            @input="validateUserCode"
           />
+          <span v-if="errors.user_code" class="error-message">{{
+            errors.user_code
+          }}</span>
         </div>
 
         <!-- Avatar -->
         <div class="form-group">
           <label for="avatar" class="form-label">Avatar</label>
-          <div class="avatar-section">
-            <!-- Existing Avatar Preview -->
-            <div class="existing-avatar">
-              <div class="avatar-box">
-                <img v-if="avatarPreview" :src="avatarPreview" alt="Avatar" />
-                <span v-else>IMAGE</span>
-              </div>
+          <div class="avatar-input-container">
+            <div class="avatar-box">
+              <img v-if="avatarPreview" :src="avatarPreview" alt="Avatar" />
+              <span v-else>IMAGE</span>
             </div>
-
-            <!-- File Input -->
             <div class="file-input-group">
               <input
                 type="text"
@@ -132,8 +132,6 @@
 
       <!-- STEP 2: CONFIRM DISPLAY -->
       <div v-if="currentStep === 'confirm'" class="confirm-view">
-        <p class="confirm-note">Hiển thị các giá trị đã nhập ở form INPUT</p>
-
         <!-- Họ và Tên -->
         <div class="confirm-group">
           <label class="confirm-label">Họ và Tên</label>
@@ -195,11 +193,6 @@
           Quay lại danh sách
         </button>
       </div>
-
-      <!-- Success Message -->
-      <div v-if="successMessage" class="success-message">
-        {{ successMessage }}
-      </div>
     </div>
   </div>
 </template>
@@ -222,6 +215,7 @@ export default {
         description: "",
         existing_avatar: "",
       },
+      originalUserCode: "", // Lưu ID gốc để so sánh
       avatarFile: null,
       avatarFileName: "",
       avatarPreview: null,
@@ -249,6 +243,15 @@ export default {
 
   methods: {
     /**
+     * Validate user_code format (only English letters and numbers)
+     */
+    validateUserCode() {
+      const value = this.formData.user_code;
+      // Remove non-English characters
+      this.formData.user_code = value.replace(/[^a-zA-Z0-9]/g, "");
+    },
+
+    /**
      * Load user data from API
      */
     async loadUserData() {
@@ -263,14 +266,21 @@ export default {
           this.formData = {
             type: String(response.data.type),
             name: response.data.name,
-            user_code: response.data.user_code,
+            user_code: response.data.identity_code,
             description: response.data.description,
             existing_avatar: response.data.avatar,
           };
 
-          // Set avatar preview
-          if (response.data.avatar) {
-            this.avatarPreview = `http://localhost/no4_quan_ly_thu_vien/final-api/web/image/avatar/${response.data.avatar}`;
+          // Lưu ID gốc
+          this.originalUserCode = response.data.identity_code;
+
+          // Set avatar preview - ensure we have the avatar URL
+          if (response.data.avatar && response.data.avatar.trim()) {
+            this.avatarPreview = `http://localhost:8000/web/image/avatar/${response.data.avatar}`;
+            console.log("Avatar preview set:", this.avatarPreview); // Debug log
+          } else {
+            this.avatarPreview = null;
+            console.log("No avatar found for user"); // Debug log
           }
         } else {
           this.loadError = "Không thể tải thông tin người dùng";
@@ -291,7 +301,15 @@ export default {
       if (!file) {
         this.avatarFile = null;
         this.avatarFileName = "";
-        // Keep existing preview
+        // Reset to original avatar if exists
+        if (
+          this.formData.existing_avatar &&
+          this.formData.existing_avatar.trim()
+        ) {
+          this.avatarPreview = `http://localhost:8000/web/image/avatar/${this.formData.existing_avatar}`;
+        } else {
+          this.avatarPreview = null;
+        }
         return;
       }
 
@@ -306,6 +324,15 @@ export default {
         this.errors.avatar = "Chỉ chấp nhận file ảnh (JPG, PNG, GIF)";
         this.avatarFile = null;
         this.avatarFileName = "";
+        // Reset to original avatar
+        if (
+          this.formData.existing_avatar &&
+          this.formData.existing_avatar.trim()
+        ) {
+          this.avatarPreview = `http://localhost:8000/web/image/avatar/${this.formData.existing_avatar}`;
+        } else {
+          this.avatarPreview = null;
+        }
         return;
       }
 
@@ -315,6 +342,15 @@ export default {
         this.errors.avatar = "File quá lớn. Kích thước tối đa là 2MB";
         this.avatarFile = null;
         this.avatarFileName = "";
+        // Reset to original avatar
+        if (
+          this.formData.existing_avatar &&
+          this.formData.existing_avatar.trim()
+        ) {
+          this.avatarPreview = `http://localhost:8000/web/image/avatar/${this.formData.existing_avatar}`;
+        } else {
+          this.avatarPreview = null;
+        }
         return;
       }
 
@@ -353,6 +389,19 @@ export default {
         isValid = false;
       }
 
+      // Validate ID
+      if (!this.formData.user_code.trim()) {
+        this.errors.user_code =
+          "Hãy nhập ID. Chỉ nhập không quá 10 ký tự chữ hoặc số tiếng Anh.";
+        isValid = false;
+      } else if (this.formData.user_code.length > 10) {
+        this.errors.user_code = "ID không được quá 10 ký tự";
+        isValid = false;
+      } else if (!/^[a-zA-Z0-9]+$/.test(this.formData.user_code)) {
+        this.errors.user_code = "ID chỉ được chứa chữ cái và số tiếng Anh";
+        isValid = false;
+      }
+
       // Validate description
       if (!this.formData.description.trim()) {
         this.errors.description =
@@ -363,19 +412,45 @@ export default {
         isValid = false;
       }
 
+      // Avatar validation - for edit, avatar is not required (can keep existing)
+      // Only validate if user chose a new file but it failed validation
+      if (this.avatarFile === null && !this.formData.existing_avatar) {
+        this.errors.avatar = "Hãy chọn avatar";
+        isValid = false;
+      }
+
       return isValid;
     },
 
     /**
      * Go to confirmation step
      */
-    goToConfirm() {
+    async goToConfirm() {
       // Clear previous messages
       this.successMessage = "";
 
       // Validate form
       if (!this.validateForm()) {
         return;
+      }
+
+      // Check if ID changed and if new ID already exists
+      if (this.formData.user_code !== this.originalUserCode) {
+        try {
+          const response = await userService.checkIdentityCode(
+            this.formData.user_code
+          );
+
+          if (response.status === 200 && response.data.exists) {
+            // ID already exists, show error
+            this.errors.user_code = "ID người dùng đã tồn tại";
+            return;
+          }
+        } catch (error) {
+          console.error("Error checking ID:", error);
+          alert("Không thể kiểm tra ID. Vui lòng thử lại.");
+          return;
+        }
       }
 
       // Move to confirm step
@@ -407,21 +482,13 @@ export default {
           this.avatarFile
         );
 
-        // Show success message
-        this.successMessage =
-          response.message || "Cập nhật người dùng thành công!";
+        // Redirect to complete screen immediately
+        const userType = this.formData.type === "2" ? "giáo viên" : "học sinh";
 
-        // Redirect to complete screen after 2 seconds
-        setTimeout(() => {
-          // Determine user type text
-          const userType =
-            this.formData.type === "2" ? "giáo viên" : "học sinh";
-
-          this.$router.push({
-            path: "/complete",
-            query: { message: `Bạn đã sửa thành công ${userType}.` },
-          });
-        }, 2000);
+        this.$router.push({
+          path: "/complete",
+          query: { message: `Bạn đã sửa thành công ${userType}.` },
+        });
       } catch (error) {
         // Show error message
         const errorMessage =
@@ -444,24 +511,35 @@ export default {
 </script>
 
 <style scoped>
+/* CONTAINER */
 .user-edit-container {
-  max-width: 800px;
-  margin: 20px auto;
-  padding: 20px;
+  min-height: 100vh;
+  background: #ffffff;
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 }
 
+/* FORM WRAPPER */
 .form-wrapper {
+  width: 100%;
+  max-width: 800px;
   background: white;
-  border: 2px solid #333;
-  padding: 30px;
-  border-radius: 4px;
+  border: 2px solid #e0e0e0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+/* HEADER */
 .form-title {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 20px;
+  background: #f5f5f5;
+  padding: 20px 30px;
+  border-bottom: 2px solid #e0e0e0;
+  font-size: 24px;
+  font-weight: 600;
   color: #333;
+  text-align: center;
+  margin: 0;
 }
 
 .loading-message {
@@ -496,22 +574,22 @@ export default {
 
 /* INPUT FORM STYLES */
 .user-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  padding: 30px;
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 15px 20px;
+  align-items: start;
 }
 
 .form-group {
-  display: grid;
-  grid-template-columns: 150px 1fr;
-  gap: 15px;
-  align-items: start;
+  display: contents;
 }
 
 .form-label {
   font-weight: 500;
   color: #333;
-  padding-top: 8px;
+  padding-top: 10px;
+  text-align: left;
 }
 
 .form-input {
@@ -563,6 +641,7 @@ export default {
 .radio-group {
   display: flex;
   gap: 30px;
+  align-items: center;
   padding-top: 8px;
 }
 
@@ -571,10 +650,12 @@ export default {
   align-items: center;
   gap: 8px;
   cursor: pointer;
+  font-size: 14px;
 }
 
 .radio-label input[type="radio"] {
   cursor: pointer;
+  margin: 0;
 }
 
 .avatar-section {
@@ -586,6 +667,12 @@ export default {
 .existing-avatar {
   display: flex;
   justify-content: flex-start;
+}
+
+.avatar-input-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .avatar-box {
@@ -601,6 +688,7 @@ export default {
   font-weight: bold;
   font-size: 18px;
   overflow: hidden;
+  align-self: flex-start;
 }
 
 .avatar-box img {
@@ -622,7 +710,7 @@ export default {
 
 .browse-button {
   padding: 8px 20px;
-  background-color: #4a90a4;
+  background-color: #3b6fb4;
   color: white;
   border: none;
   border-radius: 3px;
@@ -632,29 +720,29 @@ export default {
 }
 
 .browse-button:hover {
-  background-color: #3a7a8a;
+  background-color: #2d5a92;
 }
 
 .error-message {
   grid-column: 2;
   color: #dc3545;
   font-size: 13px;
-  margin-top: -15px;
+  margin-top: 5px;
 }
 
 .form-actions {
   grid-column: 1 / -1;
   display: flex;
   justify-content: center;
-  margin-top: 10px;
+  margin-top: 30px;
 }
 
 .submit-button {
   padding: 12px 50px;
-  background-color: #2d6a7a;
+  background-color: #3b6fb4;
   color: white;
   border: none;
-  border-radius: 25px;
+  border-radius: 6px;
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
@@ -662,7 +750,7 @@ export default {
 }
 
 .submit-button:hover:not(:disabled) {
-  background-color: #1d5a6a;
+  background-color: #2d5a92;
 }
 
 .submit-button:disabled {
@@ -672,9 +760,11 @@ export default {
 
 /* CONFIRM VIEW STYLES */
 .confirm-view {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  padding: 30px;
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 15px 20px;
+  align-items: start;
 }
 
 .confirm-note {
@@ -691,18 +781,25 @@ export default {
   align-items: start;
 }
 
+.confirm-group {
+  display: contents;
+}
+
 .confirm-label {
   font-weight: 500;
   color: #333;
-  padding-top: 8px;
+  padding-top: 10px;
+  text-align: left;
 }
 
 .confirm-value {
+  width: 100%;
   padding: 8px 12px;
   background-color: #e8f4f8;
   border: 1px solid #ccc;
   border-radius: 3px;
-  min-height: 38px;
+  font-size: 14px;
+  min-height: 20px;
   display: flex;
   align-items: center;
 }
@@ -719,16 +816,18 @@ export default {
 }
 
 .confirm-actions {
+  grid-column: 1 / -1;
   display: flex;
   justify-content: center;
   gap: 20px;
-  margin-top: 20px;
+  gap: 20px;
+  margin-top: 30px;
 }
 
 .action-button {
   padding: 12px 40px;
   border: none;
-  border-radius: 25px;
+  border-radius: 6px;
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
@@ -736,21 +835,21 @@ export default {
 }
 
 .edit-button {
-  background-color: #2d6a7a;
+  background-color: #3b6fb4;
   color: white;
 }
 
 .edit-button:hover {
-  background-color: #1d5a6a;
+  background-color: #2d5a92;
 }
 
 .register-button {
-  background-color: #2d6a7a;
+  background-color: #3b6fb4;
   color: white;
 }
 
 .register-button:hover:not(:disabled) {
-  background-color: #1d5a6a;
+  background-color: #2d5a92;
 }
 
 .register-button:disabled {

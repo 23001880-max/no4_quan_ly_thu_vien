@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <h2 class="title">User Borrow History</h2>
+    <h2 class="title">Lịch sử mượn người dùng</h2>
 
     <div class="filters-wrap">
       <div class="filters">
@@ -25,10 +25,18 @@
         </div>
 
         <div class="filter-actions">
-          <button class="btn btn-secondary" @click="handleReset" :disabled="loading">
+          <button
+            class="btn btn-secondary"
+            @click="handleReset"
+            :disabled="loading"
+          >
             Reset
           </button>
-          <button class="btn btn-primary" @click="handleSearch" :disabled="loading">
+          <button
+            class="btn btn-primary"
+            @click="handleSearch"
+            :disabled="loading"
+          >
             {{ loading ? "Đang tải..." : "Tìm kiếm" }}
           </button>
         </div>
@@ -43,13 +51,13 @@
       <table class="table">
         <thead>
           <tr>
-            <th style="width:60px">No</th>
-            <th style="width:220px">Người dùng</th>
+            <th style="width: 60px">No</th>
+            <th style="width: 220px">Người dùng</th>
             <th>Tên sách</th>
-            <th style="width:140px">Số lần mượn</th>
-            <th style="width:280px">Thời gian dự kiến mượn</th>
-            <th style="width:160px">Thời điểm trả</th>
-            <th style="width:120px">Trạng thái</th>
+            <th style="width: 140px">Số lần mượn</th>
+            <th style="width: 280px">Thời gian dự kiến mượn</th>
+            <th style="width: 160px">Thời điểm trả</th>
+            <th style="width: 120px">Trạng thái</th>
           </tr>
         </thead>
 
@@ -65,11 +73,11 @@
               </div>
             </td>
             <td class="center">{{ row.return_actual_date || "-" }}</td>
-            <td class="center">{{ row.status || "-" }}</td>
+            <td class="center">{{ row.description || "-" }}</td>
           </tr>
 
-          <tr v-if="!loading && combinedRows.length === 0">
-            <td colspan="7" class="empty">Không có dữ liệu</td>
+          <tr v-if="!loading && combinedRows.length === 0 && searched">
+            <td colspan="7" class="empty">Không tìm thấy kết quả</td>
           </tr>
         </tbody>
       </table>
@@ -85,6 +93,7 @@ import userService from "../../api/userService";
 
 const loading = ref(false);
 const error = ref("");
+const searched = ref(false);
 
 const rawItems = ref([]);
 const total = ref(0);
@@ -117,10 +126,12 @@ const combinedRows = computed(() => {
         ranges: [],
         return_actual_date: it.return_actual_date || null,
         status: it.status || null,
+        description: it.description || null, // ✅ thêm dòng này
       });
     }
 
     const row = map.get(key);
+    if (it.description) row.description = it.description;
     row.count += 1;
     row.ranges.push(`${it.borrowed_date} ~ ${it.return_plan_date}`);
 
@@ -165,9 +176,11 @@ function handleReset() {
   rawItems.value = [];
   total.value = 0;
   error.value = "";
+  searched.value = false;
 }
 
 function handleSearch() {
+  searched.value = true;
   fetchData();
 }
 
@@ -180,37 +193,121 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.page { padding: 28px; background: #f2f2f2; min-height: 100vh; color: #111; }
-.title { text-align: center; margin: 0 0 20px; font-weight: 700; }
+.page {
+  padding: 28px;
+  background: #ffffff;
+  min-height: 100vh;
+  color: #111;
+}
+.title {
+  text-align: center;
+  margin: 0 0 20px;
+  font-weight: 700;
+}
 
-.filters-wrap { display: flex; justify-content: center; margin-bottom: 14px; }
-.filters { width: 520px; display: grid; gap: 12px; }
-.filter-row { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; }
-.filter-label { text-align: right; font-weight: 600; }
+.filters-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.filters {
+  width: 480px;
+  display: grid;
+  gap: 12px;
+}
+.filter-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+.filter-label {
+  text-align: right;
+  font-weight: 600;
+}
 
 .filter-control {
-  height: 36px; border: 1px solid #c9c9c9; background: #e9e9e9;
-  border-radius: 4px; padding: 0 10px; color: #000;
+  height: 36px;
+  border: 1px solid #c9c9c9;
+  background: #e8f0fe;
+  border-radius: 1px;
+  padding: 0 10px;
+  color: #000;
 }
-.filter-control option[value=""] { color: #000; }
+.filter-control option[value=""] {
+  color: #000;
+}
 
-.filter-actions { display: flex; justify-content: center; gap: 18px; margin-top: 4px; }
+.filter-actions {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 4px;
+}
 
-.found { text-align: left; margin: 8px 0 10px; font-size: 14px; }
+.found {
+  text-align: left;
+  margin: 8px 0 10px;
+  font-size: 14px;
+}
 
-.panel { background: #fff; border: 1px solid #d0d0d0; }
-.table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.table th, .table td { border: 1px solid #bdbdbd; padding: 10px; vertical-align: top; }
-.table th { text-align: center; font-weight: 700; background: #fff; }
+.panel {
+  background: #fff;
+  border: 1px solid #d0d0d0;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.table th,
+.table td {
+  border: 1px solid #bdbdbd;
+  padding: 10px;
+  vertical-align: top;
+}
+.table th {
+  text-align: center;
+  font-weight: 700;
+  background: #fff;
+}
 
-.center { text-align: center; }
-.range-line { line-height: 1.35; }
-.empty { text-align: center; padding: 14px; color: #666; }
+.center {
+  text-align: center;
+}
+.range-line {
+  line-height: 1.35;
+}
+.empty {
+  text-align: center;
+  padding: 14px;
+  color: #666;
+}
 
-.btn { border: none; border-radius: 6px; padding: 12px 34px; font-weight: 700; cursor: pointer; }
-.btn-primary { background: #3b6fb4; color: #fff; }
-.btn-secondary { background: #4b79b9; color: #fff; }
-.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn {
+  border: none;
+  border-radius: 6px;
+  padding: 12px 34px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-primary {
+  background: #3b6fb4;
+  color: #fff;
+}
+.btn-secondary {
+  background: #4b79b9;
+  color: #fff;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 
-.error { margin-top: 14px; color: #b00020; text-align: center; font-weight: 700; }
+.error {
+  margin-top: 14px;
+  color: #b00020;
+  text-align: center;
+  font-weight: 700;
+}
 </style>

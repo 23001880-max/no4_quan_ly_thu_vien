@@ -2,7 +2,9 @@
   <div class="user-create-container">
     <div class="form-wrapper">
       <h2 class="form-title">
-        {{ currentStep === "input" ? "1) INPUT" : "1) CONFIRM" }}
+        {{
+          currentStep === "input" ? "Đăng ký người dùng" : "Xác nhận đăng ký"
+        }}
       </h2>
 
       <!-- STEP 1: INPUT FORM -->
@@ -68,7 +70,6 @@
               maxlength="10"
               @input="validateUserCode"
             />
-            <span class="hint-text">mã sinh viên OR mã giáo viên</span>
           </div>
           <span v-if="errors.user_code" class="error-message">{{
             errors.user_code
@@ -100,11 +101,6 @@
           <span v-if="errors.avatar" class="error-message">{{
             errors.avatar
           }}</span>
-
-          <!-- Avatar Preview -->
-          <div v-if="avatarPreview" class="avatar-preview">
-            <img :src="avatarPreview" alt="Avatar Preview" />
-          </div>
         </div>
 
         <!-- Mô tả thêm -->
@@ -131,8 +127,6 @@
 
       <!-- STEP 2: CONFIRM DISPLAY -->
       <div v-if="currentStep === 'confirm'" class="confirm-view">
-        <p class="confirm-note">Hiển thị các giá trị đã nhập ở form INPUT</p>
-
         <!-- Họ và Tên -->
         <div class="confirm-group">
           <label class="confirm-label">Họ và Tên</label>
@@ -185,11 +179,6 @@
             {{ isSubmitting ? "Đang xử lý..." : "Đăng ký" }}
           </button>
         </div>
-      </div>
-
-      <!-- Success Message -->
-      <div v-if="successMessage" class="success-message">
-        {{ successMessage }}
       </div>
     </div>
   </div>
@@ -337,12 +326,29 @@ export default {
     /**
      * Go to confirmation step
      */
-    goToConfirm() {
+    async goToConfirm() {
       // Clear previous messages
       this.successMessage = "";
 
       // Validate form
       if (!this.validateForm()) {
+        return;
+      }
+
+      // Check if ID already exists
+      try {
+        const response = await userService.checkIdentityCode(
+          this.formData.user_code
+        );
+
+        if (response.status === 200 && response.data.exists) {
+          // ID already exists, show error
+          this.errors.user_code = "ID người dùng đã tồn tại";
+          return;
+        }
+      } catch (error) {
+        console.error("Error checking ID:", error);
+        alert("Không thể kiểm tra ID. Vui lòng thử lại.");
         return;
       }
 
@@ -374,16 +380,11 @@ export default {
           this.avatarFile
         );
 
-        // Show success message
-        this.successMessage = response.message || "Thêm người dùng thành công!";
-
-        // Redirect to complete screen after 2 seconds
-        setTimeout(() => {
-          this.$router.push({
-            path: "/complete",
-            query: { message: "Bạn đã đăng ký thành công người dùng." },
-          });
-        }, 2000);
+        // Redirect to complete screen immediately
+        this.$router.push({
+          path: "/complete",
+          query: { message: "Bạn đã đăng ký thành công người dùng." },
+        });
       } catch (error) {
         // Show error message
         const errorMessage =
@@ -406,44 +407,55 @@ export default {
 </script>
 
 <style scoped>
+/* CONTAINER */
 .user-create-container {
-  max-width: 800px;
-  margin: 20px auto;
-  padding: 20px;
+  min-height: 100vh;
+  background: #ffffff;
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 }
 
+/* FORM WRAPPER */
 .form-wrapper {
+  width: 100%;
+  max-width: 800px;
   background: white;
-  border: 2px solid #333;
-  padding: 30px;
-  border-radius: 4px;
+  border: 2px solid #e0e0e0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+/* HEADER */
 .form-title {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 20px;
+  background: #f5f5f5;
+  padding: 20px 30px;
+  border-bottom: 2px solid #e0e0e0;
+  font-size: 24px;
+  font-weight: 600;
   color: #333;
+  text-align: center;
+  margin: 0;
 }
 
 /* INPUT FORM STYLES */
 .user-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  padding: 30px;
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 15px 20px;
+  align-items: start;
 }
 
 .form-group {
-  display: grid;
-  grid-template-columns: 150px 1fr;
-  gap: 15px;
-  align-items: start;
+  display: contents;
 }
 
 .form-label {
   font-weight: 500;
   color: #333;
-  padding-top: 8px;
+  padding-top: 10px;
+  text-align: left;
 }
 
 .form-input {
@@ -489,6 +501,7 @@ export default {
 .radio-group {
   display: flex;
   gap: 30px;
+  align-items: center;
   padding-top: 8px;
 }
 
@@ -497,10 +510,12 @@ export default {
   align-items: center;
   gap: 8px;
   cursor: pointer;
+  font-size: 14px;
 }
 
 .radio-label input[type="radio"] {
   cursor: pointer;
+  margin: 0;
 }
 
 .input-with-hint {
@@ -528,7 +543,7 @@ export default {
 
 .browse-button {
   padding: 8px 20px;
-  background-color: #4a90a4;
+  background-color: #3b6fb4;
   color: white;
   border: none;
   border-radius: 3px;
@@ -538,7 +553,7 @@ export default {
 }
 
 .browse-button:hover {
-  background-color: #3a7a8a;
+  background-color: #2d5a92;
 }
 
 .avatar-preview {
@@ -557,22 +572,22 @@ export default {
   grid-column: 2;
   color: #dc3545;
   font-size: 13px;
-  margin-top: -15px;
+  margin-top: 5px;
 }
 
 .form-actions {
   grid-column: 1 / -1;
   display: flex;
   justify-content: center;
-  margin-top: 10px;
+  margin-top: 30px;
 }
 
 .submit-button {
   padding: 12px 50px;
-  background-color: #2d6a7a;
+  background-color: #3b6fb4;
   color: white;
   border: none;
-  border-radius: 25px;
+  border-radius: 6px;
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
@@ -580,7 +595,7 @@ export default {
 }
 
 .submit-button:hover:not(:disabled) {
-  background-color: #1d5a6a;
+  background-color: #2d5a92;
 }
 
 .submit-button:disabled {
@@ -590,37 +605,41 @@ export default {
 
 /* CONFIRM VIEW STYLES */
 .confirm-view {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  padding: 30px;
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 15px 20px;
+  align-items: start;
 }
 
 .confirm-note {
+  grid-column: 1 / -1;
   font-size: 13px;
   color: #666;
   font-style: italic;
   margin-bottom: 10px;
+  text-align: center;
 }
 
 .confirm-group {
-  display: grid;
-  grid-template-columns: 150px 1fr;
-  gap: 15px;
-  align-items: start;
+  display: contents;
 }
 
 .confirm-label {
   font-weight: 500;
   color: #333;
-  padding-top: 8px;
+  padding-top: 10px;
+  text-align: left;
 }
 
 .confirm-value {
+  width: 100%;
   padding: 8px 12px;
   background-color: #e8f4f8;
   border: 1px solid #ccc;
   border-radius: 3px;
-  min-height: 38px;
+  font-size: 14px;
+  min-height: 20px;
   display: flex;
   align-items: center;
 }
@@ -658,16 +677,17 @@ export default {
 }
 
 .confirm-actions {
+  grid-column: 1 / -1;
   display: flex;
   justify-content: center;
   gap: 20px;
-  margin-top: 20px;
+  margin-top: 30px;
 }
 
 .action-button {
   padding: 12px 40px;
   border: none;
-  border-radius: 25px;
+  border-radius: 6px;
   font-size: 16px;
   font-weight: 500;
   cursor: pointer;
@@ -675,21 +695,23 @@ export default {
 }
 
 .edit-button {
-  background-color: #2d6a7a;
+  background-color: #3b6fb4;
   color: white;
+  border-radius: 6px;
 }
 
 .edit-button:hover {
-  background-color: #1d5a6a;
+  background-color: #2d5a92;
 }
 
 .register-button {
-  background-color: #2d6a7a;
+  background-color: #3b6fb4;
   color: white;
+  border-radius: 6px;
 }
 
 .register-button:hover:not(:disabled) {
-  background-color: #1d5a6a;
+  background-color: #2d5a92;
 }
 
 .register-button:disabled {

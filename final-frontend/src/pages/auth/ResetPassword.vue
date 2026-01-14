@@ -1,24 +1,36 @@
 <template>
-  <div class="request-box">
-    <form @submit.prevent="submitRequest">
-      <div class="row">
-        <label for="loginId">Người dùng</label>
-        <input
-          id="loginId"
-          type="text"
-          v-model="loginId"
-          :class="{ error: errorMsg }"
-          autocomplete="username"
-        />
-      </div>
-      <div class="btn-row">
-        <button type="submit" :disabled="loading">
-          Gửi yêu cầu reset password
-        </button>
-      </div>
-      <p v-if="errorMsg" class="error-msg">{{ errorMsg }}</p>
-      <p v-if="successMsg" class="success-msg">{{ successMsg }}</p>
-    </form>
+  <div class="reset-password-container">
+    <div class="form-container">
+      <h2 class="page-title">Reset Password</h2>
+
+      <form @submit.prevent="submitRequest" class="reset-form">
+        <!-- Người dùng -->
+        <div class="form-group">
+          <label for="loginId">Người dùng</label>
+          <input
+            type="text"
+            id="loginId"
+            v-model="loginId"
+            class="form-control"
+            :class="{ 'is-invalid': errorMsg }"
+            autocomplete="username"
+          />
+          <span v-if="errorMsg" class="error-message">{{ errorMsg }}</span>
+        </div>
+
+        <!-- Success Message -->
+        <div v-if="successMsg" class="success-message-box">
+          {{ successMsg }}
+        </div>
+
+        <!-- Button -->
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" :disabled="loading">
+            {{ loading ? "Đang xử lý..." : "Gửi yêu cầu reset password" }}
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 </template>
 
@@ -61,84 +73,147 @@ const submitRequest = async () => {
 </script>
 
 <style scoped>
-.request-box {
-  border: 1.5px solid #bfc5cc;
-  padding: 42px 22px;
-  border-radius: 6px;
-  max-width: 640px;
-  margin: 60px auto;
-  background: #fff;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-.row {
+/* CONTAINER */
+.reset-password-container {
+  min-height: 100vh;
+  background: #ffffff;
+  padding: 40px 20px;
   display: flex;
-  align-items: center;
-  gap: 16px;
   justify-content: center;
-  margin-bottom: 18px;
+  align-items: flex-start;
 }
 
-label {
-  min-width: 100px;
-  font-size: 1rem;
-  color: #222;
+/* FORM WRAPPER */
+.form-container {
+  width: 100%;
+  max-width: 700px;
+  background: white;
+  border: 2px solid #e0e0e0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* HEADER */
+.page-title {
+  background: #f5f5f5;
+  padding: 20px 30px;
+  border-bottom: 2px solid #e0e0e0;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* FORM BODY */
+.reset-form {
+  padding: 30px;
+}
+
+/* FORM ROW */
+.form-group {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+  align-items: start;
+}
+
+.form-group label {
+  font-weight: 500;
+  color: #333;
+  padding-top: 0;
   text-align: left;
 }
 
-input[type="text"] {
-  width: 260px;
-  height: 34px;
-  background: #d6dadf;
-  border: 1px solid #bfc5cc;
-  border-radius: 2px;
-  padding: 0 10px;
-  font-size: 1rem;
-  color: #222;
+/* INPUT */
+.form-control {
+  width: 100%;
+  padding: 10px 15px;
+  border: 1px solid #d0d0d0;
+  background: #f8f8f8;
+  font-size: 14px;
+  color: #333;
+  font-family: inherit;
 }
 
-input.error {
-  border: 1.5px solid #e74c3c;
+.form-control:focus {
+  outline: none;
+  border-color: #4285f4;
+  background: white;
 }
 
-.btn-row {
-  text-align: center;
-  margin-top: 40px;
-  margin-left: 100px;
+.form-control.is-invalid {
+  border-color: #d32f2f;
 }
 
-button {
-  background: #4a7fc1;
-  color: #fff;
-  border: none;
+/* ERROR */
+.error-message {
+  display: block;
+  color: #d32f2f;
+  font-size: 12px;
+  margin-top: 5px;
+  grid-column: 2;
+}
+
+/* SUCCESS MESSAGE BOX */
+.success-message-box {
+  background: #e8f5e9;
+  border: 1px solid #4caf50;
+  color: #2e7d32;
+  padding: 12px 15px;
   border-radius: 4px;
-  font-size: 1.05rem;
-  font-weight: 600;
-  padding: 10px 30px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ACTION BUTTONS */
+.form-actions {
+  margin-top: 40px;
+  text-align: center;
+}
+
+.btn {
+  border: none;
+  padding: 12px 50px;
+  font-size: 16px;
+  font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 2px 2px #0001;
-  transition: background 0.2s;
+  border-radius: 2px;
+  transition: background 0.3s;
 }
 
-button:hover {
-  background: #3566a3;
+.btn-primary {
+  background: #4285f4;
+  color: white;
 }
 
-button:disabled {
-  background: #9fb7d5;
+.btn-primary:hover:not(:disabled) {
+  background: #3367d6;
+}
+
+.btn-primary:disabled {
+  background: #9e9e9e;
   cursor: not-allowed;
 }
 
-.error-msg {
-  color: #d32f2f;
-  font-size: 0.95rem;
-  margin-top: 10px;
-  text-align: center;
-}
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .form-group {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
 
-.success-msg {
-  color: #2e7d32;
-  font-size: 0.95rem;
-  margin-top: 10px;
-  text-align: center;
+  .form-group label {
+    padding-top: 0;
+  }
+
+  .error-message {
+    grid-column: 1;
+  }
 }
 </style>

@@ -1,186 +1,183 @@
 <template>
   <div class="book-create-container">
-    <!-- Màn hình 1: INPUT -->
-    <div v-if="currentStep === 1" class="form-step">
-      <div class="step-header">
-        <h1>1) INPUT</h1>
-      </div>
+    <!-- INPUT SCREEN -->
+    <div v-if="currentStep === 1" class="form-container">
+      <h2 class="page-title">Đăng ký sách</h2>
 
-      <div class="form-content">
-        <form @submit.prevent="goToConfirm">
-          <!-- Tên sách -->
-          <div class="form-row">
-            <label for="name">Tên sách</label>
-            <div class="input-wrapper">
-              <input
-                type="text"
-                id="name"
-                v-model="formData.name"
-                required
-                :class="{ error: errors.name }"
-              />
-              <span class="error-message" v-if="errors.name">{{
-                errors.name
-              }}</span>
-            </div>
-          </div>
+      <form @submit.prevent="goToConfirm" class="book-form">
+        <!-- Tên sách -->
+        <div class="form-group">
+          <label for="name">Tên sách</label>
+          <input
+            type="text"
+            id="name"
+            v-model="formData.name"
+            class="form-control"
+            :class="{ 'is-invalid': errors.name }"
+            maxlength="100"
+          />
+          <span v-if="errors.name" class="error-message">{{
+            errors.name
+          }}</span>
+        </div>
 
-          <!-- Thể loại -->
-          <div class="form-row">
-            <label for="category">Thể loại</label>
-            <div class="input-wrapper">
-              <select id="category" v-model="formData.category">
-                <option value="">-- Chọn thể loại --</option>
-                <option
-                  v-for="cat in categories"
-                  :key="cat.code"
-                  :value="cat.code"
-                >
-                  {{ cat.name }}
-                </option>
-              </select>
-            </div>
-          </div>
+        <!-- Thể loại -->
+        <div class="form-group">
+          <label for="category">Thể loại</label>
+          <select
+            id="category"
+            v-model="formData.category"
+            class="form-control"
+            :class="{ 'is-invalid': errors.category }"
+          >
+            <option value="">-- Chọn thể loại --</option>
+            <option value="Khoa học">Khoa học</option>
+            <option value="Tiểu thuyết">Tiểu thuyết</option>
+            <option value="Manga">Manga</option>
+            <option value="Sách giáo khóa">Sách giáo khóa</option>
+          </select>
+          <span v-if="errors.category" class="error-message">{{
+            errors.category
+          }}</span>
+        </div>
 
-          <!-- Tác giả -->
-          <div class="form-row">
-            <label for="author">Tác giả</label>
-            <div class="input-wrapper">
-              <input
-                type="text"
-                id="author"
-                v-model="formData.author"
-                required
-                :class="{ error: errors.author }"
-              />
-              <span class="error-message" v-if="errors.author">{{
-                errors.author
-              }}</span>
-            </div>
-          </div>
+        <!-- Tác giả -->
+        <div class="form-group">
+          <label for="author">Tác giả</label>
+          <input
+            type="text"
+            id="author"
+            v-model="formData.author"
+            class="form-control"
+            :class="{ 'is-invalid': errors.author }"
+            maxlength="250"
+          />
+          <span v-if="errors.author" class="error-message">{{
+            errors.author
+          }}</span>
+        </div>
 
-          <!-- Số lượng -->
-          <div class="form-row">
-            <label for="quantity">Số lượng</label>
-            <div class="input-wrapper">
-              <input
-                type="number"
-                id="quantity"
-                v-model.number="formData.quantity"
-                min="0"
-                class="input-small"
-                required
-                :class="{ error: errors.quantity }"
-              />
-              <span class="error-message" v-if="errors.quantity">{{
-                errors.quantity
-              }}</span>
-            </div>
-          </div>
+        <!-- Số lượng -->
+        <div class="form-group">
+          <label for="quantity">Số lượng</label>
+          <input
+            type="number"
+            id="quantity"
+            v-model="formData.quantity"
+            class="form-control"
+            :class="{ 'is-invalid': errors.quantity }"
+            maxlength="2"
+          />
+          <span v-if="errors.quantity" class="error-message">{{
+            errors.quantity
+          }}</span>
+        </div>
 
-          <!-- Mô tả chi tiết -->
-          <div class="form-row">
-            <label for="description">Mô tả chi tiết</label>
-            <div class="input-wrapper">
-              <textarea
-                id="description"
-                v-model="formData.description"
-                rows="5"
-              ></textarea>
-            </div>
-          </div>
+        <!-- Mô tả chi tiết -->
+        <div class="form-group">
+          <label for="description">Mô tả chi tiết</label>
+          <textarea
+            id="description"
+            v-model="formData.description"
+            class="form-control"
+            :class="{ 'is-invalid': errors.description }"
+            rows="5"
+            maxlength="1000"
+          ></textarea>
+          <span v-if="errors.description" class="error-message">{{
+            errors.description
+          }}</span>
+        </div>
 
-          <!-- Avatar -->
-          <div class="form-row avatar-row">
-            <label for="avatar">Avatar</label>
-            <div class="input-wrapper">
-              <div class="file-input-container">
-                <input
-                  type="file"
-                  id="avatar"
-                  @change="handleFileChange"
-                  accept="image/*"
-                  class="file-input"
-                />
-                <div v-if="imagePreview" class="preview-right">
-                  <img
-                    :src="imagePreview"
-                    alt="Preview"
-                    class="image-preview"
-                  />
-                  <button
-                    type="button"
-                    @click="removeImage"
-                    class="btn-remove-preview"
-                  >
-                    ✕
-                  </button>
-                </div>
-              </div>
-            </div>
+        <!-- Avatar -->
+        <div class="form-group">
+          <label for="avatar">Avatar</label>
+          <div class="file-input-wrapper">
+            <input
+              type="text"
+              class="file-display"
+              :value="formData.avatar ? formData.avatar.name : 'No file chosen'"
+              readonly
+            />
+            <label for="avatar" class="file-browse-btn">Browse</label>
+            <input
+              type="file"
+              id="avatar"
+              @change="handleFileChange"
+              class="file-input-hidden"
+              :class="{ 'is-invalid': errors.avatar }"
+              accept="image/*"
+            />
           </div>
+          <span v-if="errors.avatar" class="error-message">{{
+            errors.avatar
+          }}</span>
+        </div>
 
-          <!-- Nút xác nhận -->
-          <div class="form-actions">
-            <button type="submit" class="btn-primary">Xác nhận</button>
-          </div>
-        </form>
-      </div>
+        <!-- Buttons -->
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Xác nhận</button>
+        </div>
+      </form>
     </div>
 
-    <!-- Màn hình 2: CONFIRM -->
-    <div v-if="currentStep === 2" class="form-step">
-      <div class="step-header">
-        <h1>2) CONFIRM</h1>
-      </div>
+    <!-- CONFIRM SCREEN -->
+    <div v-if="currentStep === 2" class="confirm-container">
+      <h2 class="page-title">Xác nhận đăng ký</h2>
 
-      <div class="form-content confirm-view">
-        <!-- Hiển thị thông tin -->
-        <div class="confirm-row">
-          <label>Tên sách</label>
+      <div class="confirm-view">
+        <!-- Tên sách -->
+        <div class="confirm-group">
+          <label class="confirm-label">Tên sách</label>
           <div class="confirm-value">{{ formData.name }}</div>
         </div>
 
-        <div class="confirm-row">
-          <label>Thể loại</label>
+        <!-- Thể loại -->
+        <div class="confirm-group">
+          <label class="confirm-label">Thể loại</label>
           <div class="confirm-value">
             {{ getCategoryName(formData.category) }}
           </div>
         </div>
 
-        <div class="confirm-row">
-          <label>Tác giả</label>
+        <!-- Tác giả -->
+        <div class="confirm-group">
+          <label class="confirm-label">Tác giả</label>
           <div class="confirm-value">{{ formData.author }}</div>
         </div>
 
-        <div class="confirm-row">
-          <label>Số lượng</label>
+        <!-- Số lượng -->
+        <div class="confirm-group">
+          <label class="confirm-label">Số lượng</label>
           <div class="confirm-value">{{ formData.quantity }}</div>
         </div>
 
-        <div class="confirm-row">
-          <label>Mô tả chi tiết</label>
-          <div class="confirm-value">
+        <!-- Mô tả chi tiết -->
+        <div class="confirm-group">
+          <label class="confirm-label">Mô tả chi tiết</label>
+          <div class="confirm-value confirm-description">
             {{ formData.description || "(Không có)" }}
           </div>
         </div>
 
-        <div class="confirm-row" v-if="imagePreview">
-          <label>Avatar</label>
-          <div class="confirm-value">
-            <img :src="imagePreview" alt="Preview" class="avatar-preview" />
+        <!-- Avatar -->
+        <div class="confirm-group" v-if="imagePreview">
+          <label class="confirm-label">Avatar</label>
+          <div class="confirm-avatar">
+            <div class="avatar-box">
+              <img :src="imagePreview" alt="Book Avatar" />
+            </div>
           </div>
         </div>
 
-        <!-- Nút hành động -->
-        <div class="form-actions confirm-actions">
-          <button type="button" @click="goBackToInput" class="btn-secondary">
+        <!-- Action Buttons -->
+        <div class="confirm-actions">
+          <button @click="goBackToInput" class="action-button edit-button">
             Sửa lại
           </button>
           <button
-            type="button"
             @click="handleSubmit"
-            class="btn-primary"
+            class="action-button register-button"
             :disabled="isSubmitting"
           >
             {{ isSubmitting ? "Đang xử lý..." : "Đăng ký" }}
@@ -189,24 +186,13 @@
       </div>
     </div>
 
-    <!-- Màn hình 3: COMPLETE -->
-    <div v-if="currentStep === 3" class="form-step">
-      <div class="step-header">
-        <h1>3) COMPLETE</h1>
-      </div>
-
-      <div class="form-content complete-view">
-        <div class="success-icon">✓</div>
-        <h2>Bạn đã đăng ký thành công sách.</h2>
-        <p class="book-name">{{ formData.name }}</p>
-
-        <div class="complete-actions">
-          <router-link to="/" class="btn-link">Trở về trang chủ</router-link>
-          <button @click="resetAndAddNew" class="btn-primary">
-            Thêm sách mới
-          </button>
-        </div>
-      </div>
+    <!-- COMPLETE SCREEN -->
+    <div v-if="currentStep === 3" class="complete-container">
+      <div class="success-icon">✓</div>
+      <h2 class="success-message">Bạn đã đăng ký thành công sách.</h2>
+      <button @click="goToHome" class="btn btn-primary">
+        Trở về trang chủ
+      </button>
     </div>
 
     <!-- Toast notification -->
@@ -236,20 +222,23 @@ export default {
 
     const errors = reactive({
       name: "",
+      category: "",
       author: "",
       quantity: "",
+      description: "",
+      avatar: "",
     });
 
     const isSubmitting = ref(false);
     const imagePreview = ref(null);
 
-    // Danh sách thể loại dùng chung (Single Source of Truth)
-    const categories = [
-      { code: "KHTN", name: "Khoa học" },
-      { code: "VH", name: "Tiểu thuyết" },
-      { code: "MANGA", name: "Manga" },
-      { code: "SGK", name: "Sách giáo khoa" },
-    ];
+    // Mapping giữa tên hiển thị và code
+    const categoryMapping = {
+      "Khoa học": "KHTN",
+      "Tiểu thuyết": "VH",
+      Manga: "MANGA",
+      "Sách giáo khóa": "SGK",
+    };
 
     const notification = reactive({
       show: false,
@@ -257,29 +246,62 @@ export default {
       type: "success",
     });
 
-    const getCategoryName = (code) => {
-      const category = categories.find((c) => c.code === code);
-      return category ? category.name : code;
+    const getCategoryName = (displayName) => {
+      return displayName; // Hiển thị nguyên tên
+    };
+
+    const getCodeFromName = (displayName) => {
+      return categoryMapping[displayName] || displayName;
     };
 
     const validateForm = () => {
       let isValid = true;
       errors.name = "";
+      errors.category = "";
       errors.author = "";
       errors.quantity = "";
+      errors.description = "";
+      errors.avatar = "";
 
       if (!formData.name.trim()) {
-        errors.name = "Tên sách không được để trống";
+        errors.name = "Hãy nhập tên sách.";
+        isValid = false;
+      } else if (formData.name.length > 100) {
+        errors.name = "Không nhập quá 100 ký tự";
+        isValid = false;
+      }
+
+      if (!formData.category) {
+        errors.category = "Hãy chọn thể loại";
         isValid = false;
       }
 
       if (!formData.author.trim()) {
-        errors.author = "Tác giả không được để trống";
+        errors.author = "Hãy nhập tên tác giả";
+        isValid = false;
+      } else if (formData.author.length > 250) {
+        errors.author = "Không nhập quá 250 ký tự";
         isValid = false;
       }
 
-      if (formData.quantity < 0) {
-        errors.quantity = "Số lượng phải lớn hơn hoặc bằng 0";
+      if (!formData.quantity || formData.quantity.toString().trim() === "") {
+        errors.quantity = "Hãy nhập số lượng";
+        isValid = false;
+      } else if (!/^\d{1,2}$/.test(formData.quantity.toString())) {
+        errors.quantity = "Hãy nhập số lượng ít hơn hoặc bằng 2 chữ số";
+        isValid = false;
+      }
+
+      if (!formData.description.trim()) {
+        errors.description = "Hãy nhập mô tả chi tiết";
+        isValid = false;
+      } else if (formData.description.length > 1000) {
+        errors.description = "Không nhập quá 1000 ký tự";
+        isValid = false;
+      }
+
+      if (!formData.avatar) {
+        errors.avatar = "Hãy chọn avatar";
         isValid = false;
       }
 
@@ -317,12 +339,6 @@ export default {
       }
     };
 
-    const removeImage = () => {
-      formData.avatar = null;
-      imagePreview.value = null;
-      document.getElementById("avatar").value = "";
-    };
-
     const showNotification = (message, type = "success") => {
       notification.message = message;
       notification.type = type;
@@ -352,7 +368,7 @@ export default {
       try {
         const formDataToSend = new FormData();
         formDataToSend.append("name", formData.name.trim());
-        formDataToSend.append("category", formData.category);
+        formDataToSend.append("category", getCodeFromName(formData.category));
         formDataToSend.append("author", formData.author.trim());
         formDataToSend.append("quantity", formData.quantity);
         formDataToSend.append("description", formData.description.trim());
@@ -386,29 +402,35 @@ export default {
       formData.description = "";
 
       errors.name = "";
+      errors.category = "";
       errors.author = "";
       errors.quantity = "";
+      errors.description = "";
+      errors.avatar = "";
 
       imagePreview.value = null;
       currentStep.value = 1;
       window.scrollTo(0, 0);
     };
 
+    const goToHome = () => {
+      window.location.href = "/";
+    };
+
     return {
       currentStep,
       formData,
       errors,
-      categories,
       isSubmitting,
       imagePreview,
       notification,
       getCategoryName,
+      getCodeFromName,
       handleFileChange,
       goToConfirm,
       goBackToInput,
       handleSubmit,
-      resetAndAddNew,
-      removeImage,
+      goToHome,
     };
   },
 };
@@ -421,19 +443,20 @@ export default {
   box-sizing: border-box;
 }
 
+/* CONTAINER */
 .book-create-container {
   min-height: 100vh;
   background: #ffffff;
-  background-image: linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
-  background-size: 20px 20px;
   padding: 40px 20px;
   display: flex;
   justify-content: center;
   align-items: flex-start;
 }
 
-.form-step {
+/* FORM WRAPPER */
+.form-container,
+.confirm-container,
+.complete-container {
   width: 100%;
   max-width: 700px;
   background: white;
@@ -441,24 +464,24 @@ export default {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.step-header {
+/* HEADER */
+.page-title {
   background: #f5f5f5;
   padding: 20px 30px;
   border-bottom: 2px solid #e0e0e0;
-}
-
-.step-header h1 {
   font-size: 24px;
   font-weight: 600;
   color: #333;
-  margin: 0;
 }
 
-.form-content {
+/* FORM BODY */
+.book-form,
+.complete-container {
   padding: 30px;
 }
 
-.form-row {
+/* FORM ROW */
+.form-group {
   display: grid;
   grid-template-columns: 150px 1fr;
   gap: 20px;
@@ -466,21 +489,15 @@ export default {
   align-items: start;
 }
 
-.form-row label {
+.form-group label {
   font-weight: 500;
   color: #333;
-  padding-top: 10px;
+  padding-top: 0;
   text-align: left;
 }
 
-.input-wrapper {
-  width: 100%;
-}
-
-.form-row input[type="text"],
-.form-row input[type="number"],
-.form-row select,
-.form-row textarea {
+/* INPUT */
+.form-control {
   width: 100%;
   padding: 10px 15px;
   border: 1px solid #d0d0d0;
@@ -490,93 +507,83 @@ export default {
   font-family: inherit;
 }
 
-.form-row input:focus,
-.form-row select:focus,
-.form-row textarea:focus {
+.form-control:focus {
   outline: none;
   border-color: #4285f4;
   background: white;
 }
 
-.form-row input.error {
+.form-control.is-invalid {
   border-color: #d32f2f;
 }
 
-.input-small {
+/* SMALL INPUT (SỐ LƯỢNG) */
+#quantity {
   max-width: 150px;
 }
 
+/* TEXTAREA */
+textarea.form-control {
+  resize: vertical;
+}
+
+/* ERROR */
 .error-message {
   display: block;
   color: #d32f2f;
   font-size: 12px;
   margin-top: 5px;
+  grid-column: 2;
 }
 
-.form-row input[type="file"] {
-  padding: 8px;
-  background: white;
-  border: 1px solid #d0d0d0;
-  max-width: 250px;
-}
-
-.file-input-container {
+/* FILE INPUT */
+.file-input-wrapper {
   display: flex;
-  align-items: flex-start;
-  gap: 20px;
-  flex-direction: row;
-  justify-content: flex-end;
+  border: 1px solid #d0d0d0;
+  background: #f8f8f8;
+  max-width: 400px;
 }
 
-.file-input {
-  flex-shrink: 0;
-  max-width: 250px;
-}
-
-.preview-right {
-  position: relative;
-  display: inline-block;
-}
-
-.image-preview {
-  width: 120px;
-  height: 120px;
-  object-fit: cover;
-  border: 2px solid #d0d0d0;
-  border-radius: 4px;
-}
-
-.btn-remove-preview {
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  background: #f44336;
-  color: white;
+.file-display {
+  flex: 1;
+  padding: 10px 15px;
   border: none;
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
+  background: transparent;
   font-size: 14px;
+  color: #666;
+  font-family: inherit;
+  outline: none;
+}
+
+.file-browse-btn {
+  background: #6c9bd1;
+  color: white !important;
+  padding: 10px 20px;
+  border: none;
   cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
-  line-height: 1;
+  min-width: 80px;
 }
 
-.btn-remove-preview:hover {
-  background: #d32f2f;
+.file-browse-btn:hover {
+  background: #5a87c4;
 }
 
+.file-input-hidden {
+  display: none;
+}
+
+/* ACTION BUTTONS */
 .form-actions {
   margin-top: 40px;
   text-align: center;
 }
 
-.btn-primary {
-  background: #4285f4;
-  color: white;
+.btn {
   border: none;
   padding: 12px 50px;
   font-size: 16px;
@@ -584,6 +591,11 @@ export default {
   cursor: pointer;
   border-radius: 2px;
   transition: background 0.3s;
+}
+
+.btn-primary {
+  background: #4285f4;
+  color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -595,63 +607,130 @@ export default {
   cursor: not-allowed;
 }
 
-.btn-secondary {
-  background: #757575;
-  color: white;
-  border: none;
-  padding: 12px 50px;
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
+.btn-link {
+  display: inline-block;
+  padding: 12px 40px;
+  color: #4285f4;
+  text-decoration: none;
+  border: 2px solid #4285f4;
   border-radius: 2px;
-  margin-right: 15px;
-  transition: background 0.3s;
+  font-weight: 500;
+  transition: all 0.3s;
 }
 
-.btn-secondary:hover {
-  background: #616161;
+.btn-link:hover {
+  background: #4285f4;
+  color: white;
 }
 
-/* CONFIRM VIEW */
+/* CONFIRM VIEW STYLES */
 .confirm-view {
   padding: 30px;
-}
-
-.confirm-row {
   display: grid;
   grid-template-columns: 150px 1fr;
-  gap: 20px;
-  margin-bottom: 20px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #e0e0e0;
+  gap: 15px 20px;
+  align-items: start;
 }
 
-.confirm-row label {
+.confirm-group {
+  display: contents;
+}
+
+.confirm-label {
   font-weight: 500;
-  color: #666;
-  padding-top: 5px;
+  color: #333;
+  padding-top: 10px;
+  text-align: left;
 }
 
 .confirm-value {
-  color: #333;
-  padding: 5px 0;
-  word-break: break-word;
+  width: 100%;
+  padding: 8px 12px;
+  background-color: #e8f4f8;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  font-size: 14px;
+  min-height: 20px;
+  display: flex;
+  align-items: center;
 }
 
-.avatar-preview {
-  max-width: 200px;
-  max-height: 200px;
-  border: 1px solid #d0d0d0;
+.confirm-description {
+  min-height: 120px;
+  align-items: flex-start;
+  white-space: pre-wrap;
+}
+
+.confirm-avatar {
+  display: flex;
+  align-items: center;
+}
+
+.avatar-box {
+  width: 150px;
+  height: 150px;
+  background-color: #4a90a4;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+  overflow: hidden;
+  align-self: flex-start;
+}
+
+.avatar-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .confirm-actions {
-  margin-top: 40px;
-  border-top: 2px solid #e0e0e0;
-  padding-top: 30px;
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.action-button {
+  padding: 12px 40px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.edit-button {
+  background-color: #3b6fb4;
+  color: white;
+}
+
+.edit-button:hover {
+  background-color: #2d5a92;
+}
+
+.register-button {
+  background-color: #3b6fb4;
+  color: white;
+}
+
+.register-button:hover:not(:disabled) {
+  background-color: #2d5a92;
+}
+
+.register-button:disabled {
+  background-color: #999;
+  cursor: not-allowed;
 }
 
 /* COMPLETE VIEW */
-.complete-view {
+.complete-container {
   text-align: center;
   padding: 60px 30px;
 }
@@ -669,40 +748,11 @@ export default {
   margin: 0 auto 30px;
 }
 
-.complete-view h2 {
+.success-message {
   font-size: 24px;
   color: #333;
-  margin-bottom: 15px;
+  margin-bottom: 30px;
   font-weight: 500;
-}
-
-.book-name {
-  font-size: 18px;
-  color: #4285f4;
-  font-weight: 500;
-  margin-bottom: 40px;
-}
-
-.complete-actions {
-  display: flex;
-  gap: 15px;
-  justify-content: center;
-}
-
-.btn-link {
-  display: inline-block;
-  padding: 12px 40px;
-  color: #4285f4;
-  text-decoration: none;
-  border: 2px solid #4285f4;
-  border-radius: 2px;
-  font-weight: 500;
-  transition: all 0.3s;
-}
-
-.btn-link:hover {
-  background: #4285f4;
-  color: white;
 }
 
 /* NOTIFICATION */
@@ -728,24 +778,27 @@ export default {
 
 /* RESPONSIVE */
 @media (max-width: 768px) {
-  .form-row,
-  .confirm-row {
+  .form-group,
+  .confirm-view {
     grid-template-columns: 1fr;
     gap: 10px;
   }
 
-  .form-row label,
-  .confirm-row label {
+  .form-group label,
+  .confirm-label {
     padding-top: 0;
+  }
+
+  .error-message {
+    grid-column: 1;
   }
 
   .complete-actions {
     flex-direction: column;
   }
 
-  .btn-secondary {
-    margin-right: 0;
-    margin-bottom: 10px;
+  .confirm-actions {
+    flex-direction: column;
   }
 }
 </style>

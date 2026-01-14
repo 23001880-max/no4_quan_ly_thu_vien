@@ -20,6 +20,25 @@ class UserController {
         $this->userModel = new User($this->db);
     }
     
+    /**
+     * Check if identity_code exists (for validation)
+     */
+    public function checkIdentityCode() {
+        try {
+            $identity_code = $_GET['identity_code'] ?? '';
+            
+            if (empty($identity_code)) {
+                sendResponse(400, 'Thiếu mã ID');
+            }
+            
+            $exists = $this->userModel->no7_checkIdentityCodeExists($identity_code);
+            
+            sendResponse(200, 'OK', ['exists' => $exists]);
+        } catch (Exception $e) {
+            sendResponse(500, 'Lỗi: ' . $e->getMessage());
+        }
+    }
+    
     // ========================================
     // NO 7: CREATE USER
     // ========================================
@@ -194,7 +213,7 @@ class UserController {
                         'type' => $type, // 1: SV, 2: GV
                         'name' => $name,
                         'identity_code' => $identity_code,
-                        'description' => html_entity_decode($description),
+                        'description' => $description ? html_entity_decode($description) : '',
                         'avatar' => $avatar
                     ];
                     

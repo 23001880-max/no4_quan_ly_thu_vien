@@ -27,11 +27,18 @@ INSERT INTO admins (login_id, password, actived_flag) VALUES
 
 -- 3. DU LIEU SACH
 INSERT INTO books (id, name, category, author, quantity) VALUES
-(1, 'Kien truc may tinh', 'IT', 'Andrew S. Tanenbaum', 5),
-(2, 'Co so du lieu nang cao', 'IT', 'Abraham Silberschatz', 3),
-(3, 'Toan roi rac', 'MATH', 'Kenneth H. Rosen', 10),
-(4, 'Lap trinh PHP thuan', 'IT', 'Bai Van Dat', 7),
-(5, 'Quan tri du an phan mem', 'MGMT', 'Walker Royce', 2);
+(1, 'Kien truc may tinh', 'KHTN', 'Andrew S. Tanenbaum', 5),
+(2, 'Co so du lieu nang cao', 'KHTN', 'Abraham Silberschatz', 3),
+(3, 'Toan roi rac', 'KHTN', 'Kenneth H. Rosen', 10),
+(4, 'Lap trinh PHP thuan', 'KHTN', 'Bui Van Dat', 7),
+(5, 'Quan tri du an phan mem', 'KHTN', 'Walker Royce', 2),
+(6, 'Doraemon tap 1', 'MANGA', 'Fujiko Fujio', 8),
+(7, 'One Piece tap 100', 'MANGA', 'Eiichiro Oda', 4),
+(8, 'Truyen Kieu', 'VH', 'Nguyen Du', 6),
+(9, 'Tat den', 'VH', 'Ngo Tat To', 3),
+(10, 'Toan lop 12', 'SGK', 'Bo Giao duc', 15),
+(11, 'Ly lop 11', 'SGK', 'Bo Giao duc', 12),
+(12, 'Hoa hoc dai cuong', 'SGK', 'NXB Giao duc', 9);
 
 -- 4. DU LIEU GIAO DICH
 -- TH 1: Da tra (return_actual_date NOT NULL)
@@ -57,3 +64,8 @@ INSERT INTO book_transactions (book_id, user_id, borrowed_date, return_plan_date
 -- TH 6: Qua han cap 4 (tren 10 ngay - Plan: 10/12)
 INSERT INTO book_transactions (book_id, user_id, borrowed_date, return_plan_date, return_actual_date, description) VALUES
 (1, 2, '2025-11-20', '2025-12-10', NULL, 'Qua han cap 4 (20 ngay)');
+
+INSERT INTO book_transactions
+(book_id, user_id, borrowed_date, return_plan_date, return_actual_date, description)
+VALUES
+(6, 1, '2025-12-10', '2025-12-20', '2025-12-21', 'Tra sach tre 1 ngay');

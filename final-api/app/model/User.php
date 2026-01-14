@@ -157,9 +157,9 @@ class User {
             $query .= " AND type = :type";
         }
         
-        // Điều kiện Keyword (Gần đúng: name OR description)
+        // Điều kiện Keyword (Gần đúng: name OR description, xử lý NULL)
         if (!empty($keyword)) {
-            $query .= " AND (name LIKE :keyword OR description LIKE :keyword)";
+            $query .= " AND (name LIKE :keyword OR COALESCE(description, '') LIKE :keyword)";
         }
         
         // Sắp xếp giảm dần theo ID

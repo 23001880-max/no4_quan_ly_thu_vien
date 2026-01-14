@@ -1,5 +1,7 @@
 <template>
   <div class="ledger-container">
+    <h2 class="title">Sổ cái nâng cao</h2>
+
     <div class="search-box-wrapper">
       <div class="search-grid">
         <!-- Hàng 1 -->
@@ -55,26 +57,28 @@
       </div>
     </div>
 
-    <div class="result-summary">
-      Số bản ghi tìm thấy: <strong>{{ pagination.total }}</strong>
+    <div class="found">
+      Số bản ghi tìm thấy: <b>{{ pagination.total }}</b>
     </div>
 
-    <div class="table-responsive">
-      <table class="ledger-table">
+    <div class="panel">
+      <table class="table">
         <thead>
           <tr>
-            <th>No</th>
-            <th>Tên sách</th>
-            <th>Người dùng</th>
-            <th>Tình trạng mượn</th>
+            <th style="width: 60px">No</th>
+            <th style="width: 200px">Tên sách</th>
+            <th style="width: 180px">Người dùng</th>
+            <th style="width: 200px">Tình trạng mượn</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(item, index) in transactions" :key="item.id">
-            <td>{{ (pagination.current_page - 1) * 8 + index + 1 }}</td>
-            <td class="text-blue">{{ item.book_name }}</td>
-            <td>{{ item.user_name }}</td>
-            <td>
+            <td class="center">
+              {{ (pagination.current_page - 1) * 8 + index + 1 }}
+            </td>
+            <td>{{ item.book_name }}</td>
+            <td class="center">{{ item.user_name }}</td>
+            <td class="center">
               <span :class="getStatusClass(item.current_status)">
                 {{ item.current_status }}
                 <span v-if="item.current_status === 'Quá hạn'">
@@ -84,7 +88,7 @@
             </td>
           </tr>
           <tr v-if="transactions.length === 0">
-            <td colspan="4" class="no-data">Không tìm thấy kết quả nào</td>
+            <td colspan="4" class="empty">Không tìm thấy kết quả</td>
           </tr>
         </tbody>
       </table>
@@ -187,10 +191,15 @@ onMounted(() => {
 
 <style scoped>
 .ledger-container {
-  max-width: 1000px;
-  margin: 20px auto;
-  padding: 20px;
-  font-family: sans-serif;
+  padding: 28px;
+  background: #ffffff;
+  min-height: 100vh;
+  color: #111;
+}
+.title {
+  text-align: center;
+  margin: 0 0 20px;
+  font-weight: 700;
 }
 .search-box-wrapper {
   background: #f0f2f5;
@@ -206,14 +215,18 @@ onMounted(() => {
 }
 .filter-item {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
 }
 .filter-item label {
   font-weight: bold;
   color: #606266;
+  min-width: 140px;
+  text-align: left;
 }
 .form-control {
+  flex: 1;
   padding: 10px;
   border: 1px solid #dcdfe6;
   border-radius: 4px;
@@ -237,37 +250,44 @@ onMounted(() => {
   color: white;
 }
 .btn-reset {
-  background: #909399;
+  background: #4b79b9;
   color: white;
 }
 
-.result-summary {
-  margin: 20px 0;
-  font-size: 16px;
+.found {
+  text-align: left;
+  margin: 8px 0 10px;
+  font-size: 14px;
 }
-.ledger-table {
+
+.panel {
+  background: #fff;
+  border: 1px solid #d0d0d0;
+}
+.table {
   width: 100%;
   border-collapse: collapse;
-  background: white;
+  font-size: 13px;
 }
-.ledger-table th {
-  background: #4a7bb7;
-  color: white;
-  padding: 12px;
-  text-align: left;
+.table th,
+.table td {
+  border: 1px solid #bdbdbd;
+  padding: 10px;
+  vertical-align: top;
 }
-.ledger-table td {
-  padding: 12px;
-  border-bottom: 1px solid #ebeef5;
-}
-.text-blue {
-  color: #409eff;
-  font-weight: 500;
-}
-.no-data {
+.table th {
   text-align: center;
-  padding: 30px;
-  color: #999;
+  font-weight: 700;
+  background: #fff;
+}
+
+.center {
+  text-align: center;
+}
+.empty {
+  text-align: center;
+  padding: 14px;
+  color: #666;
 }
 
 /* Trạng thái */
@@ -276,7 +296,6 @@ onMounted(() => {
 } /* Xanh lá */
 .status-overdue {
   color: #f56c6c;
-  font-weight: bold;
 } /* Đỏ */
 .status-borrowing {
   color: #409eff;

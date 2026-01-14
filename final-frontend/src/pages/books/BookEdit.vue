@@ -7,7 +7,7 @@
       <form @submit.prevent="handleSubmit" class="book-form">
         <!-- Tên sách -->
         <div class="form-group">
-          <label for="name" class="required">Tên sách</label>
+          <label for="name">Tên sách</label>
           <input
             type="text"
             id="name"
@@ -23,7 +23,7 @@
 
         <!-- Thể loại -->
         <div class="form-group">
-          <label for="category" class="required">Thể loại</label>
+          <label for="category">Thể loại</label>
           <select
             id="category"
             v-model="formData.category"
@@ -43,7 +43,7 @@
 
         <!-- Tác giả -->
         <div class="form-group">
-          <label for="author" class="required">Tác giả</label>
+          <label for="author">Tác giả</label>
           <input
             type="text"
             id="author"
@@ -59,7 +59,7 @@
 
         <!-- Số lượng -->
         <div class="form-group">
-          <label for="quantity" class="required">Số lượng</label>
+          <label for="quantity">Số lượng</label>
           <input
             type="number"
             id="quantity"
@@ -75,7 +75,7 @@
 
         <!-- Mô tả chi tiết -->
         <div class="form-group">
-          <label for="description" class="required">Mô tả chi tiết</label>
+          <label for="description">Mô tả chi tiết</label>
           <textarea
             id="description"
             v-model="formData.description"
@@ -91,37 +91,37 @@
 
         <!-- Avatar -->
         <div class="form-group">
-          <label for="avatar" class="required">Avatar</label>
-          <input
-            type="file"
-            id="avatar"
-            @change="handleFileChange"
-            class="form-control"
-            :class="{ 'is-invalid': errors.avatar }"
-            accept="image/*"
-          />
+          <label for="avatar">Avatar</label>
+          <div class="file-input-wrapper">
+            <input
+              type="text"
+              class="file-display"
+              :value="formData.avatar ? formData.avatar.name : 'No file chosen'"
+              readonly
+            />
+            <label for="avatar" class="file-browse-btn">Browse</label>
+            <input
+              type="file"
+              id="avatar"
+              @change="handleFileChange"
+              class="file-input-hidden"
+              :class="{ 'is-invalid': errors.avatar }"
+              accept="image/*"
+            />
+          </div>
           <span v-if="errors.avatar" class="error-message">{{
             errors.avatar
           }}</span>
 
           <!-- Preview current avatar -->
-          <div v-if="currentAvatar && !newAvatar" class="avatar-preview">
+          <div v-if="currentAvatar" class="avatar-preview">
             <p>Avatar hiện tại:</p>
             <img :src="currentAvatar" alt="Current Avatar" />
-          </div>
-
-          <!-- Preview new avatar -->
-          <div v-if="newAvatar" class="avatar-preview">
-            <p>Avatar mới:</p>
-            <img :src="newAvatar" alt="New Avatar" />
           </div>
         </div>
 
         <!-- Buttons -->
         <div class="form-actions">
-          <button type="button" @click="goBack" class="btn btn-secondary">
-            Quay lại
-          </button>
           <button type="submit" class="btn btn-primary">Xác nhận</button>
         </div>
       </form>
@@ -129,51 +129,66 @@
 
     <!-- CONFIRM SCREEN -->
     <div v-if="currentStep === 'confirm'" class="confirm-container">
-      <h2 class="page-title">Confirm</h2>
+      <h2 class="page-title">Xác nhận chỉnh sửa</h2>
 
-      <div class="confirm-info">
-        <div class="info-row">
-          <span class="info-label">Tên sách:</span>
-          <span class="info-value">{{ formData.name }}</span>
+      <div class="confirm-view">
+        <!-- Tên sách -->
+        <div class="confirm-group">
+          <label class="confirm-label">Tên sách</label>
+          <div class="confirm-value">{{ formData.name }}</div>
         </div>
 
-        <div class="info-row">
-          <span class="info-label">Thể loại:</span>
-          <span class="info-value">{{ formData.category }}</span>
-        </div>
-
-        <div class="info-row">
-          <span class="info-label">Tác giả:</span>
-          <span class="info-value">{{ formData.author }}</span>
-        </div>
-
-        <div class="info-row">
-          <span class="info-label">Số lượng:</span>
-          <span class="info-value">{{ formData.quantity }}</span>
-        </div>
-
-        <div class="info-row">
-          <span class="info-label">Mô tả chi tiết:</span>
-          <span class="info-value">{{ formData.description }}</span>
-        </div>
-
-        <div class="info-row">
-          <span class="info-label">Avatar:</span>
-          <div class="avatar-display">
-            <img :src="newAvatar || currentAvatar" alt="Book Avatar" />
+        <!-- Thể loại -->
+        <div class="confirm-group">
+          <label class="confirm-label">Thể loại</label>
+          <div class="confirm-value">
+            {{ getCategoryName(formData.category) }}
           </div>
         </div>
-      </div>
 
-      <div class="form-actions">
-        <button @click="backToInput" class="btn btn-secondary">Sửa lại</button>
-        <button
-          @click="handleUpdate"
-          class="btn btn-primary"
-          :disabled="isSubmitting"
-        >
-          {{ isSubmitting ? "Đang xử lý..." : "Xác nhận" }}
-        </button>
+        <!-- Tác giả -->
+        <div class="confirm-group">
+          <label class="confirm-label">Tác giả</label>
+          <div class="confirm-value">{{ formData.author }}</div>
+        </div>
+
+        <!-- Số lượng -->
+        <div class="confirm-group">
+          <label class="confirm-label">Số lượng</label>
+          <div class="confirm-value">{{ formData.quantity }}</div>
+        </div>
+
+        <!-- Mô tả chi tiết -->
+        <div class="confirm-group">
+          <label class="confirm-label">Mô tả chi tiết</label>
+          <div class="confirm-value confirm-description">
+            {{ formData.description }}
+          </div>
+        </div>
+
+        <!-- Avatar -->
+        <div class="confirm-group">
+          <label class="confirm-label">Avatar</label>
+          <div class="confirm-avatar">
+            <div class="avatar-box">
+              <img :src="newAvatar || currentAvatar" alt="Book Avatar" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="confirm-actions">
+          <button @click="backToInput" class="action-button edit-button">
+            Sửa lại
+          </button>
+          <button
+            @click="handleUpdate"
+            class="action-button register-button"
+            :disabled="isSubmitting"
+          >
+            {{ isSubmitting ? "Đang xử lý..." : "Đăng ký" }}
+          </button>
+        </div>
       </div>
     </div>
 
@@ -209,6 +224,19 @@ export default {
       newAvatar: null,
       errors: {},
       isSubmitting: false,
+      // Categories và mapping
+      categoryMapping: {
+        "Khoa học": "KHTN",
+        "Tiểu thuyết": "VH",
+        Manga: "MANGA",
+        "Sách giáo khóa": "SGK",
+      },
+      categoryReverseMapping: {
+        KHTN: "Khoa học",
+        VH: "Tiểu thuyết",
+        MANGA: "Manga",
+        SGK: "Sách giáo khóa",
+      },
     };
   },
   mounted() {
@@ -220,6 +248,16 @@ export default {
     }
   },
   methods: {
+    // Mập tên hiển thị sang code
+    getCodeFromName(displayName) {
+      return this.categoryMapping[displayName] || displayName;
+    },
+
+    // Mập code sang tên hiển thị
+    getCategoryName(code) {
+      return this.categoryReverseMapping[code] || code;
+    },
+
     async loadBookData() {
       try {
         const response = await bookService.getBookDetail(this.bookId);
@@ -227,7 +265,7 @@ export default {
           const book = response.data;
           this.formData = {
             name: book.name || "",
-            category: book.category || "",
+            category: this.getCategoryName(book.category) || "",
             author: book.author || "",
             quantity: book.quantity ? book.quantity.toString() : "",
             description: book.description || "",
@@ -314,7 +352,10 @@ export default {
         const formDataToSend = new FormData();
         formDataToSend.append("id", this.bookId);
         formDataToSend.append("name", this.formData.name);
-        formDataToSend.append("category", this.formData.category);
+        formDataToSend.append(
+          "category",
+          this.getCodeFromName(this.formData.category)
+        );
         formDataToSend.append("author", this.formData.author);
         formDataToSend.append("quantity", this.formData.quantity);
         formDataToSend.append("description", this.formData.description);
@@ -341,10 +382,6 @@ export default {
     goToHome() {
       this.$router.push("/");
     },
-
-    goBack() {
-      this.$router.push("/books/search");
-    },
   },
 };
 </script>
@@ -360,9 +397,6 @@ export default {
 .book-edit-container {
   min-height: 100vh;
   background: #ffffff;
-  background-image: linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
-  background-size: 20px 20px;
   padding: 40px 20px;
   display: flex;
   justify-content: center;
@@ -409,12 +443,8 @@ export default {
 .form-group label {
   font-weight: 500;
   color: #333;
-  padding-top: 10px;
-}
-
-.form-group label.required::after {
-  content: " *";
-  color: red;
+  padding-top: 0;
+  text-align: left;
 }
 
 /* INPUT */
@@ -457,10 +487,44 @@ textarea.form-control {
 }
 
 /* FILE INPUT */
-input[type="file"].form-control {
-  padding: 8px;
-  background: white;
-  max-width: 250px;
+.file-input-wrapper {
+  display: flex;
+  border: 1px solid #d0d0d0;
+  background: #f8f8f8;
+  max-width: 400px;
+}
+
+.file-display {
+  flex: 1;
+  padding: 10px 15px;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  color: #666;
+  font-family: inherit;
+  outline: none;
+}
+
+.file-browse-btn {
+  background: #6c9bd1;
+  color: white !important;
+  padding: 10px 20px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+}
+
+.file-browse-btn:hover {
+  background: #5a87c4;
+}
+
+.file-input-hidden {
+  display: none;
 }
 
 /* AVATAR PREVIEW */
@@ -517,24 +581,110 @@ input[type="file"].form-control {
   background: #616161;
 }
 
-/* CONFIRM VIEW */
-.confirm-info .info-row {
+/* CONFIRM VIEW STYLES */
+.confirm-view {
+  padding: 30px;
   display: grid;
   grid-template-columns: 150px 1fr;
-  gap: 20px;
-  margin-bottom: 20px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #e0e0e0;
+  gap: 15px 20px;
+  align-items: start;
 }
 
-.confirm-info .info-label {
+.confirm-group {
+  display: contents;
+}
+
+.confirm-label {
   font-weight: 500;
-  color: #666;
+  color: #333;
+  padding-top: 10px;
+  text-align: left;
 }
 
-.confirm-info .info-value {
-  color: #333;
-  word-break: break-word;
+.confirm-value {
+  width: 100%;
+  padding: 8px 12px;
+  background-color: #e8f4f8;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  font-size: 14px;
+  min-height: 20px;
+  display: flex;
+  align-items: center;
+}
+
+.confirm-description {
+  min-height: 120px;
+  align-items: flex-start;
+  white-space: pre-wrap;
+}
+
+.confirm-avatar {
+  display: flex;
+  align-items: center;
+}
+
+.avatar-box {
+  width: 150px;
+  height: 150px;
+  background-color: #4a90a4;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+  overflow: hidden;
+  align-self: flex-start;
+}
+
+.avatar-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.confirm-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.action-button {
+  padding: 12px 40px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.edit-button {
+  background-color: #3b6fb4;
+  color: white;
+}
+
+.edit-button:hover {
+  background-color: #2d5a92;
+}
+
+.register-button {
+  background-color: #3b6fb4;
+  color: white;
+}
+
+.register-button:hover:not(:disabled) {
+  background-color: #2d5a92;
+}
+
+.register-button:disabled {
+  background-color: #999;
+  cursor: not-allowed;
 }
 
 /* COMPLETE VIEW */
@@ -576,9 +726,8 @@ input[type="file"].form-control {
     padding-top: 0;
   }
 
-  .btn-secondary {
-    margin-right: 0;
-    margin-bottom: 10px;
+  .form-actions {
+    text-align: center;
   }
 }
 </style>
