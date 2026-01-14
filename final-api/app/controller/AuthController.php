@@ -52,6 +52,8 @@ class AuthController
         sendResponse(200, 'Đăng nhập thành công', $data);
     }
 
+    
+
     public function no2_requestResetPassword(array $payload)
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
