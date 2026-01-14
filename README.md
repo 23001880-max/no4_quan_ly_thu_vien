@@ -255,8 +255,6 @@ This project is developed collaboratively by a team. Each member is responsible 
 📋 **For detailed feature assignments and responsibilities**, please refer to:  
 **[PHAN_CONG_CHUC_NANG.md](./PHAN_CONG_CHUC_NANG.md)**
 
----
-
 ## 📄 License
 
 This project is licensed under the MIT License.
