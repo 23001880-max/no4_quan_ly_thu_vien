@@ -1,6 +1,9 @@
 <template>
   <div class="page">
-    <h2 class="title">Lịch sử mượn người dùng</h2>
+    <div class="header-row">
+      <HomeButton />
+      <h2 class="title">Lịch sử mượn người dùng</h2>
+    </div>
 
     <div class="filters-wrap">
       <div class="filters">
@@ -53,11 +56,10 @@
           <tr>
             <th style="width: 60px">No</th>
             <th style="width: 220px">Người dùng</th>
-            <th>Tên sách</th>
             <th style="width: 140px">Số lần mượn</th>
             <th style="width: 280px">Thời gian dự kiến mượn</th>
             <th style="width: 160px">Thời điểm trả</th>
-            <th style="width: 120px">Trạng thái</th>
+            <th>Tên sách</th>
           </tr>
         </thead>
 
@@ -65,7 +67,6 @@
           <tr v-for="(row, idx) in combinedRows" :key="row.key">
             <td class="center">{{ idx + 1 }}</td>
             <td>{{ row.user_name }}</td>
-            <td>{{ row.book_name }}</td>
             <td class="center">{{ row.count }}</td>
             <td>
               <div v-for="(t, i) in row.ranges" :key="i" class="range-line">
@@ -73,11 +74,15 @@
               </div>
             </td>
             <td class="center">{{ row.return_actual_date || "-" }}</td>
-            <td class="center">{{ row.description || "-" }}</td>
+            <td>
+              <div v-for="(book, i) in row.books" :key="i" class="book-line">
+                {{ book }}
+              </div>
+            </td>
           </tr>
 
           <tr v-if="!loading && combinedRows.length === 0 && searched">
-            <td colspan="7" class="empty">Không tìm thấy kết quả</td>
+            <td colspan="6" class="empty">Không tìm thấy kết quả</td>
           </tr>
         </tbody>
       </table>
@@ -90,6 +95,7 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import userService from "../../api/userService";
+import HomeButton from "../../components/HomeButton.vue";
 
 const loading = ref(false);
 const error = ref("");
@@ -106,7 +112,7 @@ const selectedUserId = ref("");
 
 const totalFound = computed(() => total.value || rawItems.value.length);
 
-// group theo (user, book)
+// Group chỉ theo user (không theo book)
 const combinedRows = computed(() => {
   const map = new Map();
 
@@ -114,25 +120,31 @@ const combinedRows = computed(() => {
     const uid = String(it.user_id ?? "unknown");
     const uname = it.user_name || "Unknown";
     const book = it.book_name || "(Không tên)";
-    const key = `${uid}__${book}`;
+    const key = uid; // Chỉ dùng user_id làm key
 
     if (!map.has(key)) {
       map.set(key, {
         key,
         user_id: uid,
         user_name: uname,
-        book_name: book,
-        count: 0,
+        books: [], // Danh sách tên sách
+        count: 0, // Tổng số lần mượn
         ranges: [],
         return_actual_date: it.return_actual_date || null,
         status: it.status || null,
-        description: it.description || null, // ✅ thêm dòng này
+        description: it.description || null,
       });
     }
 
     const row = map.get(key);
+
+    // Thêm tên sách nếu chưa có
+    if (!row.books.includes(book)) {
+      row.books.push(book);
+    }
+
     if (it.description) row.description = it.description;
-    row.count += 1;
+    row.count += 1; // Tăng tổng số lần mượn
     row.ranges.push(`${it.borrowed_date} ~ ${it.return_plan_date}`);
 
     if (it.return_actual_date) row.return_actual_date = it.return_actual_date;
@@ -186,9 +198,8 @@ function handleSearch() {
 
 onMounted(async () => {
   await loadMeta();
-  // ❌ không fetchData lúc đầu (đúng yêu cầu)
-  rawItems.value = [];
-  total.value = 0;
+  // Tự động tải tất cả lịch sử khi vào trang
+  await fetchData();
 });
 </script>
 
@@ -199,9 +210,16 @@ onMounted(async () => {
   min-height: 100vh;
   color: #111;
 }
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
 .title {
+  flex: 1;
   text-align: center;
-  margin: 0 0 20px;
+  margin: 0;
   font-weight: 700;
 }
 
@@ -277,6 +295,10 @@ onMounted(async () => {
 }
 .range-line {
   line-height: 1.35;
+}
+.book-line {
+  line-height: 1.35;
+  padding: 2px 0;
 }
 .empty {
   text-align: center;

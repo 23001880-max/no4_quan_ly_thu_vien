@@ -1,6 +1,9 @@
 <template>
   <div class="page">
-    <h2 class="title">Lịch sử mượn sách</h2>
+    <div class="header-row">
+      <HomeButton />
+      <h2 class="title">Lịch sử mượn sách</h2>
+    </div>
 
     <div class="filters-wrap">
       <div class="filters">
@@ -56,7 +59,7 @@
             <th style="width: 100px">Số lần mượn</th>
             <th style="width: 280px">Thời gian dự kiến mượn</th>
             <th style="width: 160px">Thời điểm trả</th>
-            <th style="width: 180px">Người mượn</th>
+            <th>Người mượn</th>
           </tr>
         </thead>
 
@@ -77,7 +80,11 @@
             <td class="center">
               {{ item.return_actual_date || "-" }}
             </td>
-            <td>{{ item.user_name }} ({{ item.user_code }})</td>
+            <td>
+              <div v-for="(user, i) in item.users" :key="i" class="user-line">
+                {{ user }}
+              </div>
+            </td>
           </tr>
 
           <tr v-if="!loading && results.length === 0 && searched">
@@ -95,6 +102,7 @@
 import { ref, computed, onMounted } from "vue";
 import bookService from "../../api/bookService";
 import userService from "../../api/userService";
+import HomeButton from "../../components/HomeButton.vue";
 
 // Debug mode (set false khi deploy)
 const debugMode = ref(true);
@@ -111,30 +119,38 @@ const loading = ref(false);
 const error = ref("");
 const searched = ref(false);
 
-// Computed: Group results by book and count borrow occurrences
+// Computed: Group chỉ theo book (không theo user)
 const results = computed(() => {
   const map = new Map();
 
   for (const it of rawResults.value) {
     const bookId = String(it.book_id ?? "unknown");
     const bookName = it.book_name || "(Không tên)";
-    const key = `${bookId}__${bookName}`;
+    const userName = it.user_name || "Unknown";
+    const userCode = it.user_code || "";
+    const userDisplay = userCode ? `${userName} (${userCode})` : userName;
+    const key = bookId; // Chỉ dùng book_id làm key
 
     if (!map.has(key)) {
       map.set(key, {
         key,
         book_id: bookId,
         book_name: bookName,
-        borrow_count: 0,
+        borrow_count: 0, // Tổng số lần mượn
         ranges: [],
         return_actual_date: it.return_actual_date || null,
-        user_name: it.user_name || "",
-        user_code: it.user_code || "",
+        users: [], // Danh sách người mượn
       });
     }
 
     const row = map.get(key);
-    row.borrow_count += 1;
+
+    // Thêm người dùng nếu chưa có
+    if (!row.users.includes(userDisplay)) {
+      row.users.push(userDisplay);
+    }
+
+    row.borrow_count += 1; // Tăng tổng số lần mượn
     row.ranges.push(
       `${formatDate(it.borrowed_date)} ~ ${formatDate(it.return_plan_date)}`
     );
@@ -239,6 +255,7 @@ const formatDate = (dateStr) => {
 onMounted(async () => {
   console.log("🚀 [No12] Component mounted");
   await loadSearchOptions();
+  // Không tự động tải - yêu cầu người dùng chọn bộ lọc
   console.log("✅ [No12] Component ready");
 });
 </script>
@@ -250,9 +267,16 @@ onMounted(async () => {
   min-height: 100vh;
   color: #111;
 }
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
 .title {
+  flex: 1;
   text-align: center;
-  margin: 0 0 20px;
+  margin: 0;
   font-weight: 700;
 }
 
@@ -332,6 +356,10 @@ onMounted(async () => {
 }
 .range-line {
   line-height: 1.35;
+}
+.user-line {
+  line-height: 1.35;
+  padding: 2px 0;
 }
 .empty {
   text-align: center;

@@ -1,6 +1,9 @@
 <template>
   <div class="ledger-container">
-    <h2 class="title">Sổ cái nâng cao</h2>
+    <div class="header-row">
+      <HomeButton />
+      <h2 class="title">Sổ cái nâng cao</h2>
+    </div>
 
     <div class="search-box-wrapper">
       <div class="search-grid">
@@ -119,6 +122,7 @@
 <script setup>
 import { ref, reactive, onMounted } from "vue";
 import ledgerService from "../../api/ledgerService";
+import HomeButton from "../../components/HomeButton.vue";
 
 const bookList = ref([]);
 const userList = ref([]);
@@ -196,9 +200,16 @@ onMounted(() => {
   min-height: 100vh;
   color: #111;
 }
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
 .title {
+  flex: 1;
   text-align: center;
-  margin: 0 0 20px;
+  margin: 0;
   font-weight: 700;
 }
 .search-box-wrapper {

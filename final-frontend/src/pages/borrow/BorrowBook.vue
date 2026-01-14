@@ -6,6 +6,7 @@
 import { ref, onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
 import borrowService from "../../api/borrowService";
+import HomeButton from "../../components/HomeButton.vue";
 
 const router = useRouter();
 
@@ -160,10 +161,13 @@ onMounted(() => {
   <div class="borrow-book-container">
     <div class="form-container">
       <!-- HEADER -->
-      <h2 class="page-title" v-if="step !== 'COMPLETE'">
-        <span v-if="step === 'INPUT'">Mượn sách</span>
-        <span v-else-if="step === 'CONFIRM'">Xác nhận mượn sách</span>
-      </h2>
+      <div class="header-row" v-if="step !== 'COMPLETE'">
+        <HomeButton />
+        <h2 class="page-title">
+          <span v-if="step === 'INPUT'">Mượn sách</span>
+          <span v-else-if="step === 'CONFIRM'">Xác nhận mượn sách</span>
+        </h2>
+      </div>
 
       <div class="form-body">
         <!-- STEP 1: INPUT FORM -->
@@ -351,10 +355,17 @@ onMounted(() => {
   border-radius: 4px;
 }
 
-.page-title {
+.header-row {
   background: #f5f5f5;
   padding: 20px 30px;
   border-bottom: 2px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.page-title {
+  flex: 1;
   font-size: 24px;
   font-weight: 600;
   color: #333;

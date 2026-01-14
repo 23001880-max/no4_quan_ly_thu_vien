@@ -1,6 +1,9 @@
 <template>
   <div class="page">
-    <h2 class="title">Quản Lý Mượn Trả</h2>
+    <div class="header-row">
+      <HomeButton />
+      <h2 class="title">Quản Lý Mượn Trả</h2>
+    </div>
 
     <!-- Form Search -->
     <div class="search-section">
@@ -110,9 +113,11 @@
 
 <script>
 import { ledgerService } from "../../services/ledgerService";
+import HomeButton from "../../components/HomeButton.vue";
 
 export default {
   name: "LedgerList",
+  components: { HomeButton },
   data() {
     return {
       books: [],
@@ -226,11 +231,19 @@ export default {
   min-height: 100vh;
 }
 
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
 .title {
+  flex: 1;
   text-align: center;
   font-size: 24px;
   font-weight: 700;
-  margin-bottom: 25px;
+  margin: 0;
   color: #1a1a1a;
 }
 
