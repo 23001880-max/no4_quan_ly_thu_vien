@@ -100,25 +100,42 @@ Follow these instructions to get the project up and running on your local machin
 ## 📂 Project Structure
 
 ```plaintext
-WebBTL/
-├── final-api/              # PHP Backend API
+no4_quan_ly_thu_vien/
+├── final-api/                  # PHP Backend API
 │   ├── app/
-│   │   ├── common/         # DB Connection, Helpers, Config
-│   │   ├── controller/     # Logic Controllers (Book, Ledger, etc.)
-│   │   └── model/          # Data Access Models
-│   ├── public/             # Public assets (Uploads)
-│   ├── index.php           # Main API Entry Point (Router)
-│   └── .env                # Environment Variables
+│   │   ├── common/             # Database, Response, Validator, Config
+│   │   ├── controller/         # Business logic (Auth, Book, Borrow, Ledger, User, Statistics)
+│   │   └── model/              # Data models (Book, User, Borrow, Ledger, Transaction)
+│   ├── books.php               # Book management API
+│   ├── borrow.php              # Borrow management API
+│   ├── ledger.php              # Ledger tracking API
+│   ├── login.php               # Authentication API
+│   ├── reset.php               # Password reset API
+│   ├── statistics.php          # Statistics API
+│   └── users.php               # User management API
 │
-├── final-frontend/         # Vue.js Frontend App
+├── final-frontend/             # Vue.js Frontend
 │   ├── src/
-│   │   ├── api/            # API Service Connectors
-│   │   ├── pages/          # Vue Views/Pages
-│   │   ├── routes/         # Vue Router Config
-│   │   └── App.vue         # Root Component
-│   └── index.html
+│   │   ├── api/                # API service connectors
+│   │   ├── pages/              # Vue page components
+│   │   │   ├── auth/           # Login, Password Reset
+│   │   │   ├── books/          # Book CRUD, History
+│   │   │   ├── borrow/         # Borrow Book
+│   │   │   ├── home/           # Dashboard
+│   │   │   ├── ledger/         # Ledger, Advanced Search
+│   │   │   ├── statistics/     # Statistics & Charts
+│   │   │   └── users/          # User CRUD, History
+│   │   ├── routes/             # Vue Router config
+│   │   ├── App.vue             # Root component
+│   │   └── main.js             # Entry point
+│   ├── package.json            # Dependencies
+│   ├── vite.config.js          # Vite config
+│   └── .env                    # Environment variables
 │
-└── README.md               # You are here
+├── BACKEND_GUIDE.md            # Backend development guide
+├── FRONTEND_GUIDE.md           # Frontend development guide
+├── BRANCHING_GUIDE.md          # Git branching strategy
+└── README.md                   # This file
 ```
 
 ---
@@ -183,3 +200,48 @@ WebBTL/
 | Method | Endpoint                                             | Description                   |
 | ------ | ---------------------------------------------------- | ----------------------------- |
 | GET    | `/statistics.php?action=book-borrow-count&limit={n}` | Get book borrowing statistics |
+
+---
+
+## ✨ Main Features
+
+### 🔐 Authentication & Security
+
+- User login with token-based session management
+- Password reset workflow with admin approval
+- Secure token validation for password recovery
+
+### 📚 Book Management
+
+- **Search & Filter**: Search by keyword, filter by category
+- **CRUD Operations**: Create, read, update, and delete books
+- **Inventory Tracking**: Monitor available quantities and borrowed books
+
+### 👥 User Management
+
+- **Member Registration**: Add new library members with validation
+- **Profile Management**: Update user information and contact details
+- **Borrowing History**: Track individual user borrowing records with statistics
+
+### 📖 Borrow & Return System
+
+- **Smart Borrowing**: Select available books and eligible users (no overdue items)
+- **Auto-calculation**: 7-day return period from borrow date
+- **Return Processing**: Update return status and restore book inventory
+
+### 📋 Ledger Tracking
+
+- **Transaction List**: View all borrow/return records with status (Borrowed, Returned, Overdue)
+- **Advanced Search**: Filter by status, date range, book/user name
+- **Book History**: Track borrowing history per book
+
+### 📊 Statistics & Reports
+
+- **Top Borrowed Books**: Visual charts showing most popular books
+- **Dashboard Overview**: Total books, users, active borrows, and overdue items
+
+### 🎨 User Interface
+
+- Modern, responsive design with intuitive navigation
+- Confirmation dialogs for critical actions
+- Real-time success/error notifications
