@@ -10,7 +10,11 @@ const authService = {
       return res.data;
     } catch (err) {
       if (err.response) return err.response.data;
-      return { status: 500, message: "Lỗi kết nối server", data: null };
+      return {
+        status: 401,
+        message: "login id và password không đúng",
+        data: null,
+      };
     }
   },
 
@@ -20,7 +24,11 @@ const authService = {
       return res.data;
     } catch (err) {
       if (err.response) return err.response.data;
-      return { status: 500, message: "Lỗi kết nối server", data: null };
+      return {
+        status: 404,
+        message: "login id không tồn tại trong hệ thống",
+        data: null,
+      };
     }
   },
 
@@ -28,13 +36,21 @@ const authService = {
     try {
       const body = new URLSearchParams();
       body.append("login_id", loginId);
-      const res = await api.post("/reset.php?action=request_reset_password", body, {
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      });
+      const res = await api.post(
+        "/reset.php?action=request_reset_password",
+        body,
+        {
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        }
+      );
       return res.data;
     } catch (err) {
       if (err.response) return err.response.data;
-      return { status: 500, message: "Lỗi kết nối server", data: null };
+      return {
+        status: 404,
+        message: "login id không tồn tại trong hệ thống",
+        data: null,
+      };
     }
   },
 
@@ -50,7 +66,11 @@ const authService = {
       return res.data;
     } catch (err) {
       if (err.response) return err.response.data;
-      return { status: 500, message: "Lỗi kết nối server", data: null };
+      return {
+        status: 404,
+        message: "login id không tồn tại trong hệ thống",
+        data: null,
+      };
     }
   },
 };
