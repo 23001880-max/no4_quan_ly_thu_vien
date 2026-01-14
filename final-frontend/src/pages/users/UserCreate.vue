@@ -1,11 +1,14 @@
 <template>
   <div class="user-create-container">
     <div class="form-wrapper">
-      <h2 class="form-title">
-        {{
-          currentStep === "input" ? "Đăng ký người dùng" : "Xác nhận đăng ký"
-        }}
-      </h2>
+      <div class="header-row">
+        <HomeButton />
+        <h2 class="form-title">
+          {{
+            currentStep === "input" ? "Đăng ký người dùng" : "Xác nhận đăng ký"
+          }}
+        </h2>
+      </div>
 
       <!-- STEP 1: INPUT FORM -->
       <form
@@ -186,9 +189,11 @@
 
 <script>
 import userService from "../../api/userService";
+import HomeButton from "../../components/HomeButton.vue";
 
 export default {
   name: "UserCreate",
+  components: { HomeButton },
 
   data() {
     return {
@@ -427,10 +432,17 @@ export default {
 }
 
 /* HEADER */
-.form-title {
+.header-row {
   background: #f5f5f5;
   padding: 20px 30px;
   border-bottom: 2px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.form-title {
+  flex: 1;
   font-size: 24px;
   font-weight: 600;
   color: #333;

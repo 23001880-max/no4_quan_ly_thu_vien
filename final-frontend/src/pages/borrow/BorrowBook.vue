@@ -6,6 +6,7 @@
 import { ref, onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
 import borrowService from "../../api/borrowService";
+import HomeButton from "../../components/HomeButton.vue";
 
 const router = useRouter();
 
@@ -108,11 +109,19 @@ const submitBorrow = async () => {
   errors.value.submit = "";
 
   try {
+    // Convert datetime-local format to MySQL DATETIME format
+    const convertToMySQLDateTime = (datetimeLocal) => {
+      if (!datetimeLocal) return "";
+      // Input: YYYY-MM-DDTHH:MM
+      // Output: YYYY-MM-DD HH:MM:SS
+      return datetimeLocal.replace("T", " ") + ":00";
+    };
+
     const response = await borrowService.borrowBook({
       book_id: parseInt(formData.value.book_id),
       user_id: parseInt(formData.value.user_id),
-      borrowed_date: formData.value.borrowed_date,
-      return_plan_date: formData.value.return_plan_date,
+      borrowed_date: convertToMySQLDateTime(formData.value.borrowed_date),
+      return_plan_date: convertToMySQLDateTime(formData.value.return_plan_date),
     });
 
     if (response.status === 200) {
@@ -145,8 +154,24 @@ const resetProcess = () => {
 // Helper format date display
 const formatDate = (dateStr) => {
   if (!dateStr) return "";
-  const [year, month, day] = dateStr.split("-");
-  return `${day}/${month}/${year}`;
+
+  // Handle datetime-local format: YYYY-MM-DDTHH:MM
+  const date = new Date(dateStr);
+
+  if (isNaN(date.getTime())) {
+    // Fallback for old date-only format
+    const [year, month, day] = dateStr.split("-");
+    return `${day}/${month}/${year}`;
+  }
+
+  // Format: HH:mm DD/MM/YYYY
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+
+  return `${hours}:${minutes} ${day}/${month}/${year}`;
 };
 
 // Load data khi component mount
@@ -160,10 +185,13 @@ onMounted(() => {
   <div class="borrow-book-container">
     <div class="form-container">
       <!-- HEADER -->
-      <h2 class="page-title" v-if="step !== 'COMPLETE'">
-        <span v-if="step === 'INPUT'">Mượn sách</span>
-        <span v-else-if="step === 'CONFIRM'">Xác nhận mượn sách</span>
-      </h2>
+      <div class="header-row" v-if="step !== 'COMPLETE'">
+        <HomeButton />
+        <h2 class="page-title">
+          <span v-if="step === 'INPUT'">Mượn sách</span>
+          <span v-else-if="step === 'CONFIRM'">Xác nhận mượn sách</span>
+        </h2>
+      </div>
 
       <div class="form-body">
         <!-- STEP 1: INPUT FORM -->
@@ -224,7 +252,7 @@ onMounted(() => {
               <label for="borrowed_date">Từ ngày</label>
               <div class="input-wrapper">
                 <input
-                  type="date"
+                  type="datetime-local"
                   id="borrowed_date"
                   v-model="formData.borrowed_date"
                   class="form-control date-input"
@@ -241,7 +269,7 @@ onMounted(() => {
               <label for="return_plan_date">Đến ngày</label>
               <div class="input-wrapper">
                 <input
-                  type="date"
+                  type="datetime-local"
                   id="return_plan_date"
                   v-model="formData.return_plan_date"
                   class="form-control date-input"
@@ -351,10 +379,17 @@ onMounted(() => {
   border-radius: 4px;
 }
 
-.page-title {
+.header-row {
   background: #f5f5f5;
   padding: 20px 30px;
   border-bottom: 2px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.page-title {
+  flex: 1;
   font-size: 24px;
   font-weight: 600;
   color: #333;

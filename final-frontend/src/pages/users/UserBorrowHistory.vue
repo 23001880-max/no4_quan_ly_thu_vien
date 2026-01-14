@@ -1,6 +1,9 @@
 <template>
   <div class="page">
-    <h2 class="title">Lịch sử mượn người dùng</h2>
+    <div class="header-row">
+      <HomeButton />
+      <h2 class="title">Lịch sử mượn người dùng</h2>
+    </div>
 
     <div class="filters-wrap">
       <div class="filters">
@@ -53,11 +56,10 @@
           <tr>
             <th style="width: 60px">No</th>
             <th style="width: 220px">Người dùng</th>
-            <th>Tên sách</th>
             <th style="width: 140px">Số lần mượn</th>
             <th style="width: 280px">Thời gian dự kiến mượn</th>
             <th style="width: 160px">Thời điểm trả</th>
-            <th style="width: 120px">Trạng thái</th>
+            <th>Tên sách</th>
           </tr>
         </thead>
 
@@ -65,19 +67,38 @@
           <tr v-for="(row, idx) in combinedRows" :key="row.key">
             <td class="center">{{ idx + 1 }}</td>
             <td>{{ row.user_name }}</td>
-            <td>{{ row.book_name }}</td>
             <td class="center">{{ row.count }}</td>
             <td>
-              <div v-for="(t, i) in row.ranges" :key="i" class="range-line">
-                {{ t }}
+              <div
+                v-for="(detail, i) in row.borrow_details"
+                :key="i"
+                class="range-line"
+              >
+                {{ detail.time_range }}
               </div>
             </td>
-            <td class="center">{{ row.return_actual_date || "-" }}</td>
-            <td class="center">{{ row.description || "-" }}</td>
+            <td class="center">
+              <div
+                v-for="(detail, i) in row.borrow_details"
+                :key="i"
+                class="range-line"
+              >
+                {{ detail.return_date }}
+              </div>
+            </td>
+            <td>
+              <div
+                v-for="(detail, i) in row.borrow_details"
+                :key="i"
+                class="book-line"
+              >
+                {{ detail.book }}
+              </div>
+            </td>
           </tr>
 
           <tr v-if="!loading && combinedRows.length === 0 && searched">
-            <td colspan="7" class="empty">Không tìm thấy kết quả</td>
+            <td colspan="6" class="empty">Không tìm thấy kết quả</td>
           </tr>
         </tbody>
       </table>
@@ -90,6 +111,7 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import userService from "../../api/userService";
+import HomeButton from "../../components/HomeButton.vue";
 
 const loading = ref(false);
 const error = ref("");
@@ -106,7 +128,7 @@ const selectedUserId = ref("");
 
 const totalFound = computed(() => total.value || rawItems.value.length);
 
-// group theo (user, book)
+// Group chỉ theo user (không theo book)
 const combinedRows = computed(() => {
   const map = new Map();
 
@@ -114,33 +136,59 @@ const combinedRows = computed(() => {
     const uid = String(it.user_id ?? "unknown");
     const uname = it.user_name || "Unknown";
     const book = it.book_name || "(Không tên)";
-    const key = `${uid}__${book}`;
+    const key = uid; // Chỉ dùng user_id làm key
 
     if (!map.has(key)) {
       map.set(key, {
         key,
         user_id: uid,
         user_name: uname,
-        book_name: book,
-        count: 0,
-        ranges: [],
-        return_actual_date: it.return_actual_date || null,
-        status: it.status || null,
-        description: it.description || null, // ✅ thêm dòng này
+        count: 0, // Tổng số lần mượn
+        borrow_details: [], // Mảng chứa thông tin từng lần mượn
       });
     }
 
     const row = map.get(key);
-    if (it.description) row.description = it.description;
-    row.count += 1;
-    row.ranges.push(`${it.borrowed_date} ~ ${it.return_plan_date}`);
 
-    if (it.return_actual_date) row.return_actual_date = it.return_actual_date;
-    if (it.status) row.status = it.status;
+    // Thêm thông tin chi tiết của lần mượn này
+    row.borrow_details.push({
+      book: book,
+      time_range: `${formatDateTime(it.borrowed_date)} ~ ${formatDateTime(
+        it.return_plan_date
+      )}`,
+      return_date: it.return_actual_date
+        ? formatDateTime(it.return_actual_date)
+        : "-",
+    });
+
+    row.count += 1; // Tăng tổng số lần mượn
   }
 
   return Array.from(map.values());
 });
+
+// Helper function to format datetime
+const formatDateTime = (dateStr) => {
+  if (!dateStr) return "-";
+
+  // Handle datetime format: YYYY-MM-DD HH:MM:SS or YYYY-MM-DDTHH:MM:SS
+  const date = new Date(dateStr);
+
+  if (isNaN(date.getTime())) {
+    // Fallback for old date-only format
+    const [year, month, day] = dateStr.split("-");
+    return `${day}/${month}/${year}`;
+  }
+
+  // Format: HH:mm DD/MM/YYYY
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+
+  return `${hours}:${minutes} ${day}/${month}/${year}`;
+};
 
 async function loadMeta() {
   const res = await userService.getHistoryMeta();
@@ -186,9 +234,8 @@ function handleSearch() {
 
 onMounted(async () => {
   await loadMeta();
-  // ❌ không fetchData lúc đầu (đúng yêu cầu)
-  rawItems.value = [];
-  total.value = 0;
+  // Tự động tải tất cả lịch sử khi vào trang
+  await fetchData();
 });
 </script>
 
@@ -199,9 +246,16 @@ onMounted(async () => {
   min-height: 100vh;
   color: #111;
 }
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
 .title {
+  flex: 1;
   text-align: center;
-  margin: 0 0 20px;
+  margin: 0;
   font-weight: 700;
 }
 
@@ -277,6 +331,10 @@ onMounted(async () => {
 }
 .range-line {
   line-height: 1.35;
+}
+.book-line {
+  line-height: 1.35;
+  padding: 2px 0;
 }
 .empty {
   text-align: center;

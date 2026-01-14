@@ -1,6 +1,9 @@
 <template>
   <div class="page">
-    <h2 class="title">Tìm kiếm người dùng</h2>
+    <div class="header-row">
+      <HomeButton />
+      <h2 class="title">Tìm kiếm người dùng</h2>
+    </div>
 
     <div class="filters-wrap">
       <div class="filters">
@@ -122,9 +125,11 @@
 
 <script>
 import userService from "../../api/userService";
+import HomeButton from "../../components/HomeButton.vue";
 
 export default {
   name: "UserSearch",
+  components: { HomeButton },
   data() {
     return {
       searchParams: {
@@ -141,7 +146,8 @@ export default {
     };
   },
   mounted() {
-    // Không tự động tìm kiếm ban đầu
+    // Tự động tải tất cả người dùng khi vào trang
+    this.handleSearch();
   },
   methods: {
     async handleSearch() {
@@ -196,9 +202,16 @@ export default {
   min-height: 100vh;
   color: #111;
 }
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
 .title {
+  flex: 1;
   text-align: center;
-  margin: 0 0 20px;
+  margin: 0;
   font-weight: 700;
 }
 

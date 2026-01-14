@@ -1,9 +1,14 @@
 <template>
   <div class="user-edit-container">
     <div class="form-wrapper">
-      <h2 class="form-title">
-        {{ currentStep === "input" ? "Sửa người dùng" : "Xác nhận chỉnh sửa" }}
-      </h2>
+      <div class="header-row">
+        <HomeButton />
+        <h2 class="form-title">
+          {{
+            currentStep === "input" ? "Sửa người dùng" : "Xác nhận chỉnh sửa"
+          }}
+        </h2>
+      </div>
 
       <!-- Loading State -->
       <div v-if="isLoading" class="loading-message">Đang tải dữ liệu...</div>
@@ -199,9 +204,11 @@
 
 <script>
 import userService from "../../api/userService";
+import HomeButton from "../../components/HomeButton.vue";
 
 export default {
   name: "UserEdit",
+  components: { HomeButton },
 
   data() {
     return {
@@ -531,10 +538,17 @@ export default {
 }
 
 /* HEADER */
-.form-title {
+.header-row {
   background: #f5f5f5;
   padding: 20px 30px;
   border-bottom: 2px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.form-title {
+  flex: 1;
   font-size: 24px;
   font-weight: 600;
   color: #333;

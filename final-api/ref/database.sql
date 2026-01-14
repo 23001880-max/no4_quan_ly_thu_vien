@@ -1,5 +1,5 @@
 -- database.sql
-SET FOREIGN_KEY_CHECKS = 0;
+-- SET FOREIGN_KEY_CHECKS = 0;
 
 -- 1. Bảng quản trị
 DROP TABLE IF EXISTS admins;
@@ -46,9 +46,9 @@ CREATE TABLE book_transactions (
     id INT(10) AUTO_INCREMENT PRIMARY KEY,
     book_id INT(10) NOT NULL,
     user_id INT(10) NOT NULL,
-    borrowed_date DATE NOT NULL,
-    return_plan_date DATE NOT NULL,
-    return_actual_date DATE DEFAULT NULL,
+    borrowed_date DATETIME NOT NULL,
+    return_plan_date DATETIME NOT NULL,
+    return_actual_date DATETIME DEFAULT NULL,
     description TEXT,
     updated DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     created DATETIME DEFAULT CURRENT_TIMESTAMP,

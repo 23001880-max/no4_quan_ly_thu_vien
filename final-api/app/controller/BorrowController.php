@@ -219,9 +219,13 @@ class BorrowController {
     }
 
     /**
-     * No11 - Kiểm tra định dạng ngày YYYY-MM-DD
+     * No11 - Kiểm tra định dạng ngày YYYY-MM-DD hoặc YYYY-MM-DD HH:MM:SS
      */
     private function no11_isValidDate($date) {
-        return preg_match("/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$/", $date);
+        // Accept both DATE (YYYY-MM-DD) and DATETIME (YYYY-MM-DD HH:MM:SS)
+        $datePattern = "/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$/";
+        $datetimePattern = "/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1]) ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$/";
+        
+        return preg_match($datePattern, $date) || preg_match($datetimePattern, $date);
     }
 }

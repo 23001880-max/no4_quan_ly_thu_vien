@@ -2,7 +2,10 @@
   <div class="book-create-container">
     <!-- INPUT SCREEN -->
     <div v-if="currentStep === 1" class="form-container">
-      <h2 class="page-title">Đăng ký sách</h2>
+      <div class="header-row">
+        <HomeButton />
+        <h2 class="page-title">Đăng ký sách</h2>
+      </div>
 
       <form @submit.prevent="goToConfirm" class="book-form">
         <!-- Tên sách -->
@@ -123,7 +126,10 @@
 
     <!-- CONFIRM SCREEN -->
     <div v-if="currentStep === 2" class="confirm-container">
-      <h2 class="page-title">Xác nhận đăng ký</h2>
+      <div class="header-row">
+        <HomeButton />
+        <h2 class="page-title">Xác nhận đăng ký</h2>
+      </div>
 
       <div class="confirm-view">
         <!-- Tên sách -->
@@ -205,9 +211,11 @@
 <script>
 import { ref, reactive } from "vue";
 import bookService from "../../api/bookService";
+import HomeButton from "../../components/HomeButton.vue";
 
 export default {
   name: "BookCreate",
+  components: { HomeButton },
   setup() {
     const currentStep = ref(1);
 
@@ -465,13 +473,22 @@ export default {
 }
 
 /* HEADER */
-.page-title {
+.header-row {
   background: #f5f5f5;
   padding: 20px 30px;
   border-bottom: 2px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.page-title {
+  flex: 1;
   font-size: 24px;
   font-weight: 600;
   color: #333;
+  margin: 0;
+  text-align: center;
 }
 
 /* FORM BODY */
