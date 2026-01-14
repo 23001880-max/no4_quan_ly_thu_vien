@@ -2,7 +2,7 @@
 
 ## No1 - Trần Viết Thành
 
-### Chức năng: Đăng nhập (Login)
+### Chức năng: Home và Đăng nhập (Login)
 
 **FE:**
 
@@ -10,6 +10,12 @@
 - File: `/final-frontend/src/pages/home/Home.vue`
   - Function: `logout()`
 - File: `/final-frontend/src/api/authService.js`
+  - Function: `login()`
+
+**BE:**
+
+- File: `/final-api/login.php`
+- File: `/final-api/app/controller/AuthController.php`
   - Function: `login()`
 
 ## No2 - Nguyễn Minh Tú
@@ -25,6 +31,13 @@
   - Function: `listPendingResets()`
   - Function: `resetPassword()`
 
+**BE:**
+
+- File: `/final-api/reset.php`
+- File: `/final-api/app/controller/AuthController.php`
+  - Function: `no2_requestResetPassword()`
+  - Function: `no2_resetPassword()`
+
 ## No3 - Trần Trọng Tuấn
 
 ### Chức năng: Tìm kiếm sách (Book Search)
@@ -37,6 +50,14 @@
   - Function: `deleteBook()`
   - Function: `getBorrowedBooks()`
 
+**BE:**
+
+- File: `/final-api/books.php`
+- File: `/final-api/app/controller/BookController.php`
+  - Function: `search()`
+  - Function: `delete()`
+  - Function: `getBorrowedBooks()`
+
 ## No4 - Đinh Trường An
 
 ### Chức năng: Đăng ký sách (Book Create)
@@ -46,6 +67,14 @@
 - File: `/final-frontend/src/pages/books/BookCreate.vue`
 - File: `/final-frontend/src/api/bookService.js`
   - Function: `createBook()`
+
+**BE:**
+
+- File: `/final-api/books.php`
+- File: `/final-api/app/controller/BookController.php`
+  - Function: `create()`
+- File: `/final-api/app/model/Book.php`
+  - Function: `no4_insertBook()`
 
 ## No5 - Hoàng Khánh An
 
@@ -58,6 +87,15 @@
   - Function: `getBookDetail()`
   - Function: `updateBook()`
 
+**BE:**
+
+- File: `/final-api/books.php`
+- File: `/final-api/app/controller/BookController.php`
+  - Function: `getDetail()`
+  - Function: `update()`
+- File: `/final-api/app/model/Book.php`
+  - Function: `no5_updateBook()`
+
 ## No6 - Lê Quý Công
 
 ### Chức năng: Tìm kiếm người dùng (User Search)
@@ -68,6 +106,13 @@
 - File: `/final-frontend/src/api/userService.js`
   - Function: `searchUsers()`
   - Function: `deleteUser()`
+
+**BE:**
+
+- File: `/final-api/users.php`
+- File: `/final-api/app/controller/UserController.php`
+  - Function: `search()`
+  - Function: `delete()`
 
 ## No7 - Trần Hoàng Đạt
 
@@ -80,6 +125,13 @@
   - Function: `checkIdentityCode()`
   - Function: `createUser()`
 
+**BE:**
+
+- File: `/final-api/users.php`
+- File: `/final-api/app/controller/UserController.php`
+  - Function: `checkIdentityCode()`
+  - Function: `create()`
+
 ## No8 - Phạm Quý Đô
 
 ### Chức năng: Sửa người dùng (User Edit)
@@ -90,6 +142,13 @@
 - File: `/final-frontend/src/api/userService.js`
   - Function: `getUserById()`
   - Function: `updateUser()`
+
+**BE:**
+
+- File: `/final-api/users.php`
+- File: `/final-api/app/controller/UserController.php`
+  - Function: `getDetail()`
+  - Function: `update()`
 
 ## No9 - Mai Hoàng Đức
 
@@ -102,6 +161,18 @@
   - Function: `getInitialData()`
   - Function: `searchAdvanced()`
 
+**BE:**
+
+- File: `/final-api/ledger.php`
+- File: `/final-api/app/controller/LedgerController.php`
+  - Function: `no9_list()`
+  - Function: `no9_search()`
+  - Function: `no9_returnBook()`
+  - Function: `no9_getInitialData()`
+- File: `/final-api/app/model/Transaction.php`
+  - Function: `no9_getAllTransactions()`
+  - Function: `no9_searchTransactions()`
+
 ## No10 - Nguyễn Minh Đức
 
 ### Chức năng: Sổ cái nâng cao (Ledger Advanced)
@@ -113,6 +184,15 @@
   - Function: `searchAdvanced()`
   - Function: `getInitialData()`
 
+**BE:**
+
+- File: `/final-api/ledger.php`
+- File: `/final-api/app/controller/LedgerController.php`
+  - Function: `advancedSearch()`
+  - Function: `getInitialData()`
+- File: `/final-api/app/model/Transaction.php`
+  - Function: `no10_advancedSearch()`
+
 ## No11 - Bùi Xuân Hoà
 
 ### Chức năng: Mượn sách (Borrow Book)
@@ -121,6 +201,11 @@
 
 - File: `/final-frontend/src/pages/borrow/BorrowBook.vue`
 - File: `/final-frontend/src/api/borrowService.js`
+
+**BE:**
+
+- File: `/final-api/borrow.php`
+- File: `/final-api/app/controller/BorrowController.php`
 
 ## No12 - Chu Việt Hoàng
 
@@ -133,6 +218,14 @@
   - Function: `getSearchOptions()`
   - Function: `searchBorrowHistory()`
 
+**BE:**
+
+- File: `/final-api/ledger.php`
+- File: `/final-api/app/controller/LedgerController.php`
+  - Function: `searchBorrowHistory()`
+- File: `/final-api/app/model/Transaction.php`
+  - Function: `no12_searchBorrowHistory()`
+
 ## No13 - Phạm Dương Hoàng
 
 ### Chức năng: Lịch sử mượn người dùng (User Borrow History)
@@ -143,6 +236,12 @@
 - File: `/final-frontend/src/api/userService.js`
   - Function: `getHistoryMeta()`
   - Function: `getUserBorrowHistory()`
+
+**BE:**
+
+- File: `/final-api/users.php`
+- File: `/final-api/app/controller/UserController.php`
+  - Function: `getUserBorrowHistory()` (Logic dự kiến)
 
 ## No14 - Mai Thúy Hồng
 
@@ -155,11 +254,9 @@
 - File: `/final-frontend/src/api/statisticsService.js`
   - Function: `getBookBorrowCount()`
 
+**BE:**
+
+- File: `/final-api/statistics.php`
+- File: `/final-api/app/controller/StatisticController.php`
+
 ---
-
-## Ghi chú
-
-- **File Page (.vue)**: Mỗi thành viên có file riêng, không cần liệt kê function.
-- **File API (.js)**:
-  - Nếu file dùng chung (bookService, userService, authService, ledgerService) => Ghi rõ function của từng người để tránh xung đột.
-  - Nếu file dùng riêng (borrowService, statisticsService) => Không cần ghi function.
