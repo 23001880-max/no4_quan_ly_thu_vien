@@ -1,25 +1,54 @@
-import api from "./axios";
+import api from "../api/axios";
 
 const LEDGER_API = "/ledger.php";
 
 export default {
-  // Lấy danh sách Sách và Người dùng cho ô Selectbox
+  // No9: Get Initial Data (Books and Users for selectbox)
   async getInitialData() {
     try {
-      const response = await api.get(`${LEDGER_API}?action=initial`);
+      const response = await api.get(`${LEDGER_API}?action=no9_initial`);
       return response.data;
     } catch (error) {
-      throw error.response?.data || { message: "Lỗi lấy dữ liệu khởi tạo" };
+      console.error("Error fetching initial data:", error);
+      throw error;
     }
   },
 
-  // Gửi các bộ lọc lên để tìm kiếm
+  // No9: Search Transactions
+  async searchTransactions(params) {
+    try {
+      const response = await api.post(
+        `${LEDGER_API}?action=no9_search`,
+        params
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error searching transactions:", error);
+      throw error;
+    }
+  },
+
+  // No9: Return Book
+  async returnBook(transactionId) {
+    try {
+      const response = await api.post(`${LEDGER_API}?action=no9_return`, {
+        transaction_id: transactionId,
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Error returning book:", error);
+      throw error;
+    }
+  },
+
+  // No10: Advanced Search
   async searchAdvanced(params) {
     try {
       const response = await api.post(`${LEDGER_API}?action=search`, params);
       return response.data;
     } catch (error) {
-      throw error.response?.data || { message: "Lỗi tìm kiếm" };
+      console.error("Error searching ledger:", error);
+      throw error;
     }
   },
 };

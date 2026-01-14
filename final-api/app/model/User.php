@@ -2,15 +2,12 @@
 /**
  * User Model
  * Shared by: No 6 (Search), No 7 (Create), No 8 (Edit), No 13 (History)
- * 
- * Quy tắc: Không sửa code của người khác, chỉ thêm hàm mới với tiền tố No#
  */
 
 class User {
     private $conn;
     private $table_name = "users";
     
-    // Thuộc tính Private theo chuẩn của Trưởng nhóm
     private $id;
     private $type;
     private $name;
@@ -34,7 +31,7 @@ class User {
     public function getUpdated() { return $this->updated; }
     public function getCreated() { return $this->created; }
 
-    // --- SETTERS (Kèm Sanitization) ---
+    // --- SETTERS ---
     public function setType($val) { 
         if (!in_array($val, [1, 2])) throw new Exception("Loại người dùng không hợp lệ.");
         $this->type = $val; 
@@ -152,17 +149,14 @@ class User {
     public function no6_searchUsers($type, $keyword) {
         $query = "SELECT * FROM " . $this->table_name . " WHERE 1=1";
         
-        // Điều kiện Type (Chính xác)
         if (!empty($type) && in_array($type, [1, 2])) {
             $query .= " AND type = :type";
         }
         
-        // Điều kiện Keyword (Gần đúng: name OR description, xử lý NULL)
         if (!empty($keyword)) {
             $query .= " AND (name LIKE :keyword OR COALESCE(description, '') LIKE :keyword)";
         }
         
-        // Sắp xếp giảm dần theo ID
         $query .= " ORDER BY id DESC";
         
         $stmt = $this->conn->prepare($query);

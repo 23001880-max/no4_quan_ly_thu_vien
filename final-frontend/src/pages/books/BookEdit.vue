@@ -232,7 +232,6 @@ export default {
       newAvatar: null,
       errors: {},
       isSubmitting: false,
-      // Categories và mapping
       categoryMapping: {
         "Khoa học": "KHTN",
         "Tiểu thuyết": "VH",
@@ -256,12 +255,10 @@ export default {
     }
   },
   methods: {
-    // Mập tên hiển thị sang code
     getCodeFromName(displayName) {
       return this.categoryMapping[displayName] || displayName;
     },
 
-    // Mập code sang tên hiển thị
     getCategoryName(code) {
       return this.categoryReverseMapping[code] || code;
     },

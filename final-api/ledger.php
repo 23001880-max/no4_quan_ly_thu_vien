@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/app/common/helper.php'; // Header CORS đã có ở đây
+require_once __DIR__ . '/app/common/helper.php';
 require_once __DIR__ . '/app/common/db.php';
 require_once __DIR__ . '/app/controller/LedgerController.php';
 

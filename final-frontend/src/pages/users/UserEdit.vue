@@ -212,7 +212,7 @@ export default {
 
   data() {
     return {
-      currentStep: "input", // 'input' or 'confirm'
+      currentStep: "input", 
       userId: null,
       userData: null,
       formData: {
@@ -222,7 +222,7 @@ export default {
         description: "",
         existing_avatar: "",
       },
-      originalUserCode: "", // Lưu ID gốc để so sánh
+      originalUserCode: "", 
       avatarFile: null,
       avatarFileName: "",
       avatarPreview: null,
@@ -235,7 +235,6 @@ export default {
   },
 
   async mounted() {
-    // Get user ID from route params
     this.userId = this.$route.params.id;
 
     if (!this.userId) {
@@ -244,17 +243,15 @@ export default {
       return;
     }
 
-    // Load user data
     await this.loadUserData();
   },
 
   methods: {
     /**
-     * Validate user_code format (only English letters and numbers)
+     * Validate user_code format 
      */
     validateUserCode() {
       const value = this.formData.user_code;
-      // Remove non-English characters
       this.formData.user_code = value.replace(/[^a-zA-Z0-9]/g, "");
     },
 
@@ -269,7 +266,6 @@ export default {
         if (response.status === 200 && response.data) {
           this.userData = response.data;
 
-          // Pre-fill form with user data
           this.formData = {
             type: String(response.data.type),
             name: response.data.name,
@@ -278,16 +274,14 @@ export default {
             existing_avatar: response.data.avatar,
           };
 
-          // Lưu ID gốc
           this.originalUserCode = response.data.identity_code;
 
-          // Set avatar preview - ensure we have the avatar URL
           if (response.data.avatar && response.data.avatar.trim()) {
             this.avatarPreview = `http://localhost:8000/web/image/avatar/${response.data.avatar}`;
-            console.log("Avatar preview set:", this.avatarPreview); // Debug log
+            console.log("Avatar preview set:", this.avatarPreview); 
           } else {
             this.avatarPreview = null;
-            console.log("No avatar found for user"); // Debug log
+            console.log("No avatar found for user"); 
           }
         } else {
           this.loadError = "Không thể tải thông tin người dùng";
@@ -308,7 +302,6 @@ export default {
       if (!file) {
         this.avatarFile = null;
         this.avatarFileName = "";
-        // Reset to original avatar if exists
         if (
           this.formData.existing_avatar &&
           this.formData.existing_avatar.trim()
@@ -320,7 +313,6 @@ export default {
         return;
       }
 
-      // Validate file type
       const allowedTypes = [
         "image/jpeg",
         "image/jpg",
@@ -331,7 +323,6 @@ export default {
         this.errors.avatar = "Chỉ chấp nhận file ảnh (JPG, PNG, GIF)";
         this.avatarFile = null;
         this.avatarFileName = "";
-        // Reset to original avatar
         if (
           this.formData.existing_avatar &&
           this.formData.existing_avatar.trim()
@@ -343,13 +334,11 @@ export default {
         return;
       }
 
-      // Validate file size (max 2MB)
-      const maxSize = 2 * 1024 * 1024; // 2MB
+      const maxSize = 2 * 1024 * 1024; 
       if (file.size > maxSize) {
         this.errors.avatar = "File quá lớn. Kích thước tối đa là 2MB";
         this.avatarFile = null;
         this.avatarFileName = "";
-        // Reset to original avatar
         if (
           this.formData.existing_avatar &&
           this.formData.existing_avatar.trim()
@@ -361,12 +350,10 @@ export default {
         return;
       }
 
-      // File is valid
       this.avatarFile = file;
       this.avatarFileName = file.name;
       this.errors.avatar = "";
 
-      // Generate new preview
       const reader = new FileReader();
       reader.onload = (e) => {
         this.avatarPreview = e.target.result;
@@ -381,7 +368,6 @@ export default {
       this.errors = {};
       let isValid = true;
 
-      // Validate name
       if (!this.formData.name.trim()) {
         this.errors.name = "Hãy nhập họ và tên. Không nhập quá 100 ký tự";
         isValid = false;
@@ -390,13 +376,11 @@ export default {
         isValid = false;
       }
 
-      // Validate type
       if (!this.formData.type) {
         this.errors.type = "Hãy chọn phân loại";
         isValid = false;
       }
 
-      // Validate ID
       if (!this.formData.user_code.trim()) {
         this.errors.user_code =
           "Hãy nhập ID. Chỉ nhập không quá 10 ký tự chữ hoặc số tiếng Anh.";
@@ -409,7 +393,6 @@ export default {
         isValid = false;
       }
 
-      // Validate description
       if (!this.formData.description.trim()) {
         this.errors.description =
           "Hãy nhập mô tả chi tiết. Không nhập quá 1000 ký tự";
@@ -419,8 +402,6 @@ export default {
         isValid = false;
       }
 
-      // Avatar validation - for edit, avatar is not required (can keep existing)
-      // Only validate if user chose a new file but it failed validation
       if (this.avatarFile === null && !this.formData.existing_avatar) {
         this.errors.avatar = "Hãy chọn avatar";
         isValid = false;
@@ -433,15 +414,12 @@ export default {
      * Go to confirmation step
      */
     async goToConfirm() {
-      // Clear previous messages
       this.successMessage = "";
 
-      // Validate form
       if (!this.validateForm()) {
         return;
       }
 
-      // Check if ID changed and if new ID already exists
       if (this.formData.user_code !== this.originalUserCode) {
         try {
           const response = await userService.checkIdentityCode(
@@ -449,7 +427,6 @@ export default {
           );
 
           if (response.status === 200 && response.data.exists) {
-            // ID already exists, show error
             this.errors.user_code = "ID người dùng đã tồn tại";
             return;
           }
@@ -460,10 +437,8 @@ export default {
         }
       }
 
-      // Move to confirm step
       this.currentStep = "confirm";
 
-      // Scroll to top
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
 
@@ -482,14 +457,12 @@ export default {
       this.isSubmitting = true;
 
       try {
-        // Call API to update user
         const response = await userService.updateUser(
           this.userId,
           this.formData,
           this.avatarFile
         );
 
-        // Redirect to complete screen immediately
         const userType = this.formData.type === "2" ? "giáo viên" : "học sinh";
 
         this.$router.push({
@@ -497,13 +470,10 @@ export default {
           query: { message: `Bạn đã sửa thành công ${userType}.` },
         });
       } catch (error) {
-        // Show error message
         const errorMessage =
           error.message || "Có lỗi xảy ra khi cập nhật người dùng";
 
-        // Check if it's a validation error from server
         if (errorMessage.includes("tồn tại")) {
-          // Go back to input form to show error
           this.currentStep = "input";
           this.errors.user_code = errorMessage;
         } else {

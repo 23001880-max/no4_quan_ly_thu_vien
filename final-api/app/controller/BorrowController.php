@@ -4,10 +4,6 @@
  * Module: Mượn sách
  * Thành viên: No11
  * 
- * Theo BACKEND_GUIDE.md:
- * - Sử dụng sendResponse() từ helper.php
- * - Sử dụng Model Transaction với prefix no11_
- * - Format ngày: YYYY-MM-DD
  */
 
 require_once __DIR__ . '/../common/db.php';
@@ -54,10 +50,8 @@ class BorrowController {
      */
     public function no11_getEligibleUsers() {
         try {
-            // Sử dụng Model để lấy danh sách user quá hạn
             $overdueUserIds = $this->transactionModel->no11_getOverdueUserIds();
             
-            // Lấy tất cả users trừ những người có sách quá hạn
             if (!empty($overdueUserIds)) {
                 $placeholders = implode(',', array_fill(0, count($overdueUserIds), '?'));
                 $query = "SELECT id, name, identity_code, type 
@@ -76,7 +70,6 @@ class BorrowController {
             
             $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
             
-            // Format type để hiển thị
             foreach ($users as &$user) {
                 $user['type_name'] = ($user['type'] == 1) ? 'Sinh viên' : 'Giáo viên';
             }
@@ -94,7 +87,6 @@ class BorrowController {
      */
     public function no11_borrowBook() {
         try {
-            // 1. Lấy dữ liệu từ request (hỗ trợ cả JSON và form-data)
             $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
             
             if (stripos($contentType, 'application/json') !== false) {
@@ -109,13 +101,11 @@ class BorrowController {
             $returnPlanDate = isset($data['return_plan_date']) ? inputClean($data['return_plan_date']) : null;
             $description = isset($data['description']) ? inputClean($data['description']) : '';
 
-            // 2. Validation theo spec
             $errors = $this->no11_validateBorrowData($bookId, $userId, $borrowedDate, $returnPlanDate);
             if (!empty($errors)) {
                 sendResponse(400, $errors[0], ['errors' => $errors]);
             }
 
-            // 3. Kiểm tra sách còn số lượng không
             $bookQuery = "SELECT id, name, quantity FROM books WHERE id = :id";
             $bookStmt = $this->db->prepare($bookQuery);
             $bookStmt->execute([':id' => $bookId]);
@@ -129,15 +119,12 @@ class BorrowController {
                 sendResponse(400, 'Sách đã hết, không thể mượn');
             }
 
-            // 4. Kiểm tra người dùng có đang quá hạn không (dùng Model)
             if ($this->transactionModel->no11_isUserOverdue($userId)) {
                 sendResponse(400, 'Người dùng đang có sách quá hạn, không thể mượn thêm');
             }
 
-            // 5. Bắt đầu transaction
             $this->db->beginTransaction();
 
-            // 6. Insert vào book_transactions (dùng Model)
             $transactionId = $this->transactionModel->no11_insertTransaction([
                 'book_id' => $bookId,
                 'user_id' => $userId,
@@ -151,15 +138,12 @@ class BorrowController {
                 sendResponse(500, 'Lỗi khi tạo phiếu mượn');
             }
 
-            // 7. Giảm số lượng sách
             $updateBookQuery = "UPDATE books SET quantity = quantity - 1 WHERE id = :id";
             $updateBookStmt = $this->db->prepare($updateBookQuery);
             $updateBookStmt->execute([':id' => $bookId]);
 
-            // 8. Commit transaction
             $this->db->commit();
 
-            // 9. Lấy thông tin để trả về
             $userQuery = "SELECT name FROM users WHERE id = :id";
             $userStmt = $this->db->prepare($userQuery);
             $userStmt->execute([':id' => $userId]);
@@ -208,7 +192,6 @@ class BorrowController {
             $errors[] = 'Ngày trả không đúng định dạng (YYYY-MM-DD)';
         }
 
-        // Ngày trả phải sau ngày mượn
         if (!empty($borrowedDate) && !empty($returnPlanDate)) {
             if ($returnPlanDate <= $borrowedDate) {
                 $errors[] = 'Ngày trả phải sau ngày mượn';
@@ -222,7 +205,6 @@ class BorrowController {
      * No11 - Kiểm tra định dạng ngày YYYY-MM-DD hoặc YYYY-MM-DD HH:MM:SS
      */
     private function no11_isValidDate($date) {
-        // Accept both DATE (YYYY-MM-DD) and DATETIME (YYYY-MM-DD HH:MM:SS)
         $datePattern = "/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$/";
         $datetimePattern = "/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1]) ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$/";
         

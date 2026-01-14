@@ -142,7 +142,6 @@ const pagination = reactive({
   current_page: 1,
 });
 
-// 1. Load dữ liệu khởi tạo (Sách & Người dùng)
 const loadInitial = async () => {
   try {
     const res = await ledgerService.getInitialData();
@@ -153,7 +152,6 @@ const loadInitial = async () => {
   }
 };
 
-// 2. Hàm tìm kiếm
 const handleSearch = async (page = 1) => {
   isLoading.value = true;
   try {
@@ -169,18 +167,15 @@ const handleSearch = async (page = 1) => {
   }
 };
 
-// 3. Reset form
 const handleReset = () => {
   Object.keys(filters).forEach((key) => (filters[key] = ""));
   handleSearch(1);
 };
 
-// 4. Chuyển trang
 const changePage = (p) => {
   if (p > 0 && p <= pagination.total_pages) handleSearch(p);
 };
 
-// 5. Màu sắc trạng thái
 const getStatusClass = (status) => {
   if (status === "Đã trả") return "status-returned";
   if (status === "Quá hạn") return "status-overdue";
@@ -189,7 +184,7 @@ const getStatusClass = (status) => {
 
 onMounted(() => {
   loadInitial();
-  handleSearch(1); // Mặc định hiển thị tất cả khi vào trang
+  handleSearch(1);
 });
 </script>
 

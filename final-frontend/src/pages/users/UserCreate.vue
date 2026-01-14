@@ -197,7 +197,7 @@ export default {
 
   data() {
     return {
-      currentStep: "input", // 'input' or 'confirm'
+      currentStep: "input",
       formData: {
         type: "",
         name: "",
@@ -215,11 +215,10 @@ export default {
 
   methods: {
     /**
-     * Validate user_code format (only English letters and numbers)
+     * Validate user_code format
      */
     validateUserCode() {
       const value = this.formData.user_code;
-      // Remove non-English characters
       this.formData.user_code = value.replace(/[^a-zA-Z0-9]/g, "");
     },
 
@@ -236,7 +235,6 @@ export default {
         return;
       }
 
-      // Validate file type
       const allowedTypes = [
         "image/jpeg",
         "image/jpg",
@@ -251,7 +249,6 @@ export default {
         return;
       }
 
-      // Validate file size (max 2MB)
       const maxSize = 2 * 1024 * 1024; // 2MB
       if (file.size > maxSize) {
         this.errors.avatar = "File quá lớn. Kích thước tối đa là 2MB";
@@ -261,12 +258,10 @@ export default {
         return;
       }
 
-      // File is valid
       this.avatarFile = file;
       this.avatarFileName = file.name;
       this.errors.avatar = "";
 
-      // Generate preview
       const reader = new FileReader();
       reader.onload = (e) => {
         this.avatarPreview = e.target.result;
@@ -281,7 +276,6 @@ export default {
       this.errors = {};
       let isValid = true;
 
-      // Validate name
       if (!this.formData.name.trim()) {
         this.errors.name = "Hãy nhập họ và tên. Không nhập quá 100 ký tự";
         isValid = false;
@@ -290,13 +284,11 @@ export default {
         isValid = false;
       }
 
-      // Validate type
       if (!this.formData.type) {
         this.errors.type = "Hãy chọn phân loại";
         isValid = false;
       }
 
-      // Validate user_code
       if (!this.formData.user_code.trim()) {
         this.errors.user_code =
           "Hãy nhập ID. Chỉ nhập không quá 10 ký tự chữ hoặc số tiếng Anh.";
@@ -309,13 +301,11 @@ export default {
         isValid = false;
       }
 
-      // Validate avatar
       if (!this.avatarFile) {
         this.errors.avatar = "Hãy chọn avatar";
         isValid = false;
       }
 
-      // Validate description
       if (!this.formData.description.trim()) {
         this.errors.description =
           "Hãy nhập mô tả chi tiết. Không nhập quá 1000 ký tự";
@@ -332,22 +322,18 @@ export default {
      * Go to confirmation step
      */
     async goToConfirm() {
-      // Clear previous messages
       this.successMessage = "";
 
-      // Validate form
       if (!this.validateForm()) {
         return;
       }
 
-      // Check if ID already exists
       try {
         const response = await userService.checkIdentityCode(
           this.formData.user_code
         );
 
         if (response.status === 200 && response.data.exists) {
-          // ID already exists, show error
           this.errors.user_code = "ID người dùng đã tồn tại";
           return;
         }
@@ -357,10 +343,8 @@ export default {
         return;
       }
 
-      // Move to confirm step
       this.currentStep = "confirm";
 
-      // Scroll to top
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
 
@@ -379,25 +363,20 @@ export default {
       this.isSubmitting = true;
 
       try {
-        // Call API to create user
         const response = await userService.createUser(
           this.formData,
           this.avatarFile
         );
 
-        // Redirect to complete screen immediately
         this.$router.push({
           path: "/complete",
           query: { message: "Bạn đã đăng ký thành công người dùng." },
         });
       } catch (error) {
-        // Show error message
         const errorMessage =
           error.message || "Có lỗi xảy ra khi thêm người dùng";
 
-        // Check if it's a validation error from server
         if (errorMessage.includes("tồn tại")) {
-          // Go back to input form to show error
           this.currentStep = "input";
           this.errors.user_code = errorMessage;
         } else {

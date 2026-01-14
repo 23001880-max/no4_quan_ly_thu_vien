@@ -4,11 +4,8 @@
  * Mục đích: Cung cấp các hàm tiện ích dùng chung cho toàn bộ 14 thành viên.
  */
 
-// Cho phép tất cả các nguồn truy cập (Hoặc thay * bằng http://localhost:5173 để bảo mật hơn)
 header("Access-Control-Allow-Origin: http://localhost:5173");
-// Cho phép các phương thức phổ biến
 header("Access-Control-Allow-Methods: POST, GET, OPTIONS, PUT, DELETE");
-// Cho phép các Header quan trọng, đặc biệt là Content-Type và Authorization
 header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
 
 // Xử lý yêu cầu Preflight (Yêu cầu nháp OPTIONS của trình duyệt)
@@ -18,18 +15,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
 }
 
 
-// Đảm bảo đã nhúng define.php để lấy các hằng số
 require_once __DIR__ . '/define.php';
 
 /**
  * 1. Hàm trả về JSON chuẩn (Bắt buộc 14 người phải dùng)
- * Giúp Frontend Vue.js luôn nhận được cấu trúc dữ liệu đồng nhất.
  */
 function sendResponse($status = 200, $message = "Success", $data = []) {
-    // Thiết lập Header trả về JSON
     header('Content-Type: application/json; charset=utf-8');
     
-    // Trả về mã trạng thái HTTP tương ứng
     http_response_code($status);
 
     echo json_encode([
@@ -38,7 +31,7 @@ function sendResponse($status = 200, $message = "Success", $data = []) {
         "data" => $data
     ], JSON_UNESCAPED_UNICODE);
     
-    exit; // Dừng chương trình ngay sau khi trả về
+    exit; 
 }
 
 /**
@@ -57,7 +50,6 @@ function inputClean($data) {
 
 /**
  * 3. Hàm chuyển đổi ngày tháng sang chuẩn MySQL (YYYY-MM-DD)
- * Giúp thống nhất dữ liệu trước khi lưu vào Database.
  */
 function toMySQLDate($dateStr) {
     if (empty($dateStr)) return null;
@@ -76,7 +68,6 @@ function toUIDate($dateStr) {
 
 /**
  * 5. Hàm lấy URL đầy đủ của ảnh (Sử dụng BASE_URL từ define.php)
- * Giúp 14 người không bị lỗi đường dẫn ảnh khi hiển thị.
  */
 function getImageUrl($imageName) {
     if (empty($imageName)) return BASE_URL . "web/image/avatar/default.png";

@@ -10,9 +10,7 @@
  * Statistics.vue
  * Module: Thống kê
  * Thành viên: No14
- * 
- * Lưu ý: Component thống kê chính đã được tích hợp vào Home.vue
- * File này chỉ để redirect nếu ai đó truy cập trực tiếp route /statistics
+ *
  */
 </script>
 

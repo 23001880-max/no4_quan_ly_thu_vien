@@ -2,14 +2,12 @@
 /**
  * Transaction Model
  * Shared by: No 9, 10, 11, 12, 13
- * Quy tắc: Add-only, giữ tiền tố No# để tránh xung đột hàm.
  */
 
 class Transaction {
     private $conn;
     private $table_name = "book_transactions";
     
-    // Thuộc tính Private theo chuẩn Trưởng nhóm
     private $id;
     private $book_id;
     private $user_id;
@@ -35,7 +33,6 @@ class Transaction {
 
     // --- SETTERS KÈM VALIDATION ---
     private function validateDate($date) {
-        // Accept both DATE (YYYY-MM-DD) and DATETIME (YYYY-MM-DD HH:MM:SS)
         $datePattern = "/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$/";
         $datetimePattern = "/^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1]) ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$/";
         

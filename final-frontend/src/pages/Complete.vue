@@ -15,7 +15,6 @@ export default {
   name: "Complete",
   computed: {
     displayMessage() {
-      // Get message from query params, or use default
       return (
         this.$route.query.message || "Bạn đã đăng ký thành công người dùng."
       );
@@ -28,12 +27,7 @@ export default {
     },
   },
 
-  mounted() {
-    // Optional: Auto redirect after some time
-    // setTimeout(() => {
-    //   this.$router.push('/');
-    // }, 5000);
-  },
+  mounted() {},
 };
 </script>
 

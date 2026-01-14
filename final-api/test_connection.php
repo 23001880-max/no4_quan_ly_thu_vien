@@ -6,7 +6,6 @@
 
 require_once 'app/common/db.php';
 
-// CSS cho giao diện đẹp
 ?>
 <!DOCTYPE html>
 <html lang="vi">

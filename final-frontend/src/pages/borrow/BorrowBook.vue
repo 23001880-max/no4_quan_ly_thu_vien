@@ -10,10 +10,8 @@ import HomeButton from "../../components/HomeButton.vue";
 
 const router = useRouter();
 
-// Steps: 'INPUT', 'CONFIRM', 'COMPLETE'
 const step = ref("INPUT");
 
-// Form data
 const formData = ref({
   book_id: "",
   user_id: "",
@@ -21,22 +19,18 @@ const formData = ref({
   return_plan_date: "",
 });
 
-// Dropdown data
 const books = ref([]);
 const users = ref([]);
 
-// UI states
 const loading = ref(false);
 const loadingBooks = ref(false);
 const loadingUsers = ref(false);
 const errors = ref({});
-const transactionId = ref(""); // Lưu mã phiếu để hiện ở màn hình complete
+const transactionId = ref("");
 
-// Selected Names for Display in Confirm Step
 const selectedBookName = ref("");
 const selectedUserName = ref("");
 
-// Load sách
 const loadBooks = async () => {
   loadingBooks.value = true;
   try {
@@ -51,7 +45,6 @@ const loadBooks = async () => {
   }
 };
 
-// Load users
 const loadUsers = async () => {
   loadingUsers.value = true;
   try {
@@ -66,7 +59,6 @@ const loadUsers = async () => {
   }
 };
 
-// Validate
 const validateForm = () => {
   errors.value = {};
   if (!formData.value.book_id) errors.value.book_id = "Hãy chọn sách";
@@ -84,11 +76,9 @@ const validateForm = () => {
   return Object.keys(errors.value).length === 0;
 };
 
-// Chuyển sang bước Confirm
 const toConfirmStep = () => {
   if (!validateForm()) return;
 
-  // Lấy tên để hiển thị
   const book = books.value.find((b) => b.id == formData.value.book_id);
   selectedBookName.value = book ? book.name : "";
 
@@ -98,22 +88,17 @@ const toConfirmStep = () => {
   step.value = "CONFIRM";
 };
 
-// Quay lại bước Input
 const backToInput = () => {
   step.value = "INPUT";
 };
 
-// Xử lý Mượn sách (Gọi API)
 const submitBorrow = async () => {
   loading.value = true;
   errors.value.submit = "";
 
   try {
-    // Convert datetime-local format to MySQL DATETIME format
     const convertToMySQLDateTime = (datetimeLocal) => {
       if (!datetimeLocal) return "";
-      // Input: YYYY-MM-DDTHH:MM
-      // Output: YYYY-MM-DD HH:MM:SS
       return datetimeLocal.replace("T", " ") + ":00";
     };
 
@@ -128,18 +113,15 @@ const submitBorrow = async () => {
       transactionId.value = response.data.transaction_id;
       step.value = "COMPLETE";
 
-      // Reload danh sách sách (vì quantity đã thay đổi)
       loadBooks();
     }
   } catch (error) {
     errors.value.submit = error.message || "Có lỗi xảy ra khi mượn sách";
-    // Nếu lỗi, có thể giữ ở màn hình Confirm để user thử lại hoặc back về sửa
   } finally {
     loading.value = false;
   }
 };
 
-// Reset để mượn tiếp
 const resetProcess = () => {
   formData.value = {
     book_id: "",
@@ -151,20 +133,16 @@ const resetProcess = () => {
   errors.value = {};
 };
 
-// Helper format date display
 const formatDate = (dateStr) => {
   if (!dateStr) return "";
 
-  // Handle datetime-local format: YYYY-MM-DDTHH:MM
   const date = new Date(dateStr);
 
   if (isNaN(date.getTime())) {
-    // Fallback for old date-only format
     const [year, month, day] = dateStr.split("-");
     return `${day}/${month}/${year}`;
   }
 
-  // Format: HH:mm DD/MM/YYYY
   const hours = String(date.getHours()).padStart(2, "0");
   const minutes = String(date.getMinutes()).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
@@ -174,7 +152,6 @@ const formatDate = (dateStr) => {
   return `${hours}:${minutes} ${day}/${month}/${year}`;
 };
 
-// Load data khi component mount
 onMounted(() => {
   loadBooks();
   loadUsers();

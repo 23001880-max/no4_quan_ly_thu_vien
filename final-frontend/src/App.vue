@@ -1,6 +1,4 @@
-<script setup>
-// App.vue - Main application component with router
-</script>
+<script setup></script>
 
 <template>
   <div id="app">

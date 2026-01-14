@@ -18,9 +18,7 @@
   </router-link>
 </template>
 
-<script setup>
-// Component nút trang chủ
-</script>
+<script setup></script>
 
 <style scoped>
 .home-button {
