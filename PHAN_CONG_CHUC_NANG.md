@@ -241,7 +241,7 @@
 
 - File: `/final-api/users.php`
 - File: `/final-api/app/controller/UserController.php`
-  - Function: `getUserBorrowHistory()` (Logic dự kiến)
+  - Function: `getUserBorrowHistory()`
 
 ## No14 - Mai Thúy Hồng
 
