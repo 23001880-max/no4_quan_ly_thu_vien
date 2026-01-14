@@ -70,19 +70,29 @@
             <td class="center">{{ item.borrow_count }}</td>
             <td>
               <div
-                v-for="(range, i) in item.ranges"
+                v-for="(detail, i) in item.borrow_details"
                 :key="i"
                 class="range-line"
               >
-                {{ range }}
+                {{ detail.time_range }}
               </div>
             </td>
             <td class="center">
-              {{ item.return_actual_date || "-" }}
+              <div
+                v-for="(detail, i) in item.borrow_details"
+                :key="i"
+                class="range-line"
+              >
+                {{ detail.return_date }}
+              </div>
             </td>
             <td>
-              <div v-for="(user, i) in item.users" :key="i" class="user-line">
-                {{ user }}
+              <div
+                v-for="(detail, i) in item.borrow_details"
+                :key="i"
+                class="user-line"
+              >
+                {{ detail.user }}
               </div>
             </td>
           </tr>
@@ -137,27 +147,24 @@ const results = computed(() => {
         book_id: bookId,
         book_name: bookName,
         borrow_count: 0, // Tổng số lần mượn
-        ranges: [],
-        return_actual_date: it.return_actual_date || null,
-        users: [], // Danh sách người mượn
+        borrow_details: [], // Mảng chứa thông tin từng lần mượn
       });
     }
 
     const row = map.get(key);
 
-    // Thêm người dùng nếu chưa có
-    if (!row.users.includes(userDisplay)) {
-      row.users.push(userDisplay);
-    }
+    // Thêm thông tin chi tiết của lần mượn này
+    row.borrow_details.push({
+      user: userDisplay,
+      time_range: `${formatDate(it.borrowed_date)} ~ ${formatDate(
+        it.return_plan_date
+      )}`,
+      return_date: it.return_actual_date
+        ? formatDate(it.return_actual_date)
+        : "-",
+    });
 
     row.borrow_count += 1; // Tăng tổng số lần mượn
-    row.ranges.push(
-      `${formatDate(it.borrowed_date)} ~ ${formatDate(it.return_plan_date)}`
-    );
-
-    // Update latest dates
-    if (it.return_actual_date)
-      row.return_actual_date = formatDate(it.return_actual_date);
   }
 
   return Array.from(map.values());
@@ -247,8 +254,24 @@ const resetForm = () => {
 
 const formatDate = (dateStr) => {
   if (!dateStr) return "-";
-  const [year, month, day] = dateStr.split("-");
-  return `${day}/${month}/${year}`;
+
+  // Handle datetime format: YYYY-MM-DD HH:MM:SS or YYYY-MM-DDTHH:MM:SS
+  const date = new Date(dateStr);
+
+  if (isNaN(date.getTime())) {
+    // Fallback for old date-only format
+    const [year, month, day] = dateStr.split("-");
+    return `${day}/${month}/${year}`;
+  }
+
+  // Format: HH:mm DD/MM/YYYY
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+
+  return `${hours}:${minutes} ${day}/${month}/${year}`;
 };
 
 // Lifecycle

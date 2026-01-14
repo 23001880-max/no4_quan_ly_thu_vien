@@ -39,29 +39,30 @@ INSERT INTO books (id, name, category, author, quantity) VALUES
 -- 4. DU LIEU GIAO DICH
 -- TH 1: Da tra (return_actual_date NOT NULL)
 INSERT INTO book_transactions (book_id, user_id, borrowed_date, return_plan_date, return_actual_date, description) VALUES
-(1, 1, '2025-12-01', '2025-12-15', '2025-12-14', 'Tra sach dung han');
+(1, 1, '2025-12-01 09:00:00', '2025-12-15 17:00:00', '2025-12-14 16:30:00', 'Tra sach dung han');
 
 -- TH 2: Dang muon (chua toi han tra - Plan: 05/01/2026)
 INSERT INTO book_transactions (book_id, user_id, borrowed_date, return_plan_date, return_actual_date, description) VALUES
-(2, 3, '2025-12-25', '2026-01-05', NULL, 'Dang muon binh thuong');
+(2, 3, '2025-12-25 10:30:00', '2026-01-05 18:00:00', NULL, 'Dang muon binh thuong');
 
 -- TH 3: Qua han cap 1 (duoi 1 ngay - Plan: 29/12)
 INSERT INTO book_transactions (book_id, user_id, borrowed_date, return_plan_date, return_actual_date, description) VALUES
-(3, 2, '2025-12-15', '2025-12-29', NULL, 'Qua han cap 1');
+(3, 2, '2025-12-15 08:00:00', '2025-12-29 17:00:00', NULL, 'Qua han cap 1');
 
 -- TH 4: Qua han cap 2 (2-5 ngay - Plan: 26/12)
 INSERT INTO book_transactions (book_id, user_id, borrowed_date, return_plan_date, return_actual_date, description) VALUES
-(4, 4, '2025-12-10', '2025-12-26', NULL, 'Qua han cap 2 (4 ngay)');
+(4, 4, '2025-12-10 13:00:00', '2025-12-26 14:00:00', NULL, 'Qua han cap 2 (4 ngay)');
 
 -- TH 5: Qua han cap 3 (6-10 ngay - Plan: 22/12)
 INSERT INTO book_transactions (book_id, user_id, borrowed_date, return_plan_date, return_actual_date, description) VALUES
-(5, 5, '2025-12-01', '2025-12-22', NULL, 'Qua han cap 3 (8 ngay)');
+(5, 5, '2025-12-01 11:00:00', '2025-12-22 15:00:00', NULL, 'Qua han cap 3 (8 ngay)');
 
 -- TH 6: Qua han cap 4 (tren 10 ngay - Plan: 10/12)
 INSERT INTO book_transactions (book_id, user_id, borrowed_date, return_plan_date, return_actual_date, description) VALUES
-(1, 2, '2025-11-20', '2025-12-10', NULL, 'Qua han cap 4 (20 ngay)');
+(1, 2, '2025-11-20 09:30:00', '2025-12-10 16:00:00', NULL, 'Qua han cap 4 (20 ngay)');
 
 INSERT INTO book_transactions
 (book_id, user_id, borrowed_date, return_plan_date, return_actual_date, description)
 VALUES
-(6, 1, '2025-12-10', '2025-12-20', '2025-12-21', 'Tra sach tre 1 ngay');
+(6, 1, '2025-12-10 14:00:00', '2025-12-20 17:00:00', '2025-12-21 10:15:00', 'Tra sach tre 1 ngay');
+

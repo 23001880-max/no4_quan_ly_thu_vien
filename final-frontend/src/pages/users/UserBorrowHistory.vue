@@ -69,14 +69,30 @@
             <td>{{ row.user_name }}</td>
             <td class="center">{{ row.count }}</td>
             <td>
-              <div v-for="(t, i) in row.ranges" :key="i" class="range-line">
-                {{ t }}
+              <div
+                v-for="(detail, i) in row.borrow_details"
+                :key="i"
+                class="range-line"
+              >
+                {{ detail.time_range }}
               </div>
             </td>
-            <td class="center">{{ row.return_actual_date || "-" }}</td>
+            <td class="center">
+              <div
+                v-for="(detail, i) in row.borrow_details"
+                :key="i"
+                class="range-line"
+              >
+                {{ detail.return_date }}
+              </div>
+            </td>
             <td>
-              <div v-for="(book, i) in row.books" :key="i" class="book-line">
-                {{ book }}
+              <div
+                v-for="(detail, i) in row.borrow_details"
+                :key="i"
+                class="book-line"
+              >
+                {{ detail.book }}
               </div>
             </td>
           </tr>
@@ -127,32 +143,52 @@ const combinedRows = computed(() => {
         key,
         user_id: uid,
         user_name: uname,
-        books: [], // Danh sách tên sách
         count: 0, // Tổng số lần mượn
-        ranges: [],
-        return_actual_date: it.return_actual_date || null,
-        status: it.status || null,
-        description: it.description || null,
+        borrow_details: [], // Mảng chứa thông tin từng lần mượn
       });
     }
 
     const row = map.get(key);
 
-    // Thêm tên sách nếu chưa có
-    if (!row.books.includes(book)) {
-      row.books.push(book);
-    }
+    // Thêm thông tin chi tiết của lần mượn này
+    row.borrow_details.push({
+      book: book,
+      time_range: `${formatDateTime(it.borrowed_date)} ~ ${formatDateTime(
+        it.return_plan_date
+      )}`,
+      return_date: it.return_actual_date
+        ? formatDateTime(it.return_actual_date)
+        : "-",
+    });
 
-    if (it.description) row.description = it.description;
     row.count += 1; // Tăng tổng số lần mượn
-    row.ranges.push(`${it.borrowed_date} ~ ${it.return_plan_date}`);
-
-    if (it.return_actual_date) row.return_actual_date = it.return_actual_date;
-    if (it.status) row.status = it.status;
   }
 
   return Array.from(map.values());
 });
+
+// Helper function to format datetime
+const formatDateTime = (dateStr) => {
+  if (!dateStr) return "-";
+
+  // Handle datetime format: YYYY-MM-DD HH:MM:SS or YYYY-MM-DDTHH:MM:SS
+  const date = new Date(dateStr);
+
+  if (isNaN(date.getTime())) {
+    // Fallback for old date-only format
+    const [year, month, day] = dateStr.split("-");
+    return `${day}/${month}/${year}`;
+  }
+
+  // Format: HH:mm DD/MM/YYYY
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+
+  return `${hours}:${minutes} ${day}/${month}/${year}`;
+};
 
 async function loadMeta() {
   const res = await userService.getHistoryMeta();
