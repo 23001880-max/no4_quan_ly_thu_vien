@@ -120,3 +120,66 @@ WebBTL/
 │
 └── README.md               # You are here
 ```
+
+---
+
+## 📡 API Endpoints
+
+### Authentication
+
+| Method | Endpoint                                   | Description                                         |
+| ------ | ------------------------------------------ | --------------------------------------------------- |
+| POST   | `/login.php`                               | User login to the system                            |
+| GET    | `/reset.php?action=list_pending`           | Get list of pending password reset requests (Admin) |
+| POST   | `/reset.php?action=request_reset_password` | Request password reset                              |
+| POST   | `/reset.php?action=reset_password`         | Reset password with token                           |
+
+### Books Management
+
+| Method | Endpoint                           | Description                          |
+| ------ | ---------------------------------- | ------------------------------------ |
+| GET    | `/books.php?action=search`         | Search books by category and keyword |
+| POST   | `/books.php?action=create`         | Create new book                      |
+| GET    | `/books.php?action=detail&id={id}` | Get book details by ID               |
+| POST   | `/books.php?action=update`         | Update book information              |
+| DELETE | `/books.php?action=delete&id={id}` | Delete book from system              |
+| GET    | `/books.php?action=borrowed`       | Get list of currently borrowed books |
+
+### Users Management
+
+| Method | Endpoint                                          | Description                                        |
+| ------ | ------------------------------------------------- | -------------------------------------------------- |
+| GET    | `/users.php?action=check-id&identity_code={code}` | Check if identity code already exists              |
+| GET    | `/users.php?action=search`                        | Search users                                       |
+| POST   | `/users.php?action=create`                        | Create new user                                    |
+| GET    | `/users.php?action=get&id={id}`                   | Get user details by ID                             |
+| POST   | `/users.php?action=edit`                          | Update user information                            |
+| POST   | `/users.php?action=delete&id={id}`                | Delete user                                        |
+| GET    | `/users.php?action=history`                       | Get borrowing history                              |
+| GET    | `/users.php?action=history_meta`                  | Get metadata for history (list of books and users) |
+
+### Borrow Management
+
+| Method | Endpoint                       | Description                                              |
+| ------ | ------------------------------ | -------------------------------------------------------- |
+| GET    | `/borrow.php?action=get_books` | Get list of available books for borrowing (quantity > 0) |
+| GET    | `/borrow.php?action=get_users` | Get list of eligible users for borrowing (not overdue)   |
+| POST   | `/borrow.php?action=borrow`    | Borrow a book                                            |
+
+### Ledger Management
+
+| Method | Endpoint                          | Description                          |
+| ------ | --------------------------------- | ------------------------------------ |
+| GET    | `/ledger.php?action=no9_list`     | Get ledger list                      |
+| POST   | `/ledger.php?action=no9_search`   | Search in ledger                     |
+| POST   | `/ledger.php?action=no9_return`   | Return a book                        |
+| GET    | `/ledger.php?action=no9_initial`  | Get initial data for ledger screen   |
+| GET    | `/ledger.php?action=initial`      | Get initial data for advanced search |
+| POST   | `/ledger.php?action=search`       | Advanced search in ledger            |
+| GET    | `/ledger.php?action=book-history` | Get borrowing history by book        |
+
+### Statistics
+
+| Method | Endpoint                                             | Description                   |
+| ------ | ---------------------------------------------------- | ----------------------------- |
+| GET    | `/statistics.php?action=book-borrow-count&limit={n}` | Get book borrowing statistics |
