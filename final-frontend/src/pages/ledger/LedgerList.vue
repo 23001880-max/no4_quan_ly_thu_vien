@@ -112,7 +112,7 @@
 </template>
 
 <script>
-import { ledgerService } from "../../services/ledgerService";
+import ledgerService from "../../api/ledgerService";
 import HomeButton from "../../components/HomeButton.vue";
 
 export default {
@@ -141,7 +141,6 @@ export default {
         if (response.status === 200) {
           this.books = response.data.books || [];
           this.users = response.data.users || [];
-          // Load all transactions initially
           await this.handleSearch();
         } else {
           this.error = response.message || "Không thể tải dữ liệu.";
@@ -199,7 +198,6 @@ export default {
 
         if (response.status === 200) {
           alert("Trả sách thành công!");
-          // Refresh data
           await this.handleSearch();
         } else {
           alert(response.message || "Có lỗi xảy ra khi trả sách.");

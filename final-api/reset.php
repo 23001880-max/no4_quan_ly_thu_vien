@@ -15,7 +15,6 @@ $authController = new AuthController($db);
 
 $action = $_GET['action'] ?? ($_POST['action'] ?? '');
 
-// Danh sách yêu cầu reset (cho admin): cho phép GET
 if ($action === 'list_pending') {
     $stmt = $db->prepare("
         SELECT a.login_id, a.reset_password_token, u.name AS user_name
@@ -28,12 +27,10 @@ if ($action === 'list_pending') {
     sendResponse(200, 'Danh sách yêu cầu reset', $rows);
 }
 
-// Các action còn lại yêu cầu POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendResponse(405, 'Chỉ hỗ trợ phương thức POST');
 }
 
-// Nhận payload: ưu tiên JSON, fallback form-data
 $rawBody = file_get_contents('php://input');
 $jsonPayload = [];
 if (!empty($rawBody)) {
@@ -44,7 +41,6 @@ if (!empty($rawBody)) {
 }
 $payload = array_merge($jsonPayload, $_POST);
 
-// Fallback lấy từ query nếu body không có
 if (empty($payload['login_id']) && isset($_GET['login_id'])) {
     $payload['login_id'] = $_GET['login_id'];
 }

@@ -102,7 +102,6 @@ const handleLogin = async () => {
     if (res.status === 200) {
       localStorage.setItem("token", res.data.token || "");
       localStorage.setItem("username", res.data.login_id || username.value);
-      // Lưu thời gian login
       const now = new Date();
       const y = now.getFullYear();
       const m = String(now.getMonth() + 1).padStart(2, "0");

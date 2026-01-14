@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
 
-// Định nghĩa các Routes
 const routes = [
   // --- AUTH MODULE (No1, No2) ---
   {
@@ -18,7 +17,7 @@ const routes = [
   {
     path: "/admin/reset-requests",
     name: "AdminReset",
-    component: () => import('../pages/auth/AdminReset.vue'),
+    component: () => import("../pages/auth/AdminReset.vue"),
     meta: { requiresAuth: true },
   },
 
@@ -33,58 +32,58 @@ const routes = [
   // --- BOOKS MODULE (No3, No4, No5, No12) ---
   {
     path: "/books",
-    name: "BookSearch", // Chức năng của No3
+    name: "BookSearch", //  No3
     component: () => import("../pages/books/BookSearch.vue"),
     meta: { requiresAuth: true },
   },
   {
     path: "/books/create",
-    name: "BookCreate", // Chức năng của No4
+    name: "BookCreate", // No4
     component: () => import("../pages/books/BookCreate.vue"),
     meta: { requiresAuth: true },
   },
   {
     path: "/books/edit/:id",
-    name: "BookEdit", // Chức năng của No5
+    name: "BookEdit", //  No5
     component: () => import("../pages/books/BookEdit.vue"),
     meta: { requiresAuth: true },
   },
   {
     path: "/books/borrow-history",
     name: "BookBorrowHistory",
-    component: () => import('../pages/books/BookBorrowHistory.vue'),
+    component: () => import("../pages/books/BookBorrowHistory.vue"),
     meta: { requiresAuth: true },
   },
 
   // --- USERS MODULE (No6, No7, No8, No13) ---
   {
     path: "/users",
-    name: "UserSearch", // Chức năng của No6
+    name: "UserSearch", //  No6
     component: () => import("../pages/users/UserSearch.vue"),
     meta: { requiresAuth: true },
   },
   {
     path: "/users/create",
-    name: "UserCreate", // Chức năng của No7
+    name: "UserCreate", //  No7
     component: () => import("../pages/users/UserCreate.vue"),
     meta: { requiresAuth: true },
   },
   {
     path: "/users/edit/:id",
-    name: "UserEdit", // Chức năng của No8
+    name: "UserEdit", //  No8
     component: () => import("../pages/users/UserEdit.vue"),
     meta: { requiresAuth: true },
   },
 
   {
     path: "/users/borrow-history",
-    name: "UserBorrowHistory",// Chức năng của No13
+    name: "UserBorrowHistory", //  No13
     component: () => import("../pages/users/UserBorrowHistory.vue"),
     meta: { requiresAuth: true },
   },
 
   {
-    path: "/complete", // Trang thông báo thành công chung (nếu cần)
+    path: "/complete",
     name: "Complete",
     component: () => import("../pages/Complete.vue"),
     meta: { requiresAuth: true },
@@ -105,13 +104,13 @@ const routes = [
   },
   {
     path: "/borrow",
-    name: "BorrowBook", // No11 - Mượn sách
+    name: "BorrowBook", // No11
     component: () => import("../pages/borrow/BorrowBook.vue"),
     meta: { requiresAuth: true },
   },
   {
     path: "/statistics",
-    name: "Statistics", // No14 cập nhật sau
+    name: "Statistics", // No14
     component: null,
     meta: { requiresAuth: true },
   },
@@ -130,16 +129,8 @@ const router = createRouter({
 
 // Navigation Guard: Kiểm tra đăng nhập
 router.beforeEach((to, from, next) => {
-  const isDev = import.meta.env.DEV;
   const isAuthenticated = localStorage.getItem("token");
 
-  // DEV Mode: bỏ qua Auth
-  if (isDev) {
-    next();
-    return;
-  }
-
-  // PROD Mode: kiểm tra Auth
   if (to.meta.requiresAuth && !isAuthenticated) {
     next({ name: "Login" });
   } else if (to.name === "Login" && isAuthenticated) {

@@ -14,7 +14,6 @@ class UserController {
     private $db;
     private $userModel;
     
-    // Giữ nguyên Constructor nhận $db từ Router (Chuẩn của Trưởng nhóm)
     public function __construct($db) {
         $this->db = $db;
         $this->userModel = new User($this->db);
@@ -47,12 +46,10 @@ class UserController {
             $data = $this->extractPostData();
             $this->validateUserData($data);
             
-            // Kiểm tra trùng mã ID
             if ($this->userModel->no7_checkIdentityCodeExists($data['identity_code'])) {
                 sendResponse(409, 'Mã người dùng (ID) này đã tồn tại');
             }
             
-            // Xử lý upload ảnh (Bắt buộc cho No7)
             if (!isset($_FILES['avatar']) || $_FILES['avatar']['error'] === UPLOAD_ERR_NO_FILE) {
                 sendResponse(400, 'Hãy chọn avatar');
             }
@@ -105,14 +102,12 @@ class UserController {
             $oldUser = $this->userModel->getUserById($id);
             if (!$oldUser) sendResponse(404, 'Người dùng không tồn tại');
 
-            // Kiểm tra trùng ID nếu có thay đổi ID
             if ($data['identity_code'] !== $oldUser['identity_code']) {
                 if ($this->userModel->no7_checkIdentityCodeExists($data['identity_code'])) {
                     sendResponse(409, 'Mã người dùng (ID) này đã được người khác sử dụng');
                 }
             }
 
-            // Xử lý ảnh: Giữ cũ nếu không chọn mới
             $data['avatar'] = $oldUser['avatar'];
             if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
                 $newAvatar = $this->handleAvatarUpload($_FILES['avatar']);
@@ -137,7 +132,7 @@ class UserController {
         return [
             'type' => (int)($_POST['type'] ?? 1),
             'name' => inputClean($_POST['name'] ?? ''),
-            'identity_code' => inputClean($_POST['identity_code'] ?? ''), // Đã đổi từ user_code
+            'identity_code' => inputClean($_POST['identity_code'] ?? ''), 
             'description' => inputClean($_POST['description'] ?? '')
         ];
     }
@@ -169,13 +164,11 @@ class UserController {
         return false;
     }
 
-    // Các hàm search (No 6), edit (No 8) sẽ được thêm vào dưới đây...
-
+    // Các hàm search (No 6), edit (No 8) 
     public function delete($id) {
         try {
             if (empty($id)) sendResponse(400, 'Thiếu ID người dùng');
             
-            // Kiểm tra xem user có tồn tại không
             $user = $this->userModel->getUserById($id);
             if (!$user) {
                 sendResponse(404, 'Người dùng không tồn tại');
@@ -193,7 +186,6 @@ class UserController {
 
     public function search() {
         try {
-            // Lấy dữ liệu
             $type = isset($_GET['type']) ? $_GET['type'] : null;
             $keyword = isset($_GET['keyword']) ? $_GET['keyword'] : null;
 
@@ -210,7 +202,7 @@ class UserController {
                     
                     $user_item = [
                         'id' => $id,
-                        'type' => $type, // 1: SV, 2: GV
+                        'type' => $type, 
                         'name' => $name,
                         'identity_code' => $identity_code,
                         'description' => $description ? html_entity_decode($description) : '',

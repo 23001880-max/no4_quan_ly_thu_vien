@@ -114,7 +114,6 @@ import bookService from "../../api/bookService";
 import userService from "../../api/userService";
 import HomeButton from "../../components/HomeButton.vue";
 
-// Debug mode (set false khi deploy)
 const debugMode = ref(true);
 
 // State
@@ -129,7 +128,6 @@ const loading = ref(false);
 const error = ref("");
 const searched = ref(false);
 
-// Computed: Group chỉ theo book (không theo user)
 const results = computed(() => {
   const map = new Map();
 
@@ -139,21 +137,19 @@ const results = computed(() => {
     const userName = it.user_name || "Unknown";
     const userCode = it.user_code || "";
     const userDisplay = userCode ? `${userName} (${userCode})` : userName;
-    const key = bookId; // Chỉ dùng book_id làm key
-
+    const key = bookId; 
     if (!map.has(key)) {
       map.set(key, {
         key,
         book_id: bookId,
         book_name: bookName,
-        borrow_count: 0, // Tổng số lần mượn
-        borrow_details: [], // Mảng chứa thông tin từng lần mượn
+        borrow_count: 0, 
+        borrow_details: [], 
       });
     }
 
     const row = map.get(key);
 
-    // Thêm thông tin chi tiết của lần mượn này
     row.borrow_details.push({
       user: userDisplay,
       time_range: `${formatDate(it.borrowed_date)} ~ ${formatDate(
@@ -164,22 +160,19 @@ const results = computed(() => {
         : "-",
     });
 
-    row.borrow_count += 1; // Tăng tổng số lần mượn
+    row.borrow_count += 1; 
   }
 
   return Array.from(map.values());
 });
 
-// Methods
 const loadSearchOptions = async () => {
   console.log("🔍 [No12] Loading search options...");
 
   try {
-    // Sử dụng userService.getHistoryMeta() giống như UserBorrowHistory
     const response = await userService.getHistoryMeta();
     console.log("✅ [No12] API Response:", response);
 
-    // Kiểm tra cấu trúc response
     const data = response?.data?.data || {};
     bookOptions.value = data.books || [];
     userOptions.value = data.users || [];
@@ -187,12 +180,10 @@ const loadSearchOptions = async () => {
     console.log("📚 [No12] Books loaded:", bookOptions.value.length);
     console.log("👥 [No12] Users loaded:", userOptions.value.length);
 
-    // Log chi tiết để debug
     if (userOptions.value.length > 0) {
       console.log("👤 [No12] Sample user:", userOptions.value[0]);
     }
 
-    // Nếu vẫn empty, log chi tiết
     if (bookOptions.value.length === 0) {
       console.warn("⚠️ [No12] No books in response:", data);
     }
@@ -209,7 +200,6 @@ const loadSearchOptions = async () => {
 const searchHistory = async () => {
   console.log("🔎 [No12] Search clicked with filters:", filters.value);
 
-  // Validate: phải chọn ít nhất 1 điều kiện
   if (!filters.value.book_id && !filters.value.user_id) {
     error.value = "Vui lòng chọn ít nhất Sách hoặc Người dùng";
     console.warn("⚠️ [No12] No filter selected");
@@ -223,7 +213,7 @@ const searchHistory = async () => {
   try {
     const response = await bookService.searchBorrowHistory({
       ...filters.value,
-      page: 1, // Reset về page 1 khi search mới
+      page: 1, 
     });
 
     console.log("✅ [No12] Search Response:", response);
@@ -255,16 +245,13 @@ const resetForm = () => {
 const formatDate = (dateStr) => {
   if (!dateStr) return "-";
 
-  // Handle datetime format: YYYY-MM-DD HH:MM:SS or YYYY-MM-DDTHH:MM:SS
   const date = new Date(dateStr);
 
   if (isNaN(date.getTime())) {
-    // Fallback for old date-only format
     const [year, month, day] = dateStr.split("-");
     return `${day}/${month}/${year}`;
   }
 
-  // Format: HH:mm DD/MM/YYYY
   const hours = String(date.getHours()).padStart(2, "0");
   const minutes = String(date.getMinutes()).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
@@ -274,11 +261,9 @@ const formatDate = (dateStr) => {
   return `${hours}:${minutes} ${day}/${month}/${year}`;
 };
 
-// Lifecycle
 onMounted(async () => {
   console.log("🚀 [No12] Component mounted");
   await loadSearchOptions();
-  // Không tự động tải - yêu cầu người dùng chọn bộ lọc
   console.log("✅ [No12] Component ready");
 });
 </script>

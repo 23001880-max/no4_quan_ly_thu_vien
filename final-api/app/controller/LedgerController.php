@@ -16,7 +16,6 @@ class LedgerController {
 
     public function __construct($db) {
         $this->db = $db;
-        // Khởi tạo Model Transaction dùng chung cho cả No 9 và No 10
         $this->transactionModel = new Transaction($this->db);
     }
 
@@ -25,7 +24,6 @@ class LedgerController {
      */
     public function no9_list() {
         try {
-            // Hàm này cần được bạn No 9 viết trong model/Transaction.php
             $data = $this->transactionModel->no9_getAllTransactions();
             sendResponse(200, "Lấy danh sách mượn trả thành công", $data);
         } catch (Exception $e) {
@@ -94,7 +92,7 @@ class LedgerController {
     }
 
     /**
-     * No 10: Lấy danh sách Sách & Người dùng cho 2 ô Selectbox (Phục vụ Search nâng cao)
+     * No 10: Lấy danh sách Sách & Người dùng cho 2 ô Selectbox
      */
     public function getInitialData() {
         try {
@@ -125,7 +123,6 @@ class LedgerController {
                 'overdue_level' => $input['overdue_level'] ?? null
             ];
 
-            // ÉP KIỂU VÀ KIỂM TRA PAGE (Rất quan trọng)
             $page = (isset($input['page']) && is_numeric($input['page'])) ? (int)$input['page'] : 1;
 
             $result = $this->transactionModel->no10_advancedSearch($filters, $page);
@@ -140,12 +137,10 @@ class LedgerController {
     */
     public function searchBorrowHistory() {
         try {
-            // Nhận input từ query string hoặc POST body
             $bookId = $_GET['book_id'] ?? $_POST['book_id'] ?? null;
             $userId = $_GET['user_id'] ?? $_POST['user_id'] ?? null;
             $page = $_GET['page'] ?? $_POST['page'] ?? 1;
         
-            // Validate: ít nhất phải có 1 điều kiện
             if (empty($bookId) && empty($userId)) {
                 sendResponse(400, "Vui lòng chọn ít nhất Sách hoặc Người dùng để tìm kiếm");
             }
@@ -154,7 +149,7 @@ class LedgerController {
                 $bookId, 
                 $userId, 
                 $page, 
-                10  // 10 records per page
+                10 
             );
         
             sendResponse(200, "Tìm thấy " . $result['pagination']['total'] . " bản ghi", $result);

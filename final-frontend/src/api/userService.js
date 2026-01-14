@@ -33,7 +33,6 @@ const userService = {
    */
   async createUser(userData, avatarFile) {
     try {
-      // Create FormData to handle file upload
       const formData = new FormData();
       formData.append("type", userData.type);
       formData.append("name", userData.name);
@@ -44,7 +43,6 @@ const userService = {
         formData.append("avatar", avatarFile);
       }
 
-      // Send POST request
       const response = await apiClient.post(
         "users.php?action=create",
         formData,
@@ -57,7 +55,6 @@ const userService = {
 
       return response.data;
     } catch (error) {
-      // Re-throw error with message from server if available
       if (error.response && error.response.data) {
         throw new Error(
           error.response.data.message || "Lỗi khi tạo người dùng"
@@ -137,7 +134,6 @@ const userService = {
    */
   async updateUser(id, userData, avatarFile) {
     try {
-      // Create FormData to handle file upload
       const formData = new FormData();
       formData.append("id", id);
       formData.append("type", userData.type);
@@ -150,7 +146,6 @@ const userService = {
         formData.append("avatar", avatarFile);
       }
 
-      // Send POST request
       const response = await apiClient.post("users.php?action=edit", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -159,7 +154,6 @@ const userService = {
 
       return response.data;
     } catch (error) {
-      // Re-throw error with message from server if available
       if (error.response && error.response.data) {
         throw new Error(
           error.response.data.message || "Lỗi khi cập nhật người dùng"
@@ -175,13 +169,12 @@ const userService = {
    * @param {Object} params - { page, limit, returned, from_date, to_date, q }
    * @returns {Promise} Borrow history data
    */
-  // ===== NO13 META =====
   async getHistoryMeta() {
     try {
       const response = await apiClient.get("users.php", {
         params: { action: "history_meta" },
       });
-      return response; // axios response
+      return response;
     } catch (error) {
       if (error.response && error.response.data) {
         throw new Error(error.response.data.message || "Lỗi lấy meta No13");
@@ -200,7 +193,7 @@ const userService = {
           user_id: params.user_id ?? "",
         },
       });
-      return response; // axios response
+      return response;
     } catch (error) {
       if (error.response && error.response.data) {
         throw new Error(

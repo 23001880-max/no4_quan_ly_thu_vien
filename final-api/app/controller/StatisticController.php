@@ -21,7 +21,6 @@ class StatisticController {
      */
     public function getBookBorrowCount($limit = 10) {
         try {
-            // Query đếm số lượt mượn của mỗi sách
             $query = "
                 SELECT 
                     b.id,

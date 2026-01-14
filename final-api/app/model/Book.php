@@ -70,7 +70,6 @@ class Book {
      */
     public function no4_insertBook($data) {
         try {
-            // Validate dữ liệu đầu vào
             if (empty($data['name'])) {
                 throw new Exception("Tên sách không được để trống");
             }
@@ -86,7 +85,6 @@ class Book {
 
             $stmt = $this->conn->prepare($query);
 
-            // Bind các tham số
             $stmt->bindParam(':name', $data['name']);
             $stmt->bindParam(':category', $data['category']);
             $stmt->bindParam(':author', $data['author']);
@@ -130,7 +128,7 @@ class Book {
         $stmt->bindParam(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
         
-        return $stmt->fetch(PDO::FETCH_ASSOC); // Trả về mảng dữ liệu thô
+        return $stmt->fetch(PDO::FETCH_ASSOC); 
     }
 
     /**

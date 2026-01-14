@@ -5,18 +5,15 @@
  * Used by: No 6 (Search), No 7 (Create), No 8 (Edit), No 13 (History)
  */
 
-// Include dependencies
 require_once __DIR__ . '/app/common/db.php';
 require_once __DIR__ . '/app/common/helper.php';
 require_once __DIR__ . '/app/controller/UserController.php';
 
-// Set CORS headers
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, GET, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 header("Content-Type: application/json; charset=UTF-8");
 
-// Handle preflight OPTIONS request
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
@@ -32,8 +29,6 @@ try {
 
     switch ($action) {
         case 'check-id':
-            // Check if identity_code exists
-            // http://localhost:8000/users.php?action=check-id&identity_code=SV001
             if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
                 sendResponse(405, 'Method Not Allowed (Expected GET)');
             }
@@ -42,7 +37,6 @@ try {
 
         case 'search':
             // No 6: Search Users
-            // http://localhost:8000/users.php?action=search
             if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
                 sendResponse(405, 'Method Not Allowed (Expected GET)');
             }
@@ -51,7 +45,6 @@ try {
 
         case 'create':
             // No 7: Create User
-            // http://localhost:8000/users.php?action=create
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 sendResponse(405, 'Method Not Allowed (Expected POST)');
             }
@@ -96,7 +89,6 @@ try {
             require_once __DIR__ . '/app/model/Transaction.php';
             $tx = new Transaction($db);
 
-            // filter EXACT (=), allow empty => no filter
             $filters = [
                 'book_id' => $_GET['book_id'] ?? '',
                 'user_id' => $_GET['user_id'] ?? '',
@@ -104,7 +96,6 @@ try {
 
             $items = $tx->no13_getHistory($filters);
 
-            // borrow_count per user (count records in returned result set)
             $borrowCountByUser = [];
             foreach ($items as $it) {
                 $uid = $it['user_id'];

@@ -135,9 +135,8 @@ const books = ref([]);
 const isLoading = ref(false);
 const error = ref(null);
 const hasSearched = ref(false);
-const borrowedBooks = ref(new Set()); // Lưu danh sách ID sách đang được mượn
+const borrowedBooks = ref(new Set());
 
-// Đồng bộ danh sách thể loại với No4 (Master Data)
 const categories = [
   { code: "KHTN", name: "Khoa học" },
   { code: "VH", name: "Tiểu thuyết" },
@@ -163,7 +162,6 @@ const isBookBorrowed = (bookId) => {
 
 const checkBorrowedBooks = async () => {
   try {
-    // Gọi API để lấy danh sách sách đang được mượn
     const response = await bookService.getBorrowedBooks();
     if (response.status === 200) {
       borrowedBooks.value = new Set(response.data.borrowedBookIds || []);
@@ -184,13 +182,11 @@ const fetchBooks = async () => {
       page: pagination.currentPage,
     });
 
-    // Khớp với cấu trúc { status, data: { books, pagination } } từ Backend của bạn
     if (response.status === 200) {
       books.value = response.data.books;
       pagination.total = response.data.pagination.total;
       pagination.totalPages = response.data.pagination.total_pages;
 
-      // Kiểm tra sách đang được mượn
       await checkBorrowedBooks();
     }
   } catch (err) {
@@ -215,7 +211,6 @@ const handleEdit = (id, name) => {
     alert(`Không thể sửa sách "${name}" vì đang có người mượn.`);
     return;
   }
-  // Chuyển hướng đến trang edit
   window.location.href = `/books/edit/${id}`;
 };
 
@@ -230,7 +225,6 @@ const handleDelete = async (id, name) => {
       const response = await bookService.deleteBook(id);
       if (response.status === 200) {
         alert("Xóa sách thành công!");
-        // Refresh danh sách
         fetchBooks();
       } else {
         alert(response.message || "Có lỗi xảy ra khi xóa sách.");
@@ -242,7 +236,6 @@ const handleDelete = async (id, name) => {
   }
 };
 
-// Tự động tải tất cả sách khi vào trang
 onMounted(() => {
   fetchBooks();
 });

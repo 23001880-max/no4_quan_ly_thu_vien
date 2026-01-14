@@ -1,7 +1,6 @@
 <?php
 /**
  * BookController.php
- * Module: Sách
  * Thành viên: No3 (Search), No4 (Create), No5 (Edit/Update)
  */
 
@@ -34,7 +33,6 @@ class BookController {
             
             if (!empty($keyword)) {
                 $searchPattern = "%" . strtolower(trim($keyword)) . "%";
-                // Mở rộng tìm kiếm theo yêu cầu: name, description, author và tên thể loại
                 $query .= " AND (
                     LOWER(name) LIKE :keyword 
                     OR LOWER(description) LIKE :keyword 
@@ -112,7 +110,6 @@ class BookController {
             $id = $_POST['id'] ?? null;
             if (!$id) sendResponse(400, "Thiếu ID sách");
 
-            // Kiểm tra sách có đang được mượn
             if ($this->bookModel->isBookBorrowed($id)) {
                 sendResponse(400, "Không thể sửa sách đang được mượn");
             }
@@ -120,7 +117,6 @@ class BookController {
             $data = $this->extractPostData();
             $this->validateBookData($data);
 
-            // Giữ ảnh cũ nếu không upload ảnh mới
             $oldBook = $this->bookModel->getBookById($id);
             $data['avatar'] = $oldBook['avatar'];
 
@@ -138,7 +134,7 @@ class BookController {
         }
     }
 
-    // --- HÀM PHỤ DÙNG CHUNG CHO NO4 VÀ NO5 (DRY - Don't Repeat Yourself) ---
+    // --- HÀM PHỤ DÙNG CHUNG CHO NO4 VÀ NO5 ---
 
     private function extractPostData() {
         return [
@@ -172,11 +168,9 @@ class BookController {
      */
     public function delete($id) {
         try {
-            // Kiểm tra sách có tồn tại
             $book = $this->bookModel->getBookById($id);
             if (!$book) sendResponse(404, "Không tìm thấy sách");
 
-            // Kiểm tra sách có đang được mượn
             if ($this->bookModel->isBookBorrowed($id)) {
                 sendResponse(400, "Không thể xóa sách đang được mượn");
             }

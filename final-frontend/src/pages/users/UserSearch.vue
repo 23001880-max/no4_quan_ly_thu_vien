@@ -146,7 +146,6 @@ export default {
     };
   },
   mounted() {
-    // Tự động tải tất cả người dùng khi vào trang
     this.handleSearch();
   },
   methods: {

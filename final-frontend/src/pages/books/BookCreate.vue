@@ -240,7 +240,6 @@ export default {
     const isSubmitting = ref(false);
     const imagePreview = ref(null);
 
-    // Mapping giữa tên hiển thị và code
     const categoryMapping = {
       "Khoa học": "KHTN",
       "Tiểu thuyết": "VH",
@@ -255,7 +254,7 @@ export default {
     });
 
     const getCategoryName = (displayName) => {
-      return displayName; // Hiển thị nguyên tên
+      return displayName;
     };
 
     const getCodeFromName = (displayName) => {
