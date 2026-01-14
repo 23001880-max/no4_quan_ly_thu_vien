@@ -115,12 +115,6 @@
           <span v-if="errors.avatar" class="error-message">{{
             errors.avatar
           }}</span>
-
-          <!-- Preview current avatar -->
-          <div v-if="currentAvatar" class="avatar-preview">
-            <p>Avatar hiện tại:</p>
-            <img :src="currentAvatar" alt="Current Avatar" />
-          </div>
         </div>
 
         <!-- Buttons -->
@@ -177,7 +171,12 @@
           <label class="confirm-label">Avatar</label>
           <div class="confirm-avatar">
             <div class="avatar-box">
-              <img :src="newAvatar || currentAvatar" alt="Book Avatar" />
+              <img
+                v-if="newAvatar || currentAvatar"
+                :src="newAvatar || currentAvatar"
+                alt="Book Avatar"
+              />
+              <span v-else>IMAGE</span>
             </div>
           </div>
         </div>
@@ -276,7 +275,11 @@ export default {
             description: book.description || "",
             avatar: null,
           };
-          this.currentAvatar = book.avatar ? `/web/avatar/${book.avatar}` : "";
+          if (book.avatar && book.avatar.trim()) {
+            this.currentAvatar = `http://localhost:8000/web/image/avatar/${book.avatar}`;
+          } else {
+            this.currentAvatar = "";
+          }
         }
       } catch (error) {
         console.error("Lỗi khi tải dữ liệu sách:", error);

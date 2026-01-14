@@ -106,6 +106,15 @@
                 accept="image/jpeg,image/jpg,image/png,image/gif"
                 style="display: none"
               />
+              <button
+                v-if="avatarFile"
+                type="button"
+                @click="resetAvatar"
+                class="reset-avatar-button"
+                title="Khôi phục ảnh ban đầu"
+              >
+                ↺ Reset
+              </button>
             </div>
           </div>
           <span v-if="errors.avatar" class="error-message">{{
@@ -212,7 +221,7 @@ export default {
 
   data() {
     return {
-      currentStep: "input", 
+      currentStep: "input",
       userId: null,
       userData: null,
       formData: {
@@ -222,7 +231,7 @@ export default {
         description: "",
         existing_avatar: "",
       },
-      originalUserCode: "", 
+      originalUserCode: "",
       avatarFile: null,
       avatarFileName: "",
       avatarPreview: null,
@@ -248,7 +257,7 @@ export default {
 
   methods: {
     /**
-     * Validate user_code format 
+     * Validate user_code format
      */
     validateUserCode() {
       const value = this.formData.user_code;
@@ -278,10 +287,10 @@ export default {
 
           if (response.data.avatar && response.data.avatar.trim()) {
             this.avatarPreview = `http://localhost:8000/web/image/avatar/${response.data.avatar}`;
-            console.log("Avatar preview set:", this.avatarPreview); 
+            console.log("Avatar preview set:", this.avatarPreview);
           } else {
             this.avatarPreview = null;
-            console.log("No avatar found for user"); 
+            console.log("No avatar found for user");
           }
         } else {
           this.loadError = "Không thể tải thông tin người dùng";
@@ -290,6 +299,30 @@ export default {
         this.loadError = error.message || "Lỗi khi tải dữ liệu";
       } finally {
         this.isLoading = false;
+      }
+    },
+
+    /**
+     * Reset avatar to original
+     */
+    resetAvatar() {
+      this.avatarFile = null;
+      this.avatarFileName = "";
+      this.errors.avatar = "";
+
+      // Reset file input
+      if (this.$refs.avatarInput) {
+        this.$refs.avatarInput.value = "";
+      }
+
+      // Restore original avatar preview
+      if (
+        this.formData.existing_avatar &&
+        this.formData.existing_avatar.trim()
+      ) {
+        this.avatarPreview = `http://localhost:8000/web/image/avatar/${this.formData.existing_avatar}`;
+      } else {
+        this.avatarPreview = null;
       }
     },
 
@@ -334,7 +367,7 @@ export default {
         return;
       }
 
-      const maxSize = 2 * 1024 * 1024; 
+      const maxSize = 2 * 1024 * 1024;
       if (file.size > maxSize) {
         this.errors.avatar = "File quá lớn. Kích thước tối đa là 2MB";
         this.avatarFile = null;
@@ -705,6 +738,25 @@ export default {
 
 .browse-button:hover {
   background-color: #2d5a92;
+}
+
+.reset-avatar-button {
+  padding: 8px 16px;
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 14px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: background-color 0.3s;
+}
+
+.reset-avatar-button:hover {
+  background-color: #c82333;
 }
 
 .error-message {
